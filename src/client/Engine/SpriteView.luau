@@ -12,7 +12,7 @@ local SpriteView = {}
 
 local FONT = Font.new(Config.Render.FontFamily)
 
-type ViewState = { id: string?, scale: number, frame: number, labelSize: number, transparency: number }
+type ViewState = { id: string?, scale: number, frame: number, labelSize: number, transparency: number, variant: number }
 local states: { [ImageLabel]: ViewState } = setmetatable({}, { __mode = "k" }) :: any
 
 local function darker(c: Color3): Color3
@@ -38,26 +38,36 @@ function SpriteView.create(parent: Instance?): ImageLabel
 	label.TextStrokeTransparency = 0.4
 	label.ZIndex = 2
 	label.Parent = view
-	states[view] = { id = nil, scale = 0, frame = 0, labelSize = 0, transparency = -1 }
+	states[view] = { id = nil, scale = 0, frame = 0, labelSize = 0, transparency = -1, variant = 0 }
 	view.Parent = parent
 	return view
 end
 
 -- Shows sprite `id` at pixel `scale`. `labelScale` grows labels on big sprites.
-function SpriteView.apply(view: ImageLabel, id: string, scale: number, labelScale: number?)
+-- `variant` (any integer, e.g. a tile-position hash) picks one of the sprite's
+-- alternate rects so repeated tiles don't look stamped.
+function SpriteView.apply(view: ImageLabel, id: string, scale: number, labelScale: number?, variant: number?)
 	local st = states[view]
 	local ls = math.floor((labelScale or 1) * 5 * scale)
-	if st.id == id and st.scale == scale and st.labelSize == ls then
+	local vi = variant or 0
+	if st.id == id and st.scale == scale and st.labelSize == ls and st.variant == vi then
 		return
 	end
-	st.id, st.scale, st.labelSize, st.frame, st.transparency = id, scale, ls, 0, -1
+	st.id, st.scale, st.labelSize, st.frame, st.transparency, st.variant = id, scale, ls, 0, -1, vi
 	local sprite = Sprites.get(id)
 	local fill = view:FindFirstChild("Fill") :: Frame
 	local label = view:FindFirstChild("Label") :: TextLabel
 	if sprite.image then
 		view.Image = sprite.image
 		view.BackgroundTransparency = 1
-		view.ImageRectOffset = if sprite.frames then sprite.frames[1] else (sprite.rectOffset or Vector2.zero)
+		view.ImageTransparency = 0
+		if sprite.variants then
+			view.ImageRectOffset = sprite.variants[vi % #sprite.variants + 1]
+		elseif sprite.frames then
+			view.ImageRectOffset = sprite.frames[1]
+		else
+			view.ImageRectOffset = sprite.rectOffset or Vector2.zero
+		end
 		view.ImageRectSize = sprite.rectSize or Vector2.zero
 		fill.Visible = false
 		label.Visible = false

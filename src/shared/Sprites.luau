@@ -24,6 +24,7 @@ export type Sprite = {
 	rectSize: Vector2?,
 	frames: { Vector2 }?,
 	frameTime: number?,
+	variants: { Vector2 }?, -- alternate rects; tiles pick one by map position
 }
 
 local rgb = Color3.fromRGB
@@ -99,6 +100,22 @@ local Sprites: { [string]: Sprite } = {
 	------------------------------------------------------------------ debug
 	DebugSolid = { color = rgb(255, 40, 40), outline = rgb(255, 40, 40), transparency = 0.6 },
 }
+
+-- Real art from the generated sheet overrides the placeholders above. Sprites
+-- without sheet art (shops, houses, ...) keep their placeholder look.
+local ArtAssets = require(script.Parent.ArtAssets)
+local SpriteArt = require(script.Parent.SpriteArt)
+if ArtAssets.Sheet ~= "" then
+	for id, art in SpriteArt.sprites do
+		local s: Sprite = Sprites[id] or {}
+		s.image = ArtAssets.Sheet
+		s.rectOffset = art.rectOffset
+		s.rectSize = art.rectSize
+		s.frames = (art :: any).frames
+		s.variants = (art :: any).variants
+		Sprites[id] = s
+	end
+end
 
 -- Returns the sprite for an id, or the magenta Missing sprite so typos are visible.
 local function get(id: string): Sprite

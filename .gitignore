@@ -6,3 +6,7 @@
 /*.rbxl.lock
 
 sourcemap.json
+
+# Art review renders (rebuild with tools/art)
+assets/*_preview.png
+__pycache__/

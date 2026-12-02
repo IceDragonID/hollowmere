@@ -51,6 +51,16 @@ for _, core in { Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Health, Enum.CoreGu
 	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, core, false)
 end
 
+-- Start downloading the sprite sheet right away so tiles don't pop in.
+task.spawn(function()
+	local ArtAssets = require(ReplicatedStorage.ArtAssets)
+	if ArtAssets.Sheet ~= "" then
+		local img = Instance.new("ImageLabel")
+		img.Image = ArtAssets.Sheet
+		game:GetService("ContentProvider"):PreloadAsync({ img })
+	end
+end)
+
 ------------------------------------------------------------------ screens
 local function screen(name: string, order: number): ScreenGui
 	local g = Instance.new("ScreenGui")

@@ -222,7 +222,9 @@ local function assignCell(g: GridLayer, i: number, tx: number, ty: number)
 		return
 	end
 	local s = Renderer.scale
-	SpriteView.apply(v, id, s)
+	-- Stable per-tile hash so each tile always shows the same variant.
+	local variant = bit32.band(bit32.bxor(tx * 73856093, ty * 19349663), 0xFFFF)
+	SpriteView.apply(v, id, s, nil, variant)
 	v.Position = UDim2.fromOffset(tx * TS * s, ty * TS * s)
 	if g.sortByRow then
 		v.ZIndex = (ty + 1) * TS
