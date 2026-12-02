@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import characters  # noqa: E402
 import features  # noqa: E402
 import tiles  # noqa: E402
+import ui_icons  # noqa: E402
 from pixel import Img  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -75,6 +76,16 @@ for prefix, shirt in (("Player", "#3a8fa0"), ("OtherPlayer", "#c0603a")):
         a = characters.farmer(facing, 1, shirt=shirt)
         b = characters.farmer(facing, -1, shirt=shirt)
         add(prefix + facing, [stand, a, stand, b], "frames")
+# HUD + lighting (Phase 2). Appended last so earlier rects don't move.
+add("Glow", ui_icons.glow())
+add("IconSunny", ui_icons.sun_icon())
+add("IconRainy", ui_icons.rain_icon())
+add("IconStormy", ui_icons.storm_icon())
+add("IconWindy", ui_icons.wind_icon())
+add("IconSnowy", ui_icons.snow_icon())
+add("Dial", ui_icons.dial())
+add("DialSun", ui_icons.dial_sun())
+add("DialMoon", ui_icons.dial_moon())
 
 
 def pack():

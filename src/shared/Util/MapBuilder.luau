@@ -34,6 +34,7 @@ function MapBuilder.new(id: string, name: string, width: number, height: number,
 		warps = {},
 		spawns = {},
 		interactables = {},
+		lights = {},
 		npcPaths = {},
 	}
 	return setmetatable({ map = map, rng = Random.new(o.seed or 1) }, MapBuilder)
@@ -138,6 +139,11 @@ end
 
 function MapBuilder.spawn(self: Builder, name: string, x: number, y: number, facing: string?)
 	self.map.spawns[name] = { x = x, y = y, facing = facing or "Down" }
+end
+
+-- A glow at night (windows, fires). x/y are tile units, radius in tiles.
+function MapBuilder.light(self: Builder, x: number, y: number, r: number?)
+	table.insert(self.map.lights, { x = x, y = y, r = r or 2 })
 end
 
 function MapBuilder.interact(self: Builder, x: number, y: number, kind: string, text: string?)

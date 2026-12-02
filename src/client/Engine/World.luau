@@ -69,12 +69,12 @@ function World.init(gui: ScreenGui)
 		local sameMap = World.mapId == mapId
 		if not sameMap and not warping then
 			-- Server-initiated change (debug warp, first spawn): fade too.
-			PlayerController.frozen = true
+			PlayerController.setFrozen("warp", true)
 			tweenFade(0)
 		end
 		loadMap(mapId, tx, ty, facing)
 		warping = false
-		PlayerController.frozen = false
+		PlayerController.setFrozen("warp", false)
 		if fade.BackgroundTransparency < 1 then
 			task.spawn(tweenFade, 1)
 		end
@@ -98,7 +98,7 @@ function World.requestWarp(index: number)
 	end
 	warping = true
 	warpStarted = os.clock()
-	PlayerController.frozen = true
+	PlayerController.setFrozen("warp", true)
 	task.spawn(function()
 		tweenFade(0)
 		Remotes.get("RequestWarp"):FireServer(index)
@@ -106,7 +106,7 @@ function World.requestWarp(index: number)
 		task.delay(3, function()
 			if warping and os.clock() - warpStarted >= 2.9 then
 				warping = false
-				PlayerController.frozen = false
+				PlayerController.setFrozen("warp", false)
 				tweenFade(1)
 			end
 		end)

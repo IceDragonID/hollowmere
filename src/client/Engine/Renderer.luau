@@ -4,7 +4,8 @@
 --   Objects                  tile grid + multi-tile features + characters, y-sorted by ZIndex
 --   Above                    tree tops / roofs, fade when the player is under them
 --   Highlight, DebugSolid    target square, collision overlay
---   Weather, Tint            full-screen overlays (driven by Phase 2)
+--   Weather, Tint            full-screen overlays (Lighting2D, WeatherFX)
+--   Glow                     night lights, scrolls with the world above the tint
 --
 -- Tile grids use a wrap-around pool: one view per on-screen cell, indexed by
 -- (tx mod cols, ty mod rows). When the camera crosses a tile edge only the
@@ -95,6 +96,8 @@ function Renderer.init(gui: ScreenGui)
 	newLayer(root, "Weather", LZ.Weather)
 	local tint = newLayer(root, "Tint", LZ.Tint)
 	tint.BackgroundTransparency = 1
+	-- Night lights: scrolls with the world but draws above the tint.
+	newLayer(root, "Glow", LZ.Glow)
 
 	grids = {
 		{ frame = ground, lookup = layerDef("Ground", "ground"), sortByRow = false, cells = {}, cellX = {}, cellY = {}, enabled = true },
@@ -288,6 +291,7 @@ function Renderer.update(camX: number, camY: number, playerBox: { number }?)
 	end
 	local s = Renderer.scale
 	content.Position = UDim2.fromOffset(-camX * s, -camY * s)
+	Renderer.layers.Glow.Position = content.Position
 
 	local margin = Config.Render.ViewMarginTiles
 	local tx0 = math.floor(camX / TS) - margin

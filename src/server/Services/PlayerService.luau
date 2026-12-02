@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ReplicatedStorage.Remotes)
 local MapLoader = require(ReplicatedStorage.Util.MapLoader)
 local TileMap = require(ReplicatedStorage.Util.TileMap)
+local Signal = require(ReplicatedStorage.Util.Signal)
 
 local TS = Config.Render.TileSize
 
@@ -23,6 +24,10 @@ export type State = {
 }
 
 local PlayerService = {}
+
+-- Fired as (player) when a client has finished loading and is listening to
+-- remotes. Services send their initial state to the player here.
+PlayerService.Ready = Signal.new()
 
 local states: { [Player]: State } = {}
 
@@ -140,6 +145,7 @@ local function onRequestWarp(player: Player, index: any)
 	if index == nil then
 		local tx, ty = TileMap.tileAt(st.x, st.y - Config.Player.HitboxHeight / 2)
 		Remotes.get("MapChanged"):FireClient(player, st.map, tx, ty, st.facing)
+		PlayerService.Ready:Fire(player)
 		return
 	end
 	if type(index) ~= "number" then

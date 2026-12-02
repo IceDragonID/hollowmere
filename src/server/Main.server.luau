@@ -10,6 +10,10 @@ local Services = script.Parent:WaitForChild("Services")
 local ORDER = {
 	"PlayerService",
 	"DebugService",
+	"PlayerStats",
+	"GameClock",
+	"WorldState",
+	"SleepService",
 }
 
 for _, name in ORDER do

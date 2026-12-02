@@ -4,5 +4,5 @@
 -- are in SpriteArt.luau. Re-upload and update this id after rebuilding.
 
 return {
-	Sheet = "rbxassetid://90538617752697",
+	Sheet = "rbxassetid://105961266024078",
 }

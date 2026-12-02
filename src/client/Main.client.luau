@@ -2,6 +2,7 @@
 -- Client bootstrap: hides the 3D world, builds the 2D screen, wires input to
 -- the player, and runs the per-frame loop:
 --   PlayerController -> World (network) -> Camera2D -> Renderer -> Characters
+--   -> Lighting2D -> WeatherFX -> HUD
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,10 +21,17 @@ local Input = require(Engine.Input)
 local Characters = require(Engine.Characters)
 local PlayerController = require(Engine.PlayerController)
 local World = require(Engine.World)
+local ClientState = require(Engine.ClientState)
+local Lighting2D = require(Engine.Lighting2D)
+local WeatherFX = require(Engine.WeatherFX)
+local Interactions = require(Engine.Interactions)
 local Theme = require(UI.Theme)
 local MessageBox = require(UI.MessageBox)
 local MobileControls = require(UI.MobileControls)
 local DebugPanel = require(UI.DebugPanel)
+local DebugSections = require(UI.DebugSections)
+local HUD = require(UI.HUD)
+local DayTransition = require(UI.DayTransition)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
@@ -83,9 +91,26 @@ Renderer.onViewportChanged()
 
 local me = Characters.new("Player", nil)
 PlayerController.init(me)
-World.init(uiGui)
+ClientState.init() -- listen before World.init tells the server we're ready
 MessageBox.init(uiGui)
+HUD.init(uiGui)
+DayTransition.init(uiGui)
+Lighting2D.init()
+WeatherFX.init()
+World.init(uiGui)
 MobileControls.init(uiGui)
+
+-- Single player: the clock pauses while a dialogue/menu is open.
+MessageBox.OpenChanged:Connect(function(open: boolean)
+	Remotes.get("SetPaused"):FireServer(open)
+end)
+
+-- Exhausted players walk slowly until they sleep.
+ClientState.StatsChanged:Connect(function()
+	PlayerController.speedOverride = if ClientState.isExhausted() then Config.Player.ExhaustedSpeed else nil
+end)
+
+HUD.GetUpRequested = Interactions.getUp
 
 local forcedScale: number? = nil
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -116,10 +141,9 @@ local function interactAt(tx: number, ty: number): boolean
 		return false
 	end
 	local it = TileMap.interactableAt(map, tx, ty)
-	if it and it.text then
+	if it then
 		PlayerController.faceTile(tx, ty)
-		MessageBox.show(it.text)
-		return true
+		return Interactions.run(it)
 	end
 	return false
 end
@@ -129,7 +153,7 @@ Input.Interact:Connect(function(pos: Vector2?)
 		MessageBox.advance()
 		return
 	end
-	if PlayerController.frozen then
+	if PlayerController.isFrozen() then
 		return
 	end
 	local ptx, pty = pointerTile(pos)
@@ -142,7 +166,7 @@ Input.Use:Connect(function(pos: Vector2?)
 		MessageBox.advance()
 		return
 	end
-	if PlayerController.frozen then
+	if PlayerController.isFrozen() then
 		return
 	end
 	local ptx, pty = pointerTile(pos)
@@ -158,7 +182,7 @@ Input.TapWorld:Connect(function(pos: Vector2)
 		MessageBox.advance()
 		return
 	end
-	if PlayerController.frozen then
+	if PlayerController.isFrozen() then
 		return
 	end
 	local tx, ty = pointerTile(pos)
@@ -209,6 +233,7 @@ end)
 
 ------------------------------------------------------------------ debug panel
 local fps = 60
+DebugSections.register()
 DebugPanel.init(uiGui, {
 	getInfo = function()
 		local tx, ty = PlayerController.feetTile()
@@ -251,8 +276,8 @@ if DebugPanel.isAllowed() then
 	local b = Theme.button(uiGui, "DBG", DebugPanel.toggle)
 	b.Size = UDim2.fromOffset(16 * Theme.scale, 8 * Theme.scale)
 	b.TextSize = 3 * Theme.scale
-	b.AnchorPoint = Vector2.new(1, 0)
-	b.Position = UDim2.new(1, -4 * Theme.scale, 0, 28 * Theme.scale)
+	b.AnchorPoint = Vector2.new(0, 0.5)
+	b.Position = UDim2.new(0, 4 * Theme.scale, 0.5, 0)
 	b.ZIndex = 30
 end
 
@@ -271,13 +296,16 @@ RunService.RenderStepped:Connect(function(dt: number)
 		Camera2D.update(dt, me.x, me.y - 8, map.width, map.height, vw, vh)
 		Renderer.update(Camera2D.x, Camera2D.y, Characters.box(me))
 		Characters.update(dt)
+		Lighting2D.update()
+		WeatherFX.update(dt)
 
 		-- Target highlight: hovered tile in reach (mouse), else the facing tile.
-		if PlayerController.frozen or MessageBox.isOpen() then
+		if PlayerController.isFrozen() or MessageBox.isOpen() then
 			Renderer.setHighlight(nil, nil)
 		else
 			local ptx, pty = pointerTile(nil)
 			Renderer.setHighlight(PlayerController.targetTile(ptx, pty))
 		end
 	end
+	HUD.update()
 end)

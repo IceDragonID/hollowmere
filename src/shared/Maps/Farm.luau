@@ -22,6 +22,9 @@ b:fill("Ground", "Path", 38, 30, 3, H - 30) -- south to the forest
 -- Farmhouse (7x5) with porch; the door warps inside.
 b:building("Farmhouse", 56, 8, 7, 5, { x = 3, to = "Farmhouse", spawn = "Door" })
 b:spawn("FromHouse", 59, 14, "Down")
+-- Window glows (the farmhouse sprite has windows at these spots).
+b:light(56 + 1.4, 8 + 3.6, 1.8)
+b:light(56 + 5.4, 8 + 3.6, 1.8)
 b:set("Objects", "Mailbox", 55, 13)
 b:interact(55, 13, "mailbox", "Your mailbox is empty. (Mail arrives in a later phase.)")
 b:feature({ sprite = "ShippingBin", x = 64, y = 12, w = 2, h = 1, layer = "Objects", solid = { x = 64, y = 12, w = 2, h = 1 } })

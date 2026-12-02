@@ -81,7 +81,7 @@ function DebugPanel.init(gui: ScreenGui, ctx: Context)
 		return
 	end
 	local px = Theme.scale
-	local outer, inner = Theme.panel(gui, UDim2.fromOffset(150 * px, 190 * px), UDim2.new(1, -4 * px, 0, 40 * px), Vector2.new(1, 0))
+	local outer, inner = Theme.panel(gui, UDim2.fromOffset(150 * px, 190 * px), UDim2.new(0, 4 * px, 0, 24 * px), Vector2.new(0, 0))
 	outer.Name = "DebugPanel"
 	outer.Visible = false
 	outer.ZIndex = 30
@@ -138,7 +138,7 @@ function DebugPanel.init(gui: ScreenGui, ctx: Context)
 
 	-- Placeholders so the panel shows what's coming; later phases replace these.
 	local later = grid(section("Later phases"))
-	for _, name in { "Time (P2)", "Items (P3)", "Money (P5)", "Friends (P15)", "Floors (P9)" } do
+	for _, name in { "Items (P3)", "Money (P5)", "Friends (P15)", "Floors (P9)" } do
 		Theme.button(later, name, function() end, false)
 	end
 

@@ -42,12 +42,14 @@ for _, s in SHOPS do
 		x = s[6] :: number,
 		text = `{name}\n(Closed until its phase is built.)`,
 	})
+	b:light(s[2] :: number + (s[4] :: number) / 2, s[3] :: number + (s[5] :: number) - 1.5, 2.2) -- lit windows
 end
 
 -- Houses in the south-east.
 for _, pos in { { 44, 34 }, { 52, 34 }, { 44, 41 }, { 52, 41 }, { 60, 34 } } do
 	b:building("House", pos[1], pos[2], 5, 4, { x = 2, text = `A townsperson's home. (NPCs arrive in Phase 15.)` })
 	b:set("Objects", "Lamp", pos[1] - 1, pos[2] + 4)
+	b:light(pos[1] + 2.5, pos[2] + 2.2, 1.6)
 end
 
 -- Community garden plot.

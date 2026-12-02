@@ -28,3 +28,4 @@ node tools/studio-sync.mjs <studioId> src/shared/Config.luau
 ## Build status
 
 - **Phase 1 – Engine**: done (renderer, maps, layers, camera, movement, collision, warps, placeholder art, PC/mobile/gamepad input, debug panel).
+- **Phase 2 – Time & day cycle**: done (clock, calendar, weather + effects, lighting, energy/health/money, sleep, pass-out, overnight pipeline, HUD, TV forecast).

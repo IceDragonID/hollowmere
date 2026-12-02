@@ -10,6 +10,13 @@
 --   MapChanged     S->C  (mapId, x, y, facing) authoritative map + spawn position
 --   DebugCommand   C->S  (command, ...) developer-only, checked by UserId
 --   Notify         S->C  (text) short toast message
+--   WorldState     S->C  { minutes, day, season, year, weather, tomorrow, luck, paused }
+--   PlayerStats    S->C  { energy, maxEnergy, health, maxHealth, money }
+--   RequestSleep   C->S  (wantSleep: boolean) at the bed
+--   SleepStatus    S->C  { asleep = {names}, awake = {names} }
+--   DayTransition  S->C  ("start") or ("end", { date, messages })
+--   SetPaused      C->S  (paused: boolean) menus/dialogue open (single player only)
+--   WeatherEvent   S->C  ("lightning", mapId?, tx?, ty?)
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,6 +28,13 @@ local NAMES = {
 	"MapChanged",
 	"DebugCommand",
 	"Notify",
+	"WorldState",
+	"PlayerStats",
+	"RequestSleep",
+	"SleepStatus",
+	"DayTransition",
+	"SetPaused",
+	"WeatherEvent",
 }
 
 local FOLDER = "RemoteEvents"

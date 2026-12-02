@@ -26,6 +26,8 @@ export type Feature = {
 export type Warp = Rect & { to: string, spawn: string }
 export type Spawn = { x: number, y: number, facing: string }
 export type Interactable = { x: number, y: number, kind: string, text: string? }
+-- Night light: center in tile units (fractions allowed), radius in tiles.
+export type Light = { x: number, y: number, r: number }
 
 export type Map = {
 	id: string,
@@ -43,6 +45,7 @@ export type Map = {
 	warps: { Warp },
 	spawns: { [string]: Spawn },
 	interactables: { Interactable },
+	lights: { Light },
 	npcPaths: { [string]: { { number } } },
 }
 
@@ -117,6 +120,14 @@ function TileMap.finalize(map: Map): Map
 	end
 	for i = 1, n do
 		map.solid[i] = computeSolid(map, i)
+	end
+	-- Every lamp post glows at night.
+	local lampId = Tiles.id("Objects", "Lamp")
+	for i = 1, n do
+		if map.objects[i] == lampId then
+			local x, y = (i - 1) % map.width, (i - 1) // map.width
+			table.insert(map.lights, { x = x + 0.5, y = y + 0.25, r = 2.5 })
+		end
 	end
 	return map
 end

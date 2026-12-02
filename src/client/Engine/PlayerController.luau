@@ -19,7 +19,7 @@ local PlayerController = {}
 
 PlayerController.character = nil :: Characters.Character?
 PlayerController.map = nil :: TileMap.Map?
-PlayerController.frozen = false -- warps, cutscenes
+local freezeReasons: { [string]: boolean } = {}
 PlayerController.noclip = false -- debug
 PlayerController.speedMultiplier = 1 -- debug / buffs / horse later
 PlayerController.speedOverride = nil :: number? -- e.g. exhausted (Phase 2)
@@ -37,6 +37,19 @@ local DIR_VEC = {
 	Left = Vector2.new(-1, 0),
 	Right = Vector2.new(1, 0),
 }
+
+-- Freezes movement for a named reason ("warp", "sleep", "day", cutscenes...).
+-- Movement resumes only when every reason is cleared.
+function PlayerController.setFrozen(reason: string, on: boolean)
+	freezeReasons[reason] = on or nil
+	if on then
+		path = nil
+	end
+end
+
+function PlayerController.isFrozen(): boolean
+	return next(freezeReasons) ~= nil
+end
 
 function PlayerController.init(character: Characters.Character)
 	PlayerController.character = character
@@ -120,7 +133,7 @@ function PlayerController.update(dt: number)
 	if not c or not map then
 		return
 	end
-	if PlayerController.frozen then
+	if PlayerController.isFrozen() then
 		c.moving = false
 		return
 	end
