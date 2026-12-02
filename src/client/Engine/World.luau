@@ -23,7 +23,9 @@ World.MapLoaded = Signal.new() -- (mapId)
 local fade: Frame
 local warping = false
 local warpStarted = 0
-local others: { [string]: { c: Characters.Character, tx: number, ty: number } } = {}
+local Appearance = require(ReplicatedStorage.Appearance)
+
+local others: { [string]: { c: Characters.Character, tx: number, ty: number, lookStr: string? } } = {}
 local sendAccum = 0
 local lastSent = ""
 
@@ -122,10 +124,17 @@ function World.applyOthers(states: { [string]: { any } })
 			seen[uid] = true
 			local o = others[uid]
 			if not o then
-				local c = Characters.new("OtherPlayer", st[6])
+				local c = Characters.new(nil, st[6])
 				c.x, c.y = st[2], st[3]
-				o = { c = c, tx = st[2], ty = st[3] }
+				o = { c = c, tx = st[2], ty = st[3], lookStr = nil }
 				others[uid] = o
+			end
+			-- Follow their appearance attribute (changes when they customize).
+			local p = Players:GetPlayerByUserId(tonumber(uid) or 0)
+			local lookStr = p and p:GetAttribute("Appearance")
+			if type(lookStr) == "string" and lookStr ~= o.lookStr then
+				o.lookStr = lookStr
+				Characters.setLook(o.c, Appearance.decode(lookStr))
 			end
 			o.tx, o.ty = st[2], st[3]
 			o.c.facing = st[4]

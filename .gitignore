@@ -9,4 +9,5 @@ sourcemap.json
 
 # Art review renders (rebuild with tools/art)
 assets/*_preview.png
+assets/*_preview_*.png
 __pycache__/

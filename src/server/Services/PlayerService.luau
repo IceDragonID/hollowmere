@@ -10,6 +10,7 @@ local Remotes = require(ReplicatedStorage.Remotes)
 local MapLoader = require(ReplicatedStorage.Util.MapLoader)
 local TileMap = require(ReplicatedStorage.Util.TileMap)
 local Signal = require(ReplicatedStorage.Util.Signal)
+local Appearance = require(ReplicatedStorage.Appearance)
 
 local TS = Config.Render.TileSize
 
@@ -92,13 +93,21 @@ local function hideCharacter(char: Model)
 	char.DescendantAdded:Connect(hide)
 end
 
+-- Sets a player's look (replicates to every client as an attribute).
+function PlayerService.setLook(player: Player, look: Appearance.Look)
+	player:SetAttribute("Appearance", Appearance.encode(Appearance.sanitize(look)))
+end
+
 local function onPlayerAdded(player: Player)
+	-- Until the Phase 6 creator, everyone gets a stable look from their UserId.
+	PlayerService.setLook(player, Appearance.forUserId(player.UserId))
 	states[player] = { map = START_MAP, x = 0, y = 0, facing = "Down", moving = false, lastMove = os.clock(), lastWarp = 0 }
 	local map = MapLoader.get(START_MAP)
 	if map then
 		local sp = map.spawns[START_SPAWN]
 		local cx, cy = TileMap.tileCenter(sp.x, sp.y)
 		states[player].x, states[player].y = cx, cy + 4
+		states[player].facing = sp.facing
 	end
 	player.CharacterAdded:Connect(hideCharacter)
 	if player.Character then

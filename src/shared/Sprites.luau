@@ -46,11 +46,32 @@ local Sprites: { [string]: Sprite } = {
 	Wall = { color = rgb(120, 86, 60), outline = rgb(90, 62, 42), label = "" },
 	Bridge = { color = rgb(150, 104, 60), outline = rgb(110, 74, 40) },
 	Void = { color = rgb(0, 0, 0), outline = rgb(0, 0, 0) },
+	Cliff = { color = rgb(130, 110, 95), outline = rgb(100, 84, 72) },
+	WallBase = { color = rgb(150, 100, 60), outline = rgb(110, 70, 40) },
+	WallTop = { color = rgb(80, 50, 30), outline = rgb(60, 36, 20) },
+	WallShadow = { color = rgb(40, 20, 10), outline = rgb(40, 20, 10), transparency = 0.7 },
+	DoorMat = { color = rgb(160, 90, 60), label = "" },
+	PottedPlant = { color = rgb(70, 150, 60), label = "Pl" },
+	FloorLamp = { color = rgb(240, 220, 160), label = "La" },
+	Chair = { color = rgb(150, 90, 50), label = "Ch" },
+	WindowIn = { color = rgb(150, 200, 240), label = "Wi" },
+	Fireplace = { color = rgb(180, 90, 60), label = "Fi" },
+	Painting = { color = rgb(200, 150, 70), label = "Pa" },
+	RugLarge = { color = rgb(160, 60, 60), label = "" },
 
 	------------------------------------------------------------------ decor
 	Flowers = { color = rgb(230, 120, 170), label = "fl", transparency = 0 },
 	Tuft = { color = rgb(80, 140, 60), label = "," },
 	Rug = { color = rgb(170, 60, 60), outline = rgb(130, 40, 40) },
+	TallGrass = { color = rgb(90, 160, 60), label = "tg" },
+	Pebbles = { color = rgb(150, 150, 160), label = ".." },
+	Mushrooms = { color = rgb(210, 90, 70), label = "mu" },
+	SteppingStone = { color = rgb(160, 160, 170), label = "" },
+	Hedge = { color = rgb(60, 130, 60), label = "He" },
+	StoneFence = { color = rgb(150, 150, 160), label = "SF" },
+	Crate = { color = rgb(180, 130, 80), label = "Cr" },
+	Barrel = { color = rgb(160, 100, 60), label = "Ba" },
+	Planter = { color = rgb(180, 90, 60), label = "Pl" },
 
 	------------------------------------------------------------------ objects (1x1)
 	TreeTrunk = { color = rgb(110, 72, 40), label = "Tr" },
@@ -64,10 +85,21 @@ local Sprites: { [string]: Sprite } = {
 	Lamp = { color = rgb(240, 220, 120), label = "La" },
 	Mailbox = { color = rgb(200, 60, 60), label = "Mb" },
 	Shell = { color = rgb(250, 220, 210), label = "Sh" },
+	Chest = { color = rgb(168, 112, 63), label = "Ch" },
+	ChestRed = { color = rgb(190, 60, 60), label = "Ch" },
+	ChestBlue = { color = rgb(60, 100, 190), label = "Ch" },
+	ChestGreen = { color = rgb(70, 150, 80), label = "Ch" },
+	ChestPurple = { color = rgb(130, 80, 170), label = "Ch" },
+	ChestGold = { color = rgb(220, 180, 60), label = "Ch" },
 
 	------------------------------------------------------------------ features (multi-tile)
 	TreeTop = { color = rgb(40, 110, 50), label = "Tr" },
 	PineTop = { color = rgb(30, 90, 60), label = "Pi" },
+	MapleTop = { color = rgb(70, 140, 60), label = "Ma" },
+	BushLarge = { color = rgb(50, 130, 60), label = "Bu" },
+	Well = { color = rgb(140, 140, 150), label = "We" },
+	Bench = { color = rgb(170, 120, 70), label = "Bn" },
+	LogPile = { color = rgb(180, 130, 80), label = "LP" },
 	Boulder = { color = rgb(110, 110, 120), label = "Bo" },
 	Log = { color = rgb(120, 80, 40), label = "Lg" },
 	Farmhouse = { color = rgb(180, 110, 80), label = "FH" },
@@ -76,6 +108,18 @@ local Sprites: { [string]: Sprite } = {
 	ShippingBin = { color = rgb(150, 100, 50), label = "SB" },
 	Shop = { color = rgb(200, 170, 120), label = "Sp" },
 	House = { color = rgb(190, 150, 120), label = "Hs" },
+	Shop_Seeds = { color = rgb(120, 180, 100), label = "Se" },
+	Shop_Inn = { color = rgb(190, 90, 70), label = "In" },
+	Shop_Forge = { color = rgb(120, 120, 130), label = "Fo" },
+	Shop_Clinic = { color = rgb(200, 220, 240), label = "Cl" },
+	Shop_Hall = { color = rgb(90, 110, 170), label = "MH" },
+	Shop_Library = { color = rgb(150, 130, 170), label = "Li" },
+	Shop_Carpentry = { color = rgb(150, 100, 60), label = "Ca" },
+	Shop_Ranch = { color = rgb(180, 70, 60), label = "Ra" },
+	Shop_Tackle = { color = rgb(80, 150, 160), label = "Ta" },
+	House1 = { color = rgb(230, 200, 130), label = "Hs" },
+	House2 = { color = rgb(160, 190, 220), label = "Hs" },
+	House3 = { color = rgb(220, 160, 150), label = "Hs" },
 	Fountain = { color = rgb(120, 170, 220), label = "Fo" },
 	NoticeBoard = { color = rgb(160, 120, 70), label = "NB" },
 	Bed = { color = rgb(90, 120, 200), label = "Be" },
@@ -103,16 +147,17 @@ local Sprites: { [string]: Sprite } = {
 
 -- Real art from the generated sheet overrides the placeholders above. Sprites
 -- without sheet art (shops, houses, ...) keep their placeholder look.
-local ArtAssets = require(script.Parent.ArtAssets)
+local ArtAssets = require(script.Parent.ArtAssets) :: { [string]: string }
 local SpriteArt = require(script.Parent.SpriteArt)
-if ArtAssets.Sheet ~= "" then
-	for id, art in SpriteArt.sprites do
+for id, art in SpriteArt.sprites :: { [string]: any } do
+	local image = ArtAssets[art.sheet]
+	if image and image ~= "" then
 		local s: Sprite = Sprites[id] or {}
-		s.image = ArtAssets.Sheet
+		s.image = image
 		s.rectOffset = art.rectOffset
 		s.rectSize = art.rectSize
-		s.frames = (art :: any).frames
-		s.variants = (art :: any).variants
+		s.frames = art.frames
+		s.variants = art.variants
 		Sprites[id] = s
 	end
 end

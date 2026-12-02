@@ -64,7 +64,7 @@ function SpriteView.apply(view: ImageLabel, id: string, scale: number, labelScal
 		if sprite.variants then
 			view.ImageRectOffset = sprite.variants[vi % #sprite.variants + 1]
 		elseif sprite.frames then
-			view.ImageRectOffset = sprite.frames[1]
+			view.ImageRectOffset = sprite.rectOffset or sprite.frames[1]
 		else
 			view.ImageRectOffset = sprite.rectOffset or Vector2.zero
 		end
@@ -89,7 +89,8 @@ function SpriteView.apply(view: ImageLabel, id: string, scale: number, labelScal
 	end
 end
 
--- Advances an animated sprite to frame `n` (1-based, wraps). No-op for placeholders.
+-- Shows animation frame `n` (1-based, wraps); 0 = the base rect (standing
+-- pose for characters). No-op for placeholders.
 function SpriteView.setFrame(view: ImageLabel, n: number)
 	local st = states[view]
 	if not st.id or st.frame == n then
@@ -98,8 +99,15 @@ function SpriteView.setFrame(view: ImageLabel, n: number)
 	st.frame = n
 	local sprite = Sprites.get(st.id)
 	if sprite.image and sprite.frames then
-		view.ImageRectOffset = sprite.frames[(n - 1) % #sprite.frames + 1]
+		view.ImageRectOffset = if n == 0
+			then (sprite.rectOffset or sprite.frames[1])
+			else sprite.frames[(n - 1) % #sprite.frames + 1]
 	end
+end
+
+function SpriteView.spriteId(view: ImageLabel): string?
+	local st = states[view]
+	return st and st.id
 end
 
 -- Number of animation frames for a sprite (1 for still/placeholder sprites).

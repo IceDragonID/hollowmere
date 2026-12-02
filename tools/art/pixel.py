@@ -17,6 +17,37 @@ def shade(c, f):
     return (min(255, int(r * f)), min(255, int(g * f)), min(255, int(b * f)), a)
 
 
+def _shift_hue(h, target, amount):
+    d = (target - h + 0.5) % 1.0 - 0.5  # shortest way around the wheel
+    return (h + d * amount) % 1.0
+
+
+def tone(c, k):
+    """Hue-shifted shading. k < 0: shadow (cooler, toward blue-violet, more
+    saturated, darker); k > 0: highlight (warmer, toward yellow, less
+    saturated, lighter). k is roughly -1..1."""
+    import colorsys
+
+    r, g, b, a = hexc(c)
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    if k < 0:
+        h = _shift_hue(h, 0.70, min(1, -k) * 0.14)
+        s = min(1, s * (1 + 0.25 * -k) + 0.05 * -k)
+        v = v * (1 - 0.38 * -k)
+    else:
+        h = _shift_hue(h, 0.14, k * 0.12)
+        s = s * (1 - 0.35 * k)
+        v = min(1, v + (1 - v) * 0.55 * k + 0.06 * k)
+    r2, g2, b2 = colorsys.hsv_to_rgb(h, s, v)
+    return (int(r2 * 255), int(g2 * 255), int(b2 * 255), a)
+
+
+def ramp(c, n=5):
+    """Dark-to-light hue-shifted ramp around a base color (base is the middle)."""
+    mid = n // 2
+    return [tone(c, (i - mid) / mid * 0.9) if i != mid else hexc(c) for i in range(n)]
+
+
 class Img:
     def __init__(self, w, h):
         self.w, self.h = w, h
@@ -66,6 +97,56 @@ class Img:
                     marks.append((x, y))
         for x, y in marks:
             self.set(x, y, c)
+
+    def outline_colored(self, depth=-1.6, diagonal=False):
+        """Selective outline: each outline pixel is a deep, cool version of
+        the neighboring sprite color instead of flat black."""
+        dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        if diagonal:
+            dirs += [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+        marks = []
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.px[y][x] is None:
+                    best = None
+                    for dx, dy in dirs:
+                        p = self.get(x + dx, y + dy)
+                        if p is not None and p[3] > 200 and (best is None or sum(p[:3]) < sum(best[:3])):
+                            best = p
+                    if best:
+                        marks.append((x, y, best))
+        for x, y, p in marks:
+            o = tone(p, depth)
+            self.set(x, y, (max(0, o[0] - 18), max(0, o[1] - 18), max(0, o[2] - 10), 255))
+
+    def drop_shadow(self, dx=1, dy=1, alpha=70):
+        """Soft shadow under opaque pixels (only on empty pixels)."""
+        marks = []
+        for y in range(self.h):
+            for x in range(self.w):
+                p = self.px[y][x]
+                if p is not None and p[3] > 200 and self.get(x + dx, y + dy) is None:
+                    marks.append((x + dx, y + dy))
+        for x, y in marks:
+            self.set(x, y, (24, 16, 30, alpha))
+
+    def sphere(self, cx, cy, rx, ry, base, light=(-0.6, -0.75), dither=True, mask=None):
+        """Fills an ellipse shaded like a lit ball with a hue-shifted ramp and
+        checker dithering between bands. `mask(x, y)` can restrict pixels."""
+        rmp = ramp(base, 5)
+        lx, ly = light
+        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                nx, ny = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+                d = nx * nx + ny * ny
+                if d > 1 or (mask and not mask(x, y)):
+                    continue
+                lit = -(nx * lx + ny * ly) * 0.85 + (1 - d) * 0.35
+                f = (lit + 0.75) / 1.5 * 4  # 0..4
+                i = int(f)
+                if dither and (f - i) > 0.55 and (x + y) % 2 == 0:
+                    i += 1
+                self.set(x, y, rmp[max(0, min(4, i))])
 
     def mirror(self):
         out = Img(self.w, self.h)

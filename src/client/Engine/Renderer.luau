@@ -17,6 +17,8 @@ local Config = require(ReplicatedStorage.Config)
 local Tiles = require(ReplicatedStorage.Tiles)
 local TileMap = require(ReplicatedStorage.Util.TileMap)
 local SpriteView = require(script.Parent.SpriteView)
+local Autotile = require(script.Parent.Autotile)
+local Sprites = require(ReplicatedStorage.Sprites)
 
 local TS = Config.Render.TileSize
 local LZ = Config.Render.LayerZ
@@ -45,7 +47,14 @@ local cols, rows = 0, 0
 local lastTx0, lastTy0 = math.huge, math.huge
 local featureViews: { { view: ImageLabel, f: TileMap.Feature } } = {}
 local highlight: Frame
+local debugGrid: GridLayer
 local viewW, viewH = 0, 0 -- viewport in source pixels
+local animTick, swayTick = -1, -1
+
+-- Stable per-tile hash: picks tile variants and staggers animations.
+local function tileHash(tx: number, ty: number): number
+	return bit32.band(bit32.bxor(tx * 73856093, ty * 19349663), 0xFFFF)
+end
 
 local function layerDef(layerName: string, key: string): (number, number) -> string?
 	return function(tx, ty)
@@ -87,6 +96,7 @@ function Renderer.init(gui: ScreenGui)
 	Renderer.content = content
 
 	local ground = newLayer(content, "Ground", LZ.Ground)
+	local edge = newLayer(content, "Edge", LZ.Edge)
 	local decor = newLayer(content, "Decor", LZ.Decor)
 	local objects = newLayer(content, "Objects", LZ.Objects)
 	newLayer(content, "Above", LZ.Above)
@@ -101,6 +111,18 @@ function Renderer.init(gui: ScreenGui)
 
 	grids = {
 		{ frame = ground, lookup = layerDef("Ground", "ground"), sortByRow = false, cells = {}, cellX = {}, cellY = {}, enabled = true },
+		{
+			frame = edge,
+			lookup = function(tx, ty)
+				local map = Renderer.map
+				return if map then Autotile.edgeSprite(map, tx, ty) else nil
+			end,
+			sortByRow = false,
+			cells = {},
+			cellX = {},
+			cellY = {},
+			enabled = true,
+		},
 		{ frame = decor, lookup = layerDef("Decor", "decor"), sortByRow = false, cells = {}, cellX = {}, cellY = {}, enabled = true },
 		{ frame = objects, lookup = layerDef("Objects", "objects"), sortByRow = true, cells = {}, cellX = {}, cellY = {}, enabled = true },
 		{
@@ -116,6 +138,7 @@ function Renderer.init(gui: ScreenGui)
 			enabled = false,
 		},
 	}
+	debugGrid = grids[#grids]
 
 	highlight = Instance.new("Frame")
 	highlight.Name = "Target"
@@ -225,10 +248,17 @@ local function assignCell(g: GridLayer, i: number, tx: number, ty: number)
 		return
 	end
 	local s = Renderer.scale
-	-- Stable per-tile hash so each tile always shows the same variant.
-	local variant = bit32.band(bit32.bxor(tx * 73856093, ty * 19349663), 0xFFFF)
+	local variant = tileHash(tx, ty)
 	SpriteView.apply(v, id, s, nil, variant)
-	v.Position = UDim2.fromOffset(tx * TS * s, ty * TS * s)
+	-- Tall sprites (trellis crops, scarecrows: 16x32) rise above their tile.
+	local rs = Sprites.get(id).rectSize
+	local extra = if rs and rs.Y > TS then rs.Y - TS else 0
+	v.Size = UDim2.fromOffset(TS * s, (TS + extra) * s)
+	local frames = SpriteView.frameCount(id)
+	if frames > 1 then
+		SpriteView.setFrame(v, (math.max(animTick, 0) + variant) % frames + 1)
+	end
+	v.Position = UDim2.fromOffset(tx * TS * s, (ty * TS - extra) * s)
 	if g.sortByRow then
 		v.ZIndex = (ty + 1) * TS
 	end
@@ -251,18 +281,23 @@ local function refreshGrids(tx0: number, ty0: number)
 	end
 end
 
--- Redraws one tile on every grid layer (after crops/objects change).
+-- Redraws a tile (and its neighbors, whose edges may change) on every grid
+-- layer after objects or ground change.
 function Renderer.refreshTile(tx: number, ty: number)
 	for _, g in grids do
-		local i = (ty % rows) * cols + tx % cols + 1
-		if g.cellX[i] == tx and g.cellY[i] == ty then
-			assignCell(g, i, tx, ty)
+		for y = ty - 1, ty + 1 do
+			for x = tx - 1, tx + 1 do
+				local i = (y % rows) * cols + x % cols + 1
+				if g.cellX[i] == x and g.cellY[i] == y then
+					assignCell(g, i, x, y)
+				end
+			end
 		end
 	end
 end
 
 function Renderer.setDebugSolid(on: boolean)
-	local g = grids[4]
+	local g = debugGrid
 	g.enabled = on
 	g.frame.Visible = on
 	for i = 1, #g.cellX do
@@ -324,6 +359,38 @@ function Renderer.update(camX: number, camY: number, playerBox: { number }?)
 		end
 	end
 	Renderer.stats.visibleFeatures = visible
+	Renderer.animate(os.clock())
+end
+
+-- Steps tile animations (water shimmer) and tree sway. Each tile/tree has
+-- its own phase so the world doesn't pulse in sync.
+function Renderer.animate(now: number)
+	local tick = math.floor(now / Config.Render.AnimFrameTime)
+	if tick ~= animTick then
+		animTick = tick
+		local g = grids[1]
+		for i, v in g.cells do
+			if v.Visible then
+				local id = SpriteView.spriteId(v)
+				local n = if id then SpriteView.frameCount(id) else 1
+				if n > 1 then
+					SpriteView.setFrame(v, (tick + tileHash(g.cellX[i], g.cellY[i])) % n + 1)
+				end
+			end
+		end
+	end
+	local sway = math.floor(now / Config.Render.SwayFrameTime)
+	if sway ~= swayTick then
+		swayTick = sway
+		for _, fv in featureViews do
+			if fv.view.Visible then
+				local n = SpriteView.frameCount(fv.f.sprite)
+				if n > 1 then
+					SpriteView.setFrame(fv.view, (sway + fv.f.x * 3 + fv.f.y) % n + 1)
+				end
+			end
+		end
+	end
 end
 
 -- Input position (same space as AbsolutePosition) -> source-pixel world position.

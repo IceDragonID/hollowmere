@@ -17,6 +17,12 @@
 --   DayTransition  S->C  ("start") or ("end", { date, messages })
 --   SetPaused      C->S  (paused: boolean) menus/dialogue open (single player only)
 --   WeatherEvent   S->C  ("lightning", mapId?, tx?, ty?)
+--   InventoryAction C->S (action, ...) move/trash/select/eat/place/chest ops
+--   InventoryUpdate S->C { slots, equip, capacity, selected }
+--   ContainerUpdate S->C (key, slots | nil, info) an open chest's contents
+--   ItemGained     S->C  (id, count, quality) pickup feed
+--   ObjectChanged  S->C  (mapId, tx, ty, tileName | false) placed objects
+--   ObjectsSync    S->C  { {mapId, tx, ty, tileName} } all placed objects
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +41,12 @@ local NAMES = {
 	"DayTransition",
 	"SetPaused",
 	"WeatherEvent",
+	"InventoryAction",
+	"InventoryUpdate",
+	"ContainerUpdate",
+	"ItemGained",
+	"ObjectChanged",
+	"ObjectsSync",
 }
 
 local FOLDER = "RemoteEvents"

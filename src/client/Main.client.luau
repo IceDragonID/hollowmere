@@ -25,6 +25,8 @@ local ClientState = require(Engine.ClientState)
 local Lighting2D = require(Engine.Lighting2D)
 local WeatherFX = require(Engine.WeatherFX)
 local Interactions = require(Engine.Interactions)
+local ClientInventory = require(Engine.ClientInventory)
+local ObjectsClient = require(Engine.ObjectsClient)
 local Theme = require(UI.Theme)
 local MessageBox = require(UI.MessageBox)
 local MobileControls = require(UI.MobileControls)
@@ -32,6 +34,12 @@ local DebugPanel = require(UI.DebugPanel)
 local DebugSections = require(UI.DebugSections)
 local HUD = require(UI.HUD)
 local DayTransition = require(UI.DayTransition)
+local Tooltip = require(UI.Tooltip)
+local Held = require(UI.Held)
+local Hotbar = require(UI.Hotbar)
+local PickupFeed = require(UI.PickupFeed)
+local Menu = require(UI.Menu)
+local ChestUI = require(UI.ChestUI)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
@@ -59,14 +67,18 @@ for _, core in { Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Health, Enum.CoreGu
 	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, core, false)
 end
 
--- Start downloading the sprite sheet right away so tiles don't pop in.
+-- Start downloading the sprite sheets right away so tiles don't pop in.
 task.spawn(function()
-	local ArtAssets = require(ReplicatedStorage.ArtAssets)
-	if ArtAssets.Sheet ~= "" then
-		local img = Instance.new("ImageLabel")
-		img.Image = ArtAssets.Sheet
-		game:GetService("ContentProvider"):PreloadAsync({ img })
+	local ArtAssets = require(ReplicatedStorage.ArtAssets) :: { [string]: string }
+	local preload = {}
+	for _, id in ArtAssets do
+		if id ~= "" then
+			local img = Instance.new("ImageLabel")
+			img.Image = id
+			table.insert(preload, img)
+		end
 	end
+	game:GetService("ContentProvider"):PreloadAsync(preload)
 end)
 
 ------------------------------------------------------------------ screens
@@ -86,24 +98,33 @@ local uiGui = screen("HollowmereUI", 10)
 Renderer.init(worldGui)
 local root = Renderer.root :: Frame
 Renderer.scale = Renderer.autoScale(root.AbsoluteSize)
-Theme.scale = Renderer.scale
+-- UI pixel scale: same as the world on big screens, smaller on phones so
+-- menus fit (the menu needs about 250 x 150 UI pixels).
+local vp = root.AbsoluteSize
+Theme.scale = math.max(1, math.min(Renderer.scale, math.floor(math.min(vp.X / 250, vp.Y / 150))))
 Renderer.onViewportChanged()
 
-local me = Characters.new("Player", nil)
+local Appearance = require(ReplicatedStorage.Appearance)
+local me = Characters.new(Appearance.decode(player:GetAttribute("Appearance")), nil)
+player:GetAttributeChangedSignal("Appearance"):Connect(function()
+	Characters.setLook(me, Appearance.decode(player:GetAttribute("Appearance")))
+end)
 PlayerController.init(me)
 ClientState.init() -- listen before World.init tells the server we're ready
+ClientInventory.init()
+ObjectsClient.init()
 MessageBox.init(uiGui)
 HUD.init(uiGui)
+Tooltip.init(uiGui)
+Held.init(uiGui)
+Hotbar.init(uiGui)
+PickupFeed.init(uiGui)
 DayTransition.init(uiGui)
 Lighting2D.init()
 WeatherFX.init()
 World.init(uiGui)
 MobileControls.init(uiGui)
 
--- Single player: the clock pauses while a dialogue/menu is open.
-MessageBox.OpenChanged:Connect(function(open: boolean)
-	Remotes.get("SetPaused"):FireServer(open)
-end)
 
 -- Exhausted players walk slowly until they sleep.
 ClientState.StatsChanged:Connect(function()
@@ -118,6 +139,25 @@ root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	Renderer.onViewportChanged()
 	Characters.relayoutAll()
 end)
+
+local function changeScale(delta: number)
+	forcedScale = math.clamp(Renderer.scale + delta, Config.Render.MinScale, Config.Render.MaxScale)
+	Renderer.setScale(forcedScale :: number)
+	Characters.relayoutAll()
+end
+
+Menu.init(uiGui, {
+	changeScale = changeScale,
+	getScale = function()
+		return Renderer.scale
+	end,
+})
+ChestUI.init(uiGui)
+
+-- Any screen that takes over input (dialogue, menu, chest).
+local function uiOpen(): boolean
+	return MessageBox.isOpen() or Menu.isOpen() or ChestUI.isOpen()
+end
 
 ------------------------------------------------------------------ targeting & actions
 -- Input positions and GuiObject.AbsolutePosition share one space (both
@@ -145,6 +185,13 @@ local function interactAt(tx: number, ty: number): boolean
 		PlayerController.faceTile(tx, ty)
 		return Interactions.run(it)
 	end
+	-- Placed objects (chests now; machines later).
+	local objName = ObjectsClient.tileName(map, tx, ty)
+	if objName and string.sub(objName, 1, 5) == "Chest" then
+		PlayerController.faceTile(tx, ty)
+		ClientInventory.act("openChest", tx, ty)
+		return true
+	end
 	return false
 end
 
@@ -156,9 +203,24 @@ Input.Interact:Connect(function(pos: Vector2?)
 	if PlayerController.isFrozen() then
 		return
 	end
+	if uiOpen() then
+		return
+	end
 	local ptx, pty = pointerTile(pos)
 	local tx, ty = PlayerController.targetTile(ptx, pty)
-	interactAt(tx, ty)
+	if interactAt(tx, ty) then
+		return
+	end
+	-- Nothing to interact with: offer to eat the selected item.
+	local stack, item = ClientInventory.selectedStack()
+	if stack and item and item.edible then
+		local index = ClientInventory.selected
+		MessageBox.ask(`Eat {item.name}?`, { "Yes", "No" }, function(choice)
+			if choice == 1 then
+				ClientInventory.act("eat", index)
+			end
+		end)
+	end
 end)
 
 Input.Use:Connect(function(pos: Vector2?)
@@ -169,11 +231,29 @@ Input.Use:Connect(function(pos: Vector2?)
 	if PlayerController.isFrozen() then
 		return
 	end
+	if uiOpen() then
+		return
+	end
 	local ptx, pty = pointerTile(pos)
 	local tx, ty = PlayerController.targetTile(ptx, pty)
 	PlayerController.faceTile(tx, ty)
-	-- Tools arrive in Phases 3–4; they will hook in here with the target tile.
-	MessageBox.toast(`No tool equipped (tile {tx}, {ty})`, 1.2)
+	local map = World.map()
+	local _, item = ClientInventory.selectedStack()
+	if item and item.place then
+		ClientInventory.act("place", ClientInventory.selected, tx, ty)
+		return
+	end
+	local objName = map and ObjectsClient.tileName(map, tx, ty)
+	if objName and string.sub(objName, 1, 5) == "Chest" then
+		ClientInventory.act("pickupObject", tx, ty)
+		return
+	end
+	-- Tools and planting arrive in Phase 4; they hook in here with the target tile.
+	if item and item.tool then
+		MessageBox.toast(`{item.name}: tool use arrives in Phase 4`, 1.4)
+	elseif item and item.crop then
+		MessageBox.toast("Planting arrives in Phase 4", 1.4)
+	end
 end)
 
 -- Tap-to-move: tap a tile in reach to interact, or walk there (then interact).
@@ -216,8 +296,10 @@ end)
 Input.Menu:Connect(function()
 	if MessageBox.isOpen() then
 		MessageBox.close()
-	else
-		MessageBox.toast("Menus arrive in Phase 3", 1.5)
+	elseif ChestUI.isOpen() then
+		ChestUI.close()
+	elseif not PlayerController.isFrozen() or Menu.isOpen() then
+		Menu.toggle()
 	end
 end)
 Input.Journal:Connect(function()
@@ -258,12 +340,7 @@ DebugPanel.init(uiGui, {
 	setSpeed = function(mult)
 		PlayerController.speedMultiplier = mult
 	end,
-	changeScale = function(delta)
-		forcedScale = math.clamp(Renderer.scale + delta, Config.Render.MinScale, Config.Render.MaxScale)
-		Renderer.setScale(forcedScale :: number)
-		Theme.scale = Renderer.scale
-		Characters.relayoutAll()
-	end,
+	changeScale = changeScale,
 	setCollisionOverlay = function(on)
 		Renderer.setDebugSolid(on)
 	end,
@@ -282,10 +359,18 @@ if DebugPanel.isAllowed() then
 end
 
 ------------------------------------------------------------------ frame loop
+local lastUiOpen = false
 RunService.RenderStepped:Connect(function(dt: number)
 	dt = math.min(dt, 1 / 15) -- avoid huge steps after a hitch
 	fps += (1 / math.max(dt, 1e-3) - fps) * 0.05
-	Input.blocked = MessageBox.isOpen()
+	local open = uiOpen()
+	Input.blocked = open
+	if open ~= lastUiOpen then
+		lastUiOpen = open
+		Hotbar.setVisible(not open)
+		-- Single player: the clock pauses while a dialogue/menu is open.
+		Remotes.get("SetPaused"):FireServer(open)
+	end
 
 	PlayerController.update(dt)
 	World.update(dt)

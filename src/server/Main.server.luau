@@ -14,6 +14,9 @@ local ORDER = {
 	"GameClock",
 	"WorldState",
 	"SleepService",
+	"ObjectService",
+	"InventoryService",
+	"ChestService",
 }
 
 for _, name in ORDER do

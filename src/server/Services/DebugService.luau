@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ReplicatedStorage.Remotes)
 local PlayerService = require(script.Parent.PlayerService)
+local Appearance = require(ReplicatedStorage.Appearance)
 
 local DebugService = {}
 
@@ -30,6 +31,16 @@ DebugService.register("warp", function(player, mapId: any, spawnName: any)
 	if not PlayerService.teleportToSpawn(player, mapId, if type(spawnName) == "string" then spawnName else nil) then
 		Remotes.get("Notify"):FireClient(player, `No map called {mapId}`)
 	end
+end)
+
+-- look <field> <value>: change one appearance field (preview for Phase 6).
+DebugService.register("look", function(player, field: any, value: any)
+	if type(field) ~= "string" then
+		return
+	end
+	local look = Appearance.decode(player:GetAttribute("Appearance")) :: any
+	look[field] = value
+	PlayerService.setLook(player, look)
 end)
 
 -- tp <x> <y> on the current map

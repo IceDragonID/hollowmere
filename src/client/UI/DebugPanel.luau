@@ -138,7 +138,7 @@ function DebugPanel.init(gui: ScreenGui, ctx: Context)
 
 	-- Placeholders so the panel shows what's coming; later phases replace these.
 	local later = grid(section("Later phases"))
-	for _, name in { "Items (P3)", "Money (P5)", "Friends (P15)", "Floors (P9)" } do
+	for _, name in { "Money (P5)", "Friends (P15)", "Floors (P9)" } do
 		Theme.button(later, name, function() end, false)
 	end
 

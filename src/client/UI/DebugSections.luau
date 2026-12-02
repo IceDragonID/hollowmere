@@ -59,6 +59,83 @@ function DebugSections.register()
 		end
 	end)
 
+	DebugPanel.addSection("Items", function(g)
+		-- Type an item id (e.g. Turnip, CopperOre, Chest) and an optional count.
+		local box = Instance.new("TextBox")
+		box.PlaceholderText = "item id [count] [quality]"
+		box.Text = ""
+		box.ClearTextOnFocus = false
+		box.FontFace = Theme.font
+		box.TextSize = math.floor(2.6 * Theme.scale)
+		box.BackgroundColor3 = Theme.colors.parchment
+		box.TextColor3 = Theme.colors.ink
+		box.Parent = g
+		Theme.button(g, "Give", function()
+			local parts = string.split(box.Text, " ")
+			cmd("give", parts[1], tonumber(parts[2]) or 1, tonumber(parts[3]) or 0)
+		end)
+		Theme.button(g, "Chest x3", function()
+			cmd("give", "Chest", 3)
+		end)
+		Theme.button(g, "Food pack", function()
+			for _, id in { "Strawberry", "Salmonberry", "CrystalFruit", "Melon" } do
+				cmd("give", id, 5, 2)
+			end
+		end)
+		Theme.button(g, "Resources", function()
+			for _, id in { "Wood", "Stone", "Fiber", "CopperOre", "Coal", "Hardwood" } do
+				cmd("give", id, 50)
+			end
+		end)
+		Theme.button(g, "Gear", function()
+			for _, id in { "StrawHat", "WorkBoots", "GlowRing", "GlowRing", "BambooRod" } do
+				cmd("give", id, 1)
+			end
+		end)
+		Theme.button(g, "Backpack 36", function()
+			cmd("capacity", 36)
+		end)
+		Theme.button(g, "Clear items", function()
+			cmd("clearInventory")
+		end)
+	end)
+
+	-- Preview looks (the real character creator is Phase 6).
+	DebugPanel.addSection("Look", function(g)
+		local Players = game:GetService("Players")
+		local Appearance = require(ReplicatedStorage.Appearance)
+		local function current(): any
+			return Appearance.decode(Players.LocalPlayer:GetAttribute("Appearance"))
+		end
+		local function cycle(field: string, list: { any }?, count: number?)
+			local look = current()
+			if list then
+				local i = table.find(list, look[field]) or 1
+				cmd("look", field, list[i % #list + 1])
+			else
+				cmd("look", field, look[field] % (count :: number) + 1)
+			end
+		end
+		Theme.button(g, "Body style", function()
+			cycle("body", Appearance.Bodies)
+		end)
+		Theme.button(g, "Hairstyle", function()
+			cycle("hair", Appearance.Hairs)
+		end)
+		Theme.button(g, "Hair color", function()
+			cycle("hairColor", nil, #Appearance.HairColors)
+		end)
+		Theme.button(g, "Skin tone", function()
+			cycle("skin", nil, #Appearance.Skin)
+		end)
+		Theme.button(g, "Shirt", function()
+			cycle("shirt", nil, #Appearance.Clothes)
+		end)
+		Theme.button(g, "Pants", function()
+			cycle("pants", nil, #Appearance.Clothes)
+		end)
+	end)
+
 	DebugPanel.addSection("Player", function(g)
 		Theme.button(g, "Energy full", function()
 			cmd("energy", ClientState.stats.maxEnergy)

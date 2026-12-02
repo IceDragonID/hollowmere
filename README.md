@@ -29,3 +29,5 @@ node tools/studio-sync.mjs <studioId> src/shared/Config.luau
 
 - **Phase 1 – Engine**: done (renderer, maps, layers, camera, movement, collision, warps, placeholder art, PC/mobile/gamepad input, debug panel).
 - **Phase 2 – Time & day cycle**: done (clock, calendar, weather + effects, lighting, energy/health/money, sleep, pass-out, overnight pipeline, HUD, TV forecast).
+- **Phase 3 – Items & inventory**: done (item database + icons, 36-slot backpack, equipment, hotbar, menu with tabs, tooltips, chests, trash, eating, pickup feed).
+- **Art pass**: layered player (2 body styles, 4 hairstyles, tinted skin/hair/clothes, walk cycles), unique art for every building, ground edge blending, animated water, swaying trees, object shadows. Art lives in three sheets built by `tools/art/build.py`.

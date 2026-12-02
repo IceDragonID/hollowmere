@@ -55,6 +55,10 @@ local function rebuildGlows(map: TileMap.Map)
 	end
 	table.clear(glows)
 	local s = Renderer.scale
+	-- Clip light to the map so it never spills into the void outside walls.
+	local layer = Renderer.layers.Glow
+	layer.Size = UDim2.fromOffset(map.width * TS * s, map.height * TS * s)
+	layer.ClipsDescendants = true
 	for _, light in map.lights do
 		local v = SpriteView.create(nil)
 		v.Name = "Glow"

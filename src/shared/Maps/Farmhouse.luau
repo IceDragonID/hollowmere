@@ -1,36 +1,62 @@
 --!strict
--- FARMHOUSE interior (starter size). House upgrades in Phase 13 swap this for
--- bigger builders keyed by upgrade level.
+-- FARMHOUSE interior (starter size, 12x10). House upgrades in Phase 13 swap
+-- this for bigger builders keyed by upgrade level.
+--
+--   row 0        dark wall-top beam; rows 1-2: back wall (planks + baseboard)
+--   back wall    two curtained windows, a painting, the brick fireplace
+--   room         TV stand, table + chairs, rug, floor lamp, potted plant
+--   corner       the bed (sleep here)          bottom: doorway + welcome mat
 
 local MapBuilder = require(script.Parent.Parent.Util.MapBuilder)
 
 local W, H = 12, 10
-local b = MapBuilder.new("Farmhouse", "Farmhouse", W, H, { outdoor = false, music = "Farmhouse", ground = "WoodFloor" })
+local b = MapBuilder.new("Farmhouse", "Farmhouse", W, H, { outdoor = false, music = "Farmhouse", ground = "WoodFloor", placeable = true })
 
--- Walls: top two rows (back wall) and a 1-tile frame.
-b:fill("Ground", "Wall", 0, 0, W, 2)
-b:fill("Ground", "Wall", 0, 0, 1, H)
-b:fill("Ground", "Wall", W - 1, 0, 1, H)
-b:fill("Ground", "Wall", 0, H - 1, W, 1)
+------------------------------------------------------------------ walls
+b:fill("Ground", "WallTop", 0, 0, W, 1)
+b:fill("Ground", "Wall", 1, 1, W - 2, 1)
+b:fill("Ground", "WallBase", 1, 2, W - 2, 1)
+b:fill("Ground", "WallTop", 0, 0, 1, H)
+b:fill("Ground", "WallTop", W - 1, 0, 1, H)
+b:fill("Ground", "WallTop", 0, H - 1, W, 1)
+b:fill("Decor", "WallShadow", 1, 3, W - 2, 1) -- the wall's shadow on the floor
 
--- Door gap in the bottom wall.
+-- doorway in the bottom wall
 local DOOR_X = 6
 b:set("Ground", "WoodFloor", DOOR_X, H - 1)
-b:feature({ sprite = "Door", x = DOOR_X, y = H - 1, w = 1, h = 1, layer = "Objects" })
+b:set("Decor", "DoorMat", DOOR_X, H - 2)
 b:warp(DOOR_X, H - 1, 1, 1, "Farm", "FromHouse")
+
+------------------------------------------------------------------ on the back wall
+b:feature({ sprite = "WindowIn", x = 2, y = 1, w = 1, h = 2, layer = "Decor" })
+b:feature({ sprite = "WindowIn", x = 6, y = 1, w = 1, h = 2, layer = "Decor" })
+b:feature({ sprite = "Painting", x = 4, y = 1, w = 1, h = 1, layer = "Decor" })
+b:feature({ sprite = "Fireplace", x = 9, y = 1, w = 2, h = 3, layer = "Objects", solid = { x = 9, y = 1, w = 2, h = 3 } })
+b:interact(9, 3, "sign", "The fire crackles warmly. It smells like pine.")
+b:interact(10, 3, "sign", "The fire crackles warmly. It smells like pine.")
+b:light(10, 3.4, 3)
+
+------------------------------------------------------------------ furniture
+b:feature({ sprite = "TV", x = 1, y = 3, w = 2, h = 1, layer = "Objects", solid = { x = 1, y = 3, w = 2, h = 1 } })
+b:interact(1, 3, "tv")
+b:interact(2, 3, "tv")
+b:feature({ sprite = "Table", x = 5, y = 3, w = 2, h = 2, layer = "Objects", solid = { x = 5, y = 3, w = 2, h = 2 } })
+b:set("Objects", "Chair", 4, 4)
+b:set("Objects", "Chair", 7, 4)
+b:set("Objects", "FloorLamp", 8, 3)
+b:light(8.5, 3.2, 2.2)
+b:feature({ sprite = "RugLarge", x = 4, y = 5, w = 3, h = 2, layer = "Decor" })
+b:set("Objects", "PottedPlant", 1, 8)
+
+b:feature({ sprite = "Bed", x = 9, y = 6, w = 2, h = 3, layer = "Objects", solid = { x = 9, y = 6, w = 2, h = 3 } })
+for y = 6, 8 do -- reachable from the room side and the foot of the bed
+	b:interact(9, y, "bed")
+end
+b:interact(10, 6, "bed")
+
+------------------------------------------------------------------ spawns
 b:spawn("Door", DOOR_X, H - 2, "Up")
-
--- Furniture.
-b:feature({ sprite = "Bed", x = 1, y = 2, w = 2, h = 3, layer = "Objects", solid = { x = 1, y = 2, w = 2, h = 3 } })
-b:interact(1, 4, "bed", "Your bed. (Sleeping and ending the day arrive in Phase 2.)")
-b:interact(2, 4, "bed", "Your bed. (Sleeping and ending the day arrive in Phase 2.)")
-b:feature({ sprite = "TV", x = 8, y = 2, w = 2, h = 1, layer = "Objects", solid = { x = 8, y = 2, w = 2, h = 1 } })
-b:interact(8, 2, "tv", "Only static. (TV channels arrive in Phase 12.)")
-b:interact(9, 2, "tv", "Only static. (TV channels arrive in Phase 12.)")
-b:feature({ sprite = "Table", x = 8, y = 5, w = 2, h = 2, layer = "Objects", solid = { x = 8, y = 5, w = 2, h = 2 } })
-b:fill("Decor", "Rug", 4, 4, 4, 3)
-
-b:spawn("Start", 3, 5, "Down")
-b:spawn("Default", DOOR_X, H - 2, "Up")
+b:spawn("Start", 8, 7, "Right") -- waking up beside the bed
+b:spawn("Default", DOOR_X, H - 3, "Up")
 
 return b:build()

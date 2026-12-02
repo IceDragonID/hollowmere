@@ -31,7 +31,7 @@ local function highlight()
 	end
 	for i, b in c.buttons do
 		Theme.setOn(b, i == c.selected)
-		b.Text = (if i == c.selected then "> " else "  ") .. (b:GetAttribute("Label") :: string)
+		Theme.setText(b, (if i == c.selected then "> " else "  ") .. (b:GetAttribute("Label") :: string))
 	end
 end
 

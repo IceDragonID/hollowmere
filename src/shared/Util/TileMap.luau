@@ -16,7 +16,7 @@ export type Feature = {
 	y: number,
 	w: number,
 	h: number,
-	layer: string, -- "Objects" (y-sorted) or "Above" (drawn over characters)
+	layer: string, -- "Decor" (flat, under everything), "Objects" (y-sorted) or "Above" (over characters)
 	sortY: number?, -- pixel y used for y-sorting; defaults to the rect's bottom
 	solid: Rect?, -- tiles that block walking (defaults to none)
 	holes: { { number } }?, -- tiles inside `solid` that stay walkable (doors)
@@ -36,6 +36,7 @@ export type Map = {
 	height: number,
 	outdoor: boolean,
 	music: string?,
+	placeable: boolean, -- players may place objects (chests, machines) here
 	ground: { number },
 	decor: { number },
 	objects: { number },

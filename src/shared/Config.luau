@@ -4,7 +4,7 @@
 
 local Config = {}
 
-Config.Version = "0.2.0-phase2"
+Config.Version = "0.3.0-phase3"
 
 -- Developers who can open the debug panel outside Studio. In Studio every
 -- user gets it so playtests work. The server re-checks every command.
@@ -24,14 +24,17 @@ Config.Render = {
 	-- ZIndex bands inside the World frame (ZIndexBehavior = Sibling).
 	LayerZ = {
 		Ground = 1,
-		Decor = 2,
-		Objects = 3, -- objects + characters, y-sorted inside
-		Above = 4,
-		Highlight = 5,
-		Weather = 6,
-		Tint = 7,
-		Glow = 8, -- night lights drawn above the tint so they stay bright
+		Edge = 2, -- soft transitions (grass over paths, banks over water)
+		Decor = 3,
+		Objects = 4, -- objects + characters, y-sorted inside
+		Above = 5,
+		Highlight = 6,
+		Weather = 7,
+		Tint = 8,
+		Glow = 9, -- night lights drawn above the tint so they stay bright
 	},
+	AnimFrameTime = 0.45, -- water shimmer
+	SwayFrameTime = 0.9, -- tree canopies
 	AboveFadeTransparency = 0.55, -- tree tops / roofs fade when the player is under them
 }
 
@@ -43,7 +46,7 @@ Config.Player = {
 	HitboxWidth = 10,
 	HitboxHeight = 6,
 	SpriteWidth = 16,
-	SpriteHeight = 24,
+	SpriteHeight = 32,
 	WalkFrameTime = 0.14, -- seconds per walk animation frame
 	InteractRange = 1, -- tiles; clicked tiles must be this close
 }
@@ -129,6 +132,28 @@ Config.Lighting = {
 	GlowStart = 17 * 60 + 30, -- lights fade in from here...
 	GlowFull = 19 * 60 + 30, -- ...to fully on
 	GlowRainyDay = 0.35, -- lights on during dark rainy days
+}
+
+------------------------------------------------------------------ Phase 3
+
+Config.Inventory = {
+	StartCapacity = 24, -- backpack upgrade (Phase 5 shop) raises it to 36
+	MaxCapacity = 36,
+	HotbarSize = 12, -- one toolbar row; Tab swaps rows
+	ChestSlots = 36,
+	PlaceRange = 1.6, -- tiles from the player to a placed object
+	ChestRange = 2.5, -- tiles from the player to an open chest
+	EatCooldown = 0.4,
+	-- Items in a new player's backpack: { id, count }.
+	Starter = {
+		{ "Hoe", 1 },
+		{ "WateringCan", 1 },
+		{ "Axe", 1 },
+		{ "Pickaxe", 1 },
+		{ "Scythe", 1 },
+		{ "TurnipSeeds", 15 },
+	},
+	StarterEquip = { Shirt = "FarmShirt", Pants = "Overalls" },
 }
 
 Config.Mobile = {
