@@ -1,0 +1,12 @@
+{
+  "name": "Hollowmere",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "$path": "src/shared" },
+    "ServerStorage": { "$path": "src/serverstorage" },
+    "ServerScriptService": { "$path": "src/server" },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "$path": "src/client" }
+    }
+  }
+}
