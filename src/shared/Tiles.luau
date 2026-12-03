@@ -15,6 +15,7 @@ export type TileDef = {
 	solid: boolean?,
 	water: boolean?,
 	tillable: boolean?,
+	connect: boolean?, -- drawn as <sprite>_<mask> so runs join (fences)
 }
 
 local Layers: { [string]: { TileDef } } = {
@@ -52,14 +53,14 @@ local Layers: { [string]: { TileDef } } = {
 		{ name = "Weed", sprite = "Weed", solid = true },
 		{ name = "Stump", sprite = "Stump", solid = true },
 		{ name = "Twig", sprite = "Twig", solid = true },
-		{ name = "Fence", sprite = "Fence", solid = true },
+		{ name = "Fence", sprite = "Fence", solid = true, connect = true }, -- joins neighbors: Fence_<mask>
 		{ name = "Bush", sprite = "Bush", solid = true },
 		{ name = "Sign", sprite = "Sign", solid = true },
 		{ name = "Lamp", sprite = "Lamp", solid = true },
 		{ name = "Mailbox", sprite = "Mailbox", solid = true },
 		{ name = "Shell", sprite = "Shell" },
 		{ name = "Hedge", sprite = "Hedge", solid = true },
-		{ name = "StoneFence", sprite = "StoneFence", solid = true },
+		{ name = "StoneFence", sprite = "StoneFence", solid = true, connect = true }, -- joins neighbors: StoneFence_<mask>
 		{ name = "Crate", sprite = "Crate", solid = true },
 		{ name = "Barrel", sprite = "Barrel", solid = true },
 		{ name = "Planter", sprite = "Planter", solid = true },

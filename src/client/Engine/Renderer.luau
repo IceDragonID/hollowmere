@@ -62,7 +62,25 @@ local function layerDef(layerName: string, key: string): (number, number) -> str
 		if not map then
 			return nil
 		end
-		local def = Tiles.def(layerName, TileMap.get(map, key, tx, ty))
+		local id = TileMap.get(map, key, tx, ty)
+		local def = Tiles.def(layerName, id)
+		if def and def.connect then
+			-- Fences join same-type neighbors: <sprite>_<mask>, N=1 E=2 S=4 W=8.
+			local mask = 0
+			if TileMap.get(map, key, tx, ty - 1) == id then
+				mask += 1
+			end
+			if TileMap.get(map, key, tx + 1, ty) == id then
+				mask += 2
+			end
+			if TileMap.get(map, key, tx, ty + 1) == id then
+				mask += 4
+			end
+			if TileMap.get(map, key, tx - 1, ty) == id then
+				mask += 8
+			end
+			return def.sprite .. "_" .. mask
+		end
 		return def and def.sprite
 	end
 end

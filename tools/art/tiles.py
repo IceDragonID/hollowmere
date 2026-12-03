@@ -529,6 +529,80 @@ def stone_fence():
     return t
 
 
+# Connecting fences. mask bits: N=1, E=2, S=4, W=8 = which neighbors are the
+# same fence. Every piece has a post (or pier) in the middle; arms reach the
+# tile edges so neighbors join seamlessly.
+
+def fence_piece(mask):
+    """Wooden post-and-rail fence piece for one neighbor mask."""
+    t = Img(16, 16)
+    w = ramp("#c8945a", 5)
+    n, e, s_, west = mask & 1, mask & 2, mask & 4, mask & 8
+    if n:  # rail running back toward the fence behind
+        t.rect(7, 0, 2, 5, w[2])
+        t.vline(7, 0, 4, w[3])
+    if s_:  # rail coming forward to the next post
+        t.rect(7, 11, 2, 5, w[2])
+        t.vline(7, 11, 15, w[3])
+    for y in (6, 11):  # side rails
+        x0 = 0 if west else 7
+        x1 = 15 if e else 8
+        if west or e:
+            t.hline(x0, x1, y, w[3])
+            t.hline(x0, x1, y + 1, w[1])
+    t.rect(6, 3, 4, 12, w[2])  # the post
+    t.vline(6, 3, 14, w[3])
+    t.vline(9, 3, 14, w[1])
+    t.hline(6, 9, 3, w[4])  # sawn top
+    t.set(7, 2, w[3])
+    t.set(8, 2, w[2])
+    t.outline_colored(-1.0)
+    return t
+
+
+def stone_fence_piece(mask):
+    """Low dry-stone wall piece: light cap on top, brick face in front."""
+    t = Img(16, 16)
+    n, e, s_, west = mask & 1, mask & 2, mask & 4, mask & 8
+    cap = ramp("#9a96a2", 5)
+    x0 = 0 if west else 3
+    x1 = 15 if e else 12
+    # front face under the cap (hidden where the wall continues toward the viewer)
+    for y in range(9, 14):
+        for x in range(x0, x1 + 1):
+            if s_ and 3 <= x <= 12:
+                continue
+            row = (y - 9) // 2
+            seam = (x + (4 if row % 2 else 0)) % 6 == 0
+            t.set(x, y, STONE[0] if seam or y == 13 else STONE[1] if y % 2 else STONE[2])
+    # cap: center block plus arms
+    rects = [(3, 3, 12, 8)]
+    if n:
+        rects.append((3, 0, 12, 3))
+    if s_:
+        rects.append((3, 8, 12, 15))
+    if e:
+        rects.append((12, 3, 15, 8))
+    if west:
+        rects.append((0, 3, 3, 8))
+    for ax0, ay0, ax1, ay1 in rects:
+        for y in range(ay0, ay1 + 1):
+            for x in range(ax0, ax1 + 1):
+                # fieldstones on a 4x3 offset grid: mortar seams, lit top-left
+                bx, by = (x + (2 if (y // 3) % 2 else 0)) % 4, y % 3
+                if bx == 3 or by == 2:
+                    c = cap[0]
+                elif bx == 0 and by == 0:
+                    c = cap[4]
+                elif by == 0 or bx == 0:
+                    c = cap[3]
+                else:
+                    c = cap[2]
+                t.set(x, y, c)
+    t.outline_colored(-1.0)
+    return t
+
+
 def bush():
     t = Img(16, 16)
     leaf = "#3f9440"
