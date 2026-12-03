@@ -100,6 +100,28 @@ function DebugSections.register()
 		end)
 	end)
 
+	DebugPanel.addSection("Farm", function(g)
+		Theme.button(g, "Seed pack", function()
+			for _, id in { "TurnipSeeds", "StrawberrySeeds", "CauliflowerSeeds", "GreenBeanSeeds", "MixedSeeds" } do
+				cmd("give", id, 20)
+			end
+		end)
+		Theme.button(g, "Farm kit", function()
+			for _, id in { "Sprinkler", "QualitySprinkler", "Scarecrow", "BasicFertilizer", "SpeedGro" } do
+				cmd("give", id, 5)
+			end
+		end)
+		Theme.button(g, "Grow +1", function()
+			cmd("grow", 1)
+		end)
+		Theme.button(g, "Grow +4", function()
+			cmd("grow", 4)
+		end)
+		Theme.button(g, "Water all", function()
+			cmd("waterall")
+		end)
+	end)
+
 	-- Preview looks (the real character creator is Phase 6).
 	DebugPanel.addSection("Look", function(g)
 		local Players = game:GetService("Players")

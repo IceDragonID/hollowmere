@@ -16,6 +16,7 @@ export type TileDef = {
 	water: boolean?,
 	tillable: boolean?,
 	connect: boolean?, -- drawn as <sprite>_<mask> so runs join (fences)
+	tilled: boolean?, -- hoed soil that seeds can be planted in
 }
 
 local Layers: { [string]: { TileDef } } = {
@@ -35,6 +36,9 @@ local Layers: { [string]: { TileDef } } = {
 		{ name = "Cliff", sprite = "Cliff", solid = true },
 		{ name = "WallBase", sprite = "WallBase", solid = true },
 		{ name = "WallTop", sprite = "WallTop", solid = true },
+		-- Farming (Phase 4): hoed soil, dry and watered.
+		{ name = "Tilled", sprite = "Tilled", tilled = true },
+		{ name = "TilledWet", sprite = "TilledWet", tilled = true },
 	},
 	Decor = {
 		{ name = "Flowers", sprite = "Flowers" },
@@ -46,6 +50,13 @@ local Layers: { [string]: { TileDef } } = {
 		{ name = "SteppingStone", sprite = "SteppingStone" },
 		{ name = "WallShadow", sprite = "WallShadow" },
 		{ name = "DoorMat", sprite = "DoorMat" },
+		-- Fertilizer worked into tilled soil (Phase 4).
+		{ name = "Fert_Basic", sprite = "Fert_Basic" },
+		{ name = "Fert_Quality", sprite = "Fert_Quality" },
+		{ name = "Fert_Premium", sprite = "Fert_Premium" },
+		{ name = "Fert_Speed", sprite = "Fert_Speed" },
+		{ name = "Fert_Rapid", sprite = "Fert_Rapid" },
+		{ name = "Fert_Mulch", sprite = "Fert_Mulch" },
 	},
 	Objects = {
 		{ name = "TreeTrunk", sprite = "TreeTrunk", solid = true },
@@ -76,8 +87,32 @@ local Layers: { [string]: { TileDef } } = {
 		{ name = "ChestGold", sprite = "ChestGold", solid = true },
 		-- Map decoration added after the chests so existing tile ids stay the same.
 		{ name = "Gravestone", sprite = "Gravestone", solid = true },
+		-- Farming placeables (Phase 4).
+		{ name = "Sprinkler", sprite = "Obj_Sprinkler", solid = true },
+		{ name = "QualitySprinkler", sprite = "Obj_QualitySprinkler", solid = true },
+		{ name = "DeluxeSprinkler", sprite = "Obj_DeluxeSprinkler", solid = true },
+		{ name = "StarfallSprinkler", sprite = "Obj_StarfallSprinkler", solid = true },
+		{ name = "Scarecrow", sprite = "Obj_Scarecrow", solid = true },
+		{ name = "ScarecrowPumpkin", sprite = "Obj_ScarecrowPumpkin", solid = true },
+		{ name = "ScarecrowKnight", sprite = "Obj_ScarecrowKnight", solid = true },
+		{ name = "ScarecrowBird", sprite = "Obj_ScarecrowBird", solid = true },
+		{ name = "Crop_Withered", sprite = "Crop_Withered" },
+		{ name = "Crop_WitheredTall", sprite = "Crop_WitheredTall", solid = true },
+		-- Crop_<id>_<stage> tiles are appended below from the Crops table.
 	},
 }
+
+-- One Objects tile per crop growth stage, generated so adding a crop needs no
+-- tile edits. Trellis crops block walking at every stage.
+do
+	local Crops = require(script.Parent.Crops)
+	for _, c in Crops.all() do
+		for stage = 0, Crops.Stages - 1 do
+			local name = Crops.tileName(c.id, stage)
+			table.insert(Layers.Objects, { name = name, sprite = name, solid = c.trellis == true })
+		end
+	end
+end
 
 local byName: { [string]: { [string]: number } } = {}
 for layer, list in Layers do

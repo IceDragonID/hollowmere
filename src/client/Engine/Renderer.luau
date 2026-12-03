@@ -225,26 +225,43 @@ function Renderer.viewSize(): (number, number)
 	return viewW, viewH
 end
 
+-- Creates the view for one feature of the current map (also used for runtime
+-- features such as giant crops).
+function Renderer.addFeatureView(f: TileMap.Feature)
+	local s = Renderer.scale
+	local layer = Renderer.layers[f.layer] or Renderer.layers.Objects
+	local v = SpriteView.create(nil)
+	v.Name = f.sprite
+	v.Position = UDim2.fromOffset(f.x * TS * s, f.y * TS * s)
+	v.Size = UDim2.fromOffset(f.w * TS * s, f.h * TS * s)
+	v.ZIndex = f.sortY or (f.y + f.h) * TS
+	v.Visible = false
+	SpriteView.apply(v, f.sprite, s, if f.w * f.h > 1 then 1.4 else 1)
+	v.Parent = layer
+	table.insert(featureViews, { view = v, f = f })
+	Renderer.stats.features = #featureViews
+end
+
+function Renderer.removeFeatureView(f: TileMap.Feature)
+	for i, fv in featureViews do
+		if fv.f == f then
+			fv.view:Destroy()
+			table.remove(featureViews, i)
+			break
+		end
+	end
+	Renderer.stats.features = #featureViews
+end
+
 function Renderer.setMap(map: TileMap.Map)
 	Renderer.map = map
 	for _, fv in featureViews do
 		fv.view:Destroy()
 	end
 	table.clear(featureViews)
-	local s = Renderer.scale
 	for _, f in map.features do
-		local layer = Renderer.layers[f.layer] or Renderer.layers.Objects
-		local v = SpriteView.create(nil)
-		v.Name = f.sprite
-		v.Position = UDim2.fromOffset(f.x * TS * s, f.y * TS * s)
-		v.Size = UDim2.fromOffset(f.w * TS * s, f.h * TS * s)
-		v.ZIndex = f.sortY or (f.y + f.h) * TS
-		v.Visible = false
-		SpriteView.apply(v, f.sprite, s, if f.w * f.h > 1 then 1.4 else 1)
-		v.Parent = layer
-		table.insert(featureViews, { view = v, f = f })
+		Renderer.addFeatureView(f)
 	end
-	Renderer.stats.features = #featureViews
 	-- Forget what every pooled cell shows; the same tile coords mean different
 	-- tiles on the new map.
 	for _, g in grids do

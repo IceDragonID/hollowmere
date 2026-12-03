@@ -112,6 +112,7 @@ function Hotbar.init(gui: ScreenGui)
 	tag.Visible = false
 
 	ClientInventory.Changed:Connect(Hotbar.refresh)
+	game:GetService("Players").LocalPlayer:GetAttributeChangedSignal("CanWater"):Connect(Hotbar.refresh)
 	Input.HotbarSlot:Connect(function(n: number)
 		if frame.Visible then
 			ClientInventory.selectColumn(n)

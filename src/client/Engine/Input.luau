@@ -18,6 +18,7 @@ local Signal = require(ReplicatedStorage.Util.Signal)
 local Input = {}
 
 Input.Use = Signal.new()
+Input.UseReleased = Signal.new() -- Use button let go (charged tools)
 Input.Interact = Signal.new()
 Input.Menu = Signal.new()
 Input.Journal = Signal.new()
@@ -165,6 +166,9 @@ end)
 
 UserInputService.InputEnded:Connect(function(io: InputObject)
 	held[io.KeyCode] = nil
+	if io.UserInputType == Enum.UserInputType.MouseButton1 or BINDINGS[io.KeyCode] == "Use" then
+		Input.UseReleased:Fire()
+	end
 end)
 
 UserInputService.InputChanged:Connect(function(io: InputObject, processed: boolean)

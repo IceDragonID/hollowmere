@@ -27,6 +27,8 @@ local WeatherFX = require(Engine.WeatherFX)
 local Interactions = require(Engine.Interactions)
 local ClientInventory = require(Engine.ClientInventory)
 local ObjectsClient = require(Engine.ObjectsClient)
+local FarmClient = require(Engine.FarmClient)
+local Items = require(ReplicatedStorage.Items)
 local Theme = require(UI.Theme)
 local MessageBox = require(UI.MessageBox)
 local MobileControls = require(UI.MobileControls)
@@ -113,6 +115,7 @@ PlayerController.init(me)
 ClientState.init() -- listen before World.init tells the server we're ready
 ClientInventory.init()
 ObjectsClient.init()
+FarmClient.init()
 MessageBox.init(uiGui)
 HUD.init(uiGui)
 Tooltip.init(uiGui)
@@ -175,6 +178,17 @@ local function pointerTile(pos: Vector2?): (number?, number?)
 	return TileMap.tileAt(wx, wy)
 end
 
+-- Objects tiles that are placed items (picked back up with Use).
+local PLACEABLE: { [string]: boolean } = {}
+for _, it in Items.all() do
+	if it.place then
+		PLACEABLE[it.place] = true
+	end
+end
+for _, color in { "ChestRed", "ChestBlue", "ChestGreen", "ChestPurple", "ChestGold" } do
+	PLACEABLE[color] = true
+end
+
 local function interactAt(tx: number, ty: number): boolean
 	local map = World.map()
 	if not map then
@@ -184,6 +198,11 @@ local function interactAt(tx: number, ty: number): boolean
 	if it then
 		PlayerController.faceTile(tx, ty)
 		return Interactions.run(it)
+	end
+	-- Ready crops are harvested by hand.
+	if FarmClient.harvestAt(map, tx, ty) then
+		PlayerController.faceTile(tx, ty)
+		return true
 	end
 	-- Placed objects (chests now; machines later).
 	local objName = ObjectsClient.tileName(map, tx, ty)
@@ -244,15 +263,14 @@ Input.Use:Connect(function(pos: Vector2?)
 		return
 	end
 	local objName = map and ObjectsClient.tileName(map, tx, ty)
-	if objName and string.sub(objName, 1, 5) == "Chest" then
+	if objName and PLACEABLE[objName] then
+		-- Chests, sprinklers and scarecrows go back into the backpack.
 		ClientInventory.act("pickupObject", tx, ty)
 		return
 	end
-	-- Tools and planting arrive in Phase 4; they hook in here with the target tile.
-	if item and item.tool then
-		MessageBox.toast(`{item.name}: tool use arrives in Phase 4`, 1.4)
-	elseif item and item.crop then
-		MessageBox.toast("Planting arrives in Phase 4", 1.4)
+	-- Tools, seeds and fertilizer (Phase 4).
+	if item then
+		FarmClient.use(item, tx, ty)
 	end
 end)
 

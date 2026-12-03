@@ -3,7 +3,9 @@
 -- quality marker (silver / gold / iridescent). Used by the hotbar, the
 -- inventory page and the chest screen.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Config)
 local Items = require(ReplicatedStorage.Items)
 local SpriteView = require(script.Parent.Parent.Engine.SpriteView)
 local Theme = require(script.Parent.Theme)
@@ -88,6 +90,25 @@ function ItemSlot.create(parent: Instance, size: number): Slot
 	ss.Parent = star
 	star.Parent = b
 
+	-- Water level for the watering can: a slim bar along the bottom.
+	local meter = Instance.new("Frame")
+	meter.Name = "Water"
+	meter.AnchorPoint = Vector2.new(0.5, 1)
+	meter.Position = UDim2.new(0.5, 0, 1, -math.floor(2 * unit))
+	meter.Size = UDim2.new(1, -math.floor(6 * unit), 0, math.max(2, math.floor(1.5 * unit)))
+	meter.BackgroundColor3 = Color3.fromRGB(46, 26, 14)
+	meter.BorderSizePixel = 0
+	meter.ZIndex = 3
+	meter.Visible = false
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.BackgroundColor3 = Color3.fromRGB(96, 170, 230)
+	fill.BorderSizePixel = 0
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.ZIndex = 4
+	fill.Parent = meter
+	meter.Parent = b
+
 	b:SetAttribute("Unit", unit)
 	b.Parent = parent
 	return { button = b, icon = icon, count = count, star = star, stackId = nil }
@@ -110,6 +131,17 @@ function ItemSlot.set(slot: Slot, stack: any, state: string?)
 		end
 	end
 	local item = stack and Items.get(stack.id)
+	local meter = slot.button:FindFirstChild("Water") :: Frame?
+	if meter then
+		local can = item and item.tool and item.tool.kind == "WateringCan"
+		meter.Visible = can == true
+		if can and item and item.tool then
+			local cap = Config.Farming.CanCapacity[item.tool.tier] or Config.Farming.CanCapacity[1]
+			local left = Players.LocalPlayer:GetAttribute("CanWater") :: number? or 0
+			local fill = meter:FindFirstChild("Fill") :: Frame
+			fill.Size = UDim2.fromScale(math.clamp(left / cap, 0, 1), 1)
+		end
+	end
 	if not stack or not item then
 		slot.icon.Visible = false
 		slot.count.Text = ""

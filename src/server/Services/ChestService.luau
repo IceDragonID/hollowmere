@@ -131,7 +131,27 @@ InventoryService.registerAction("pickupObject", function(player, tx, ty)
 		return
 	end
 	local obj = ObjectService.get(ps.map, tx, ty)
-	if not obj or not isChest(obj.kind) or ObjectService.playerDistance(player, ps.map, tx, ty) > C.PlaceRange then
+	if not obj or ObjectService.playerDistance(player, ps.map, tx, ty) > C.PlaceRange then
+		return
+	end
+	if not isChest(obj.kind) then
+		-- Sprinklers, scarecrows and other placeables go back as their item.
+		local itemId
+		for _, it in Items.all() do
+			if it.place == obj.kind then
+				itemId = it.id
+				break
+			end
+		end
+		if not itemId then
+			return
+		end
+		if InventoryService.room(player, itemId) < 1 then
+			Remotes.get("Notify"):FireClient(player, "Your backpack is full.")
+			return
+		end
+		ObjectService.remove(ps.map, tx, ty)
+		InventoryService.give(player, itemId, 1)
 		return
 	end
 	for _, s in obj.data.slots do

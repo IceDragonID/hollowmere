@@ -47,24 +47,30 @@ def crop_colors():
 # ---------------------------------------------------------------- soil
 
 def tilled(wet=False):
+    """Hoed earth filling the tile so neighbouring tiles join into one bed:
+    fine crumbly grain, soft furrow shading every 4 rows and a few lit clods.
+    Watered soil is darker and cooler with damp glints."""
     rng = random.Random(3 if wet else 1)
-    base = "#5e3a22" if wet else "#8a5632"
-    r = ramp(base, 5)
+    base = "#5c3c2c" if wet else "#94603a"
+    r = ramp(base, 6)
     t = Img(16, 16)
-    t.rect(0, 0, 16, 16, r[2])
-    for y in (2, 7, 12):  # furrows
-        t.hline(1, 14, y, r[0])
-        t.hline(1, 14, y + 1, r[3])
-    for _ in range(10):
-        t.set(rng.randrange(16), rng.randrange(16), r[1])
+    for y in range(16):
+        for x in range(16):
+            row = y % 4
+            c = r[2] if row in (0, 1) else r[3] if row == 2 else r[1]  # ridge lit, trough shaded
+            n = rng.random()
+            if n < 0.12:
+                c = r[1] if row != 3 else r[0]
+            elif n < 0.2:
+                c = r[3] if row != 2 else r[4]
+            t.set(x, y, c)
+    for _ in range(6):  # small clods
+        cx, cy = rng.randrange(0, 15), rng.randrange(0, 15)
+        t.set(cx, cy, r[4])
+        t.set(cx + 1, cy + 1, r[0])
     if wet:
-        for _ in range(5):
-            x, y = rng.randrange(1, 14), rng.randrange(1, 15)
-            t.set(x, y, "#7a6a8a")  # damp sheen
-    # soft border so tilled patches read as worked ground
-    for i in range(16):
-        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
-            t.set(x, y, r[1])
+        for _ in range(6):
+            t.set(rng.randrange(16), rng.randrange(16), "#86768e")
     return t
 
 

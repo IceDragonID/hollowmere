@@ -4,7 +4,7 @@
 
 local Config = {}
 
-Config.Version = "0.3.0-phase3"
+Config.Version = "0.4.0-phase4"
 
 -- Developers who can open the debug panel outside Studio. In Studio every
 -- user gets it so playtests work. The server re-checks every command.
@@ -88,6 +88,45 @@ Config.Energy = {
 	WakeLate = 0.75, -- went to bed after midnight
 	WakeExhausted = 0.5, -- went to bed with energy <= 0
 	WakePassedOut = 0.5, -- passed out at 2 AM
+}
+
+Config.Farming = {
+	ToolReach = 1.9, -- tiles from the player's feet to the target tile
+	-- Energy per swing (before skills). Charged swings cost Energy x (level + 1).
+	Energy = { Hoe = 2, WateringCan = 2, Axe = 2, Pickaxe = 2, Scythe = 0 },
+	-- Watering can capacity by tier: Basic, Copper, Iron, Gold, Starfall.
+	CanCapacity = { 40, 55, 70, 85, 100 },
+	ChargeTime = 0.55, -- seconds of holding per charge level
+	-- Hits needed to clear farm debris with a basic tool, and what it drops.
+	Debris = {
+		Weed = { tool = "Scythe", hits = 1, drop = { "Fiber", 1, 1 } },
+		Twig = { tool = "Axe", hits = 1, drop = { "Wood", 1, 2 } },
+		Rock = { tool = "Pickaxe", hits = 1, drop = { "Stone", 1, 2 } },
+		Stump = { tool = "Axe", hits = 4, drop = { "Hardwood", 1, 2 } },
+	},
+	TallGrassFiberChance = 0.5,
+	GrassReturnChance = 0.1, -- empty tilled soil turning back to grass each night
+	-- Fertilizer effects. quality = quality level used in the harvest roll;
+	-- speed = fraction of growing days saved; keepWet = chance soil stays watered.
+	Fertilizers = {
+		BasicFertilizer = { tile = "Fert_Basic", quality = 1 },
+		QualityFertilizer = { tile = "Fert_Quality", quality = 2 },
+		PremiumFertilizer = { tile = "Fert_Premium", quality = 3 },
+		SpeedGro = { tile = "Fert_Speed", speed = 0.1 },
+		RapidGro = { tile = "Fert_Rapid", speed = 0.25 },
+		MoistureMulch = { tile = "Fert_Mulch", keepWet = 0.5 },
+	},
+	-- Sprinkler reach: "plus" = the 4 orthogonal tiles, a number = square radius.
+	Sprinklers = { Sprinkler = "plus", QualitySprinkler = 1, DeluxeSprinkler = 2, StarfallSprinkler = 3 },
+	ScarecrowRadius = 8,
+	Scarecrows = { Scarecrow = true, ScarecrowPumpkin = true, ScarecrowKnight = true, ScarecrowBird = true },
+	CrowMinCrops = 16, -- fewer crops than this and crows ignore the farm
+	CrowChance = 0.4, -- chance per night that crows visit an unguarded farm
+	CrowEats = { 1, 3 },
+	GiantChance = 0.01, -- per night, per 3x3 patch of a giant-capable crop
+	GiantDrops = { 15, 21 },
+	GiantHits = 3,
+	FarmingLevel = 0, -- placeholder until skills (Phase 10)
 }
 
 Config.Health = {

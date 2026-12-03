@@ -45,11 +45,11 @@ item("MapleSeed", "Maple Seed", "Seed", 5, "Plant it to grow a maple tree.", { i
 item("PineCone", "Pine Cone", "Seed", 5, "Plant it to grow a pine tree.", { icon = { "cone", "#8a5a32", "#5a3a1e" } })
 
 -- SPECIAL SEEDS
-item("MixedSeeds", "Mixed Seeds", "Seed", 0, "Grows a random crop for the season.", { icon = { "packet", "#c8b080", "#a06a3a" } })
-item("SpringWildSeeds", "Spring Wild Seeds", "Seed", 18, "Grows into spring forage.", { icon = { "packet", "#9ad070", "#f08ab4" } })
-item("SummerWildSeeds", "Summer Wild Seeds", "Seed", 25, "Grows into summer forage.", { icon = { "packet", "#f0c850", "#e0502a" } })
-item("FallWildSeeds", "Fall Wild Seeds", "Seed", 23, "Grows into fall forage.", { icon = { "packet", "#d8803a", "#8a4a28" } })
-item("WinterWildSeeds", "Winter Wild Seeds", "Seed", 30, "Grows into winter forage.", { icon = { "packet", "#c8e0f0", "#6a9ad0" } })
+item("MixedSeeds", "Mixed Seeds", "Seed", 0, "Grows a random crop for the season.", { crop = "Mixed", icon = { "packet", "#c8b080", "#a06a3a" } })
+item("SpringWildSeeds", "Spring Wild Seeds", "Seed", 18, "Grows into spring forage.", { crop = "Wild", icon = { "packet", "#9ad070", "#f08ab4" } })
+item("SummerWildSeeds", "Summer Wild Seeds", "Seed", 25, "Grows into summer forage.", { crop = "Wild", icon = { "packet", "#f0c850", "#e0502a" } })
+item("FallWildSeeds", "Fall Wild Seeds", "Seed", 23, "Grows into fall forage.", { crop = "Wild", icon = { "packet", "#d8803a", "#8a4a28" } })
+item("WinterWildSeeds", "Winter Wild Seeds", "Seed", 30, "Grows into winter forage.", { crop = "Wild", icon = { "packet", "#c8e0f0", "#6a9ad0" } })
 item("MoonpetalSeed", "Moonpetal Seed", "Seed", 0, "Plant it in the floating ruins' soil.", { icon = { "packet", "#c8c8ff", "#e8e8ff" } })
 
 -- FORAGE (edible values are energy, health)
@@ -92,5 +92,22 @@ item("GlowRing", "Glow Ring", "Ring", 100, "Gives off a soft light around you.",
 
 -- PLACEABLES
 item("Chest", "Chest", "Placeable", 0, "Stores 36 stacks of items. Use it to place, interact to open.", { place = "Chest", icon = { "chest", "#a8703f", "#6b4425" } })
+
+-- FARMING (Phase 4). Fertilizer is worked into tilled soil; sprinklers water
+-- nearby soil every morning; scarecrows keep crows off crops within 8 tiles.
+item("BasicFertilizer", "Basic Fertilizer", "Fertilizer", 2, "Improves the soil a little. Better odds of quality crops.", { fertilizer = true })
+item("QualityFertilizer", "Quality Fertilizer", "Fertilizer", 10, "Rich soil. Good odds of quality crops.", { fertilizer = true })
+item("PremiumFertilizer", "Premium Fertilizer", "Fertilizer", 30, "The best soil there is. Can even grow iridescent crops.", { fertilizer = true })
+item("SpeedGro", "Speed-Gro", "Fertilizer", 20, "Crops grow about 10% faster. Mix it in before planting.", { fertilizer = true })
+item("RapidGro", "Rapid-Gro", "Fertilizer", 40, "Crops grow about 25% faster. Mix it in before planting.", { fertilizer = true })
+item("MoistureMulch", "Moisture Mulch", "Fertilizer", 10, "Soil has a good chance to stay watered overnight.", { fertilizer = true })
+item("Sprinkler", "Sprinkler", "Placeable", 100, "Waters the 4 tiles beside it every morning.", { place = "Sprinkler" })
+item("QualitySprinkler", "Quality Sprinkler", "Placeable", 450, "Waters the 8 tiles around it every morning.", { place = "QualitySprinkler" })
+item("DeluxeSprinkler", "Deluxe Sprinkler", "Placeable", 1000, "Waters the 24 tiles around it every morning.", { place = "DeluxeSprinkler" })
+item("StarfallSprinkler", "Starfall Sprinkler", "Placeable", 2000, "Waters the 48 tiles around it every morning.", { place = "StarfallSprinkler" })
+item("Scarecrow", "Scarecrow", "Placeable", 50, "Keeps crows away from crops within 8 tiles.", { place = "Scarecrow" })
+item("ScarecrowPumpkin", "Pumpkin Scarecrow", "Placeable", 50, "A grinning guardian. Keeps crows away within 8 tiles.", { place = "ScarecrowPumpkin" })
+item("ScarecrowKnight", "Knight Scarecrow", "Placeable", 50, "Rusty armor, stern posture. Keeps crows away within 8 tiles.", { place = "ScarecrowKnight" })
+item("ScarecrowBird", "Owl Scarecrow", "Placeable", 50, "Crows hate owls. Keeps them away within 8 tiles.", { place = "ScarecrowBird" })
 
 return entries

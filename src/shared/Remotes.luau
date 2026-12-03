@@ -24,6 +24,9 @@
 --   ObjectChanged  S->C  (mapId, tx, ty, tileName | false) placed objects
 --   ObjectsSync    S->C  { {mapId, tx, ty, tileName} } all placed objects
 --   RequestShuttle C->S  (destMapId) fast travel from a shuttle stop
+--   FarmAction     C->S  ("use", tx, ty, charge) / ("harvest", tx, ty) tools, seeds, fertilizer
+--   TilesChanged   S->C  { {mapId, x, y, layer, name | false} } runtime tile changes (farm)
+--   FeaturesChanged S->C (mapId, key, feature | false) runtime features (giant crops)
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,6 +52,9 @@ local NAMES = {
 	"ObjectChanged",
 	"ObjectsSync",
 	"RequestShuttle",
+	"FarmAction",
+	"TilesChanged",
+	"FeaturesChanged",
 }
 
 local FOLDER = "RemoteEvents"
