@@ -2,7 +2,10 @@
 
 Sheets: assets/sheet_Main.png (tiles, objects, items, UI),
         assets/sheet_Buildings.png, assets/sheet_Characters.png.
-Run:  python tools/art/build.py
+Run:  python tools/art/build.py            (build the sheets)
+      python tools/art/build.py --export   (also write every sprite to assets/export/)
+Hand-drawn art in assets/custom/ replaces the generated sprite of the same
+name (see assets/custom/README.md).
 Then upload the changed sheets and put their ids in src/shared/ArtAssets.luau.
 All art here is original to Hollowmere.
 """
@@ -23,7 +26,7 @@ import ui_icons  # noqa: E402
 import ui_frames  # noqa: E402
 import interiors  # noqa: E402
 import economy  # noqa: E402
-from pixel import Img  # noqa: E402
+from pixel import Img, load_png  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SHEET_W = 512  # height grows to the next power of two
@@ -222,8 +225,61 @@ def luau(sheets):
     return "\n".join(lines)
 
 
+CUSTOM = os.path.join(ROOT, "assets", "custom")
+
+
+def custom_name(name, i, count):
+    """File name for frame i of a sprite: Name.png, or Name_1.png.. when it has several."""
+    return f"{name}.png" if count == 1 else f"{name}_{i + 1}.png"
+
+
+def apply_custom():
+    """Swaps in hand-drawn PNGs from assets/custom/ (any subfolder). A file must
+    match the generated sprite's size so it lines up in the game."""
+    if not os.path.isdir(CUSTOM):
+        return
+    files = {}
+    for folder, _, names in os.walk(CUSTOM):
+        for f in names:
+            if f.lower().endswith(".png"):
+                files[f] = os.path.join(folder, f)
+    used = set()
+    for name, imgs, kind, sheet in entries:
+        for i, img in enumerate(imgs):
+            fname = custom_name(name, i, len(imgs))
+            path = files.get(fname)
+            if not path:
+                continue
+            used.add(fname)
+            try:
+                mine = load_png(path)
+            except Exception as e:  # noqa: BLE001
+                print(f"  SKIPPED {fname}: {e}")
+                continue
+            if (mine.w, mine.h) != (img.w, img.h):
+                print(f"  SKIPPED {fname}: it is {mine.w}x{mine.h} but {name} must be {img.w}x{img.h}")
+                continue
+            imgs[i] = mine
+            print(f"  custom art: {fname}")
+    for f in sorted(set(files) - used):
+        print(f"  WARNING {f}: no sprite has that name (check spelling; see assets/export/)")
+
+
+def export_all():
+    """Writes every sprite (after custom overrides) to assets/export/<sheet>/."""
+    out = os.path.join(ROOT, "assets", "export")
+    for name, imgs, kind, sheet in entries:
+        os.makedirs(os.path.join(out, sheet), exist_ok=True)
+        for i, img in enumerate(imgs):
+            img.save(os.path.join(out, sheet, custom_name(name, i, len(imgs))))
+    print(f"exported sprites to {out}")
+
+
 if __name__ == "__main__":
     os.makedirs(os.path.join(ROOT, "assets"), exist_ok=True)
+    apply_custom()
+    if "--export" in sys.argv:
+        export_all()
     sheets = {name: pack(name) for name in ("Main", "Buildings", "Characters", "Farming", "Interiors")}
     for name, (img, placed) in sheets.items():
         img.save(os.path.join(ROOT, "assets", f"sheet_{name}.png"))

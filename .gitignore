@@ -11,3 +11,6 @@ sourcemap.json
 assets/*_preview.png
 assets/*_preview_*.png
 __pycache__/
+
+# Per-sprite exports (python tools/art/build.py --export)
+assets/export/

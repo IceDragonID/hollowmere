@@ -349,7 +349,7 @@ def bed():
     for cx in (9, 23):  # pillows
         t.sphere(cx, 16, 6.2, 3.4, "#ffffff")
         t.hline(cx - 4, cx + 4, 19, "#dcd6ca")
-    quilt = ramp("#4f7cc4", 5)
+    quilt = ramp("#57889a", 5)
     t.rect(2, 22, 28, 22, quilt[2])
     t.rect(2, 22, 28, 3, "#f4eee2")  # folded-back sheet
     t.hline(2, 29, 25, quilt[4])
@@ -359,6 +359,12 @@ def bed():
     t.vline(16, 27, 42, quilt[1])
     t.vline(2, 25, 43, quilt[3])
     t.vline(29, 25, 43, quilt[1])
+    # Compass rose stitched into the sea-blue quilt.
+    for dy in range(-5, 6):
+        width = (5 - abs(dy)) // 2
+        t.hline(15 - width, 15 + width, 34 + dy, "#f2dec0")
+    t.hline(10, 20, 34, "#f2dec0")
+    t.set(15, 34, "#ce944d")
     # footboard
     t.rect(0, 43, 32, 5, wd[2])
     t.hline(0, 31, 43, wd[4])

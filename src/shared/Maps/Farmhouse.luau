@@ -34,7 +34,7 @@ b:feature({ sprite = "Painting", x = 4, y = 1, w = 1, h = 1, layer = "Decor" })
 b:feature({ sprite = "Fireplace", x = 9, y = 1, w = 2, h = 3, layer = "Objects", solid = { x = 9, y = 1, w = 2, h = 3 } })
 b:interact(9, 3, "sign", "The fire crackles warmly. It smells like pine.")
 b:interact(10, 3, "sign", "The fire crackles warmly. It smells like pine.")
-b:light(10, 3.4, 3)
+b:light(10, 3.4, 2.6)
 
 ------------------------------------------------------------------ furniture
 b:feature({ sprite = "TV", x = 1, y = 3, w = 2, h = 1, layer = "Objects", solid = { x = 1, y = 3, w = 2, h = 1 } })
@@ -44,7 +44,7 @@ b:feature({ sprite = "Table", x = 5, y = 3, w = 2, h = 2, layer = "Objects", sol
 b:set("Objects", "Chair", 4, 4)
 b:set("Objects", "Chair", 7, 4)
 b:set("Objects", "FloorLamp", 8, 3)
-b:light(8.5, 3.2, 2.2)
+b:light(8.4, 3.2, 1.8)
 b:feature({ sprite = "RugLarge", x = 4, y = 5, w = 3, h = 2, layer = "Decor" })
 b:set("Objects", "PottedPlant", 1, 8)
 

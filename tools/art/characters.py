@@ -17,7 +17,7 @@ DIRS = ["Down", "Up", "Left", "Right"]
 FRAMES = ["stand", "stepA", "pass", "stepB"]
 
 # Gray ramps for tinted layers (multiply tint keeps the shading).
-OUT = (70, 58, 58, 255)
+OUT = (36, 32, 40, 255)
 SKIN = {"hi": (255, 252, 244, 255), "base": (240, 236, 232, 255), "shade": (206, 196, 210, 255), "deep": (172, 160, 182, 255)}
 CLOTH = {"hi": (255, 252, 242, 255), "base": (228, 226, 228, 255), "shade": (180, 182, 204, 255), "deep": (138, 140, 172, 255)}
 HAIR = {"hi": (255, 252, 236, 255), "base": (216, 214, 216, 255), "shade": (166, 164, 190, 255), "deep": (122, 120, 152, 255)}
@@ -59,9 +59,18 @@ class Pose:
             self.torso = {y: ((3, 12) if y - b <= 17 else (4, 11)) for y in range(16 + b, 24 + b)}
         # arms: list of (x, y0, y1) columns; side view has one arm in front
         if self.side:
-            ax = 7 - self.s  # swings forward/back
-            self.arms = [(ax, 17 + b, 23 + b), (ax + 1, 17 + b, 23 + b)]
-            self.hands = [(ax, 24 + b), (ax + 1, 24 + b)]
+            # The shoulder stays planted while the elbow and wrist swing.
+            sleeve_x = (7, 7, 7 + self.s, 7 + 2 * self.s)
+            self.sleeve = [(x, 17 + b + row) for row, x in enumerate(sleeve_x)]
+            elbow, wrist, palm = {-1: (5, 4, 3), 0: (7, 7, 7), 1: (9, 10, 11)}[self.s]
+            self.forearm = [(elbow, 21+b), (elbow+1, 21+b), (wrist, 22+b), (wrist+1, 22+b)]
+            self.hands = [(palm+dx, 23+b+dy) for dx, dy in
+                          ((0,0), (1,0), (-1,1), (0,1), (1,1), (2,1), (0,2), (1,2), (2,2))]
+            self.arm_skin = set(self.forearm + self.hands)
+            # Reveal the ink around the mitten where it passes over clothing.
+            self.hand_edge = {(x+dx, y+dy) for x,y in self.hands
+                              for dx,dy in ((-1,0),(1,0),(0,1))} - self.arm_skin
+            self.arms = []
         else:
             la, ra = -self.s, self.s  # opposite to the legs
             l0, r0 = (2, 13) if not fem else (2, 13)
@@ -74,9 +83,9 @@ class Pose:
                 self.legs = [(6, 9, 24 + b, 28)]
                 self.shoes = [(5, 9, 29, 30)]
             else:
-                f, k = (4, 9) if self.s > 0 else (9, 4)  # front leg x, back leg x
+                f, k = (3, 10) if self.s > 0 else (10, 3)  # front leg x, back leg x
                 self.legs = [(k, k + 2, 24 + b, 28), (f, f + 2, 24 + b, 28)]
-                self.shoes = [(k, k + 3, 29, 30), (f - 1, f + 2, 29, 30)]
+                self.shoes = [(k - 1, k + 2, 28, 29), (f - 1, f + 2, 29, 30)]
         else:
             ll = 1 if self.s == 1 else 0  # lifted leg is shorter
             rl = 1 if self.s == -1 else 0
@@ -99,23 +108,31 @@ def _fill_rows(t, rows, ramp, shade_right=True):
 def body(p):
     t = Img(16, 32)
     x0, x1, y0, y1 = p.head
+    # Broad forehead, straight cheeks and a flat jaw at the original size.
     for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            corner = (x in (x0, x1)) and (y in (y0, y1))
-            if not corner:
-                t.set(x, y, SKIN["shade"] if x >= x1 - 1 or y == y1 else SKIN["base"])
-    t.set(x0 + 1, y0 + 1, SKIN["hi"])
+        inset = int(y in (y0, y1))
+        lo, hi = x0 + inset, x1 - inset
+        t.hline(lo, hi, y, SKIN["shade"] if y == y1 else SKIN["base"])
+        t.set(hi, y, SKIN["shade"])
+        if y0 + 6 <= y <= y0 + 8:
+            t.set(lo + 1, y, SKIN["hi"])
     if p.side:
-        t.set(x0 - 1, y0 + 7, SKIN["base"])  # nose
-        t.set(7, y0 + 6, SKIN["deep"])  # ear
-        t.set(7, y0 + 7, SKIN["shade"])
+        t.hline(x0 - 1, x0 + 1, y0 + 7, SKIN["hi"])
+        t.set(8, y0 + 7, SKIN["deep"])
+        t.set(8, y0 + 8, SKIN["shade"])
     # neck
     t.hline(6 if not p.side else 6, 9 if not p.side else 8, 15 + p.b, SKIN["deep"])
     # arms + hands (sleeves are drawn by the shirt)
     for x, ya, yb in p.arms:
         t.vline(x, ya, yb, SKIN["base"] if x % 2 else SKIN["shade"])
+    if p.side:
+        for x, y in p.forearm:
+            t.set(x, y, SKIN["base"])
     for x, y in p.hands:
         t.set(x, y, SKIN["base"])
+    if p.side:
+        t.set(*p.hands[2], SKIN["hi"])
+        t.set(*p.hands[-1], SKIN["shade"])
     # legs in skin under the pants (show if pants are short later)
     t.outline(OUT)
     return t
@@ -126,7 +143,7 @@ def shoes(p):
     for x0, x1, y0, y1 in p.shoes:
         t.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, CLOTH["shade"])
         t.hline(x0, x1, y1, CLOTH["deep"])
-        t.set(x0 + 1, y0, CLOTH["hi"])
+        t.hline(x0 + 1, min(x0 + 2, x1), y0, CLOTH["hi"])
     t.outline(OUT)
     return t
 
@@ -134,9 +151,6 @@ def shoes(p):
 def pants(p):
     t = Img(16, 32)
     b = p.b
-    if not p.side:
-        t.hline(5, 10, 24 + b, CLOTH["deep"])  # belt
-        t.set(8, 24 + b, CLOTH["hi"])  # buckle
     for x0, x1, y0, y1 in p.legs:
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
@@ -146,7 +160,16 @@ def pants(p):
         for y in range(y0, y1 + 1):
             for x in range(k0, k1 + 1):
                 t.set(x, y, CLOTH["deep"])
+    for x0, x1, y0, y1 in p.legs:
+        t.hline(x0, x1, y1, CLOTH["shade"])  # rolled cuff
+    if not p.side:
+        t.hline(5, 10, 24 + b, CLOTH["deep"])
+        if p.facing == "Down":
+            t.set(8, 24 + b, CLOTH["hi"])  # buckle
     t.outline(OUT)
+    if p.side:
+        for x, y in p.arm_skin | p.hand_edge:
+            t.set(x, y, None)
     return t
 
 
@@ -165,16 +188,23 @@ def shirt(p):
             for y in (18 + b, 20 + b):  # buttons
                 t.set(8, y, CLOTH["hi"])
             t.vline(5, 19 + b, 22 + b, CLOTH["shade"])  # fold
+    if p.facing == "Up":  # collar band across the back of the neck
+        t.hline(6, 9, 16 + p.b, CLOTH["shade"])
     # sleeves: upper part of each arm column
     for x, ya, yb in p.arms:
         for y in range(ya, ya + 3):
             t.set(x, y, CLOTH["base"] if x % 2 else CLOTH["shade"])
     if p.side:
-        # leave the forearm visible over the torso
-        for x, ya, yb in p.arms:
-            for y in range(ya + 3, yb + 1):
-                t.set(x, y, None)
+        for row, (x, y) in enumerate(p.sleeve):
+            t.hline(x, x + 2, y, CLOTH["base"] if row < 3 else CLOTH["deep"])
+            t.set(x + 2, y, CLOTH["shade"])
+        x, y = p.sleeve[0]
+        t.hline(x, x + 1, y, CLOTH["hi"])
     t.outline(OUT)
+    if p.side:
+        # Open the sleeve after outlining so ink cannot fill the skin cutout.
+        for x, y in p.arm_skin | p.hand_edge:
+            t.set(x, y, None)
     return t
 
 
@@ -215,18 +245,17 @@ def hair(style, p):
         t.set(x, y, c or H["base"])
 
     def crown(x0, x1, top, rows):
-        for y in range(top, top + rows):
-            for x in range(x0, x1 + 1):
-                if y == top and x in (x0, x0 + 1, x1 - 1, x1):
-                    continue
-                if y == top + 1 and x in (x0, x1):
-                    continue
-                c = H["base"]
-                if y in (top + 1, top + 2) and x0 + 2 <= x <= (x0 + x1) // 2:
-                    c = H["hi"]  # lit band
-                if (x - x0) % 3 == 2 and y > top + 2:
-                    c = H["shade"]  # strands
-                put(x, y, c)
+        # A swept part breaks the symmetry. Group highlights into locks.
+        edges = [(2, 2), (1, 1), (0, 0), (0, 0), (0, 0), (0, 1)]
+        for row, (left, right) in enumerate(edges[:rows]):
+            y = top + row
+            lo, hi = x0 + left, x1 - right
+            t.hline(lo, hi, y, H["base"])
+            t.set(hi, y, H["shade"])
+        for x, y in ((4, 2), (5, 2), (6, 1), (7, 1), (2, 4), (3, 3)):
+            put(x0 + x, top + y, H["hi"])
+        for x, y in ((6, 4), (7, 3), (8, 3), (3, 5), (4, 4)):
+            put(x0 + x, top + y, H["shade"])
 
     if p.facing in ("Down", "Up"):
         top = 1 + b

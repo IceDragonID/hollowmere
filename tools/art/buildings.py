@@ -282,6 +282,25 @@ def building(name, wt, ht, door, roof, wall_kind, wall, trim="#f4ecdc", shutter=
         t.rect(sx + 1, sy + 1, 16, 10, "#e8c080")
         t.hline(sx + 1, sx + 16, sy + 1, "#f6dca8")
         t.paste(_icon(icon), sx + 4, sy + 2)
+    if name == "Farmhouse":
+        # Sunflowers in two wooden planter boxes either side of the door.
+        box_top = H - 7
+        for x0, x1, flowers in ((4, 25, ((9, 13), (15, 17), (21, 12))), (86, 106, ((91, 15), (97, 18), (102, 13)))):
+            for x, height in flowers:
+                y = H - height - 4
+                t.vline(x, y + 2, box_top, "#4f7a3a")  # stem
+                t.hline(x - 3, x - 1, y + 7, "#72a15b")  # leaves
+                t.hline(x + 2, x + 4, y + 9, "#5a8a46")
+                for ox, oy in ((0, -2), (-2, -1), (2, -1), (-2, 1), (2, 1), (0, 2)):
+                    t.rect(x + ox, y + oy, 2, 2, "#f4bd49")  # petals
+                t.rect(x, y, 2, 2, "#85512e")  # seed head
+            wood = "#8a5a32"
+            t.rect(x0, box_top, x1 - x0 + 1, 2, "#5a3a22")  # soil
+            t.rect(x0, box_top + 2, x1 - x0 + 1, 5, wood)
+            t.hline(x0, x1, box_top + 2, "#b07a48")  # lit rim
+            t.hline(x0, x1, box_top + 6, "#5a3a22")
+            for x in range(x0 + 5, x1, 6):
+                t.vline(x, box_top + 3, box_top + 5, "#6a4428")  # plank seams
     _darken_right(t, W - 10, 0, H - 1, -0.22)
     t.outline_colored(-1.0)
     return name, t
@@ -289,7 +308,7 @@ def building(name, wt, ht, door, roof, wall_kind, wall, trim="#f4ecdc", shutter=
 
 def all_buildings():
     """Every building the maps reference: (spriteId, Img)."""
-    yield building("Farmhouse", 7, 5, 3, "#b84a3a", "siding", "#e6c08a", "#f6eedc", "#3f7a4a", None, None, 82, gable=True, seed=1)
+    yield building("Farmhouse", 7, 5, 3, "#536879", "stone", "#e8d8af", "#fff0ca", "#397e9c", None, None, 82, gable=True, seed=1)
     yield building("Shop_Seeds", 7, 5, 3, "#5aa44a", "siding", "#f2e6c8", "#ffffff", "#5aa44a", "sprout", ("#5aa44a", "#fbf6e8"), gable=True, seed=2)
     yield building("Shop_Inn", 7, 5, 3, "#9e3a30", "timber", "#f2e8d6", "#f6eedc", "#8a2a22", "mug", None, 84, gable=True, seed=3)
     yield building("Shop_Forge", 6, 5, 2, "#4e5e72", "stone", "#9a98a8", "#c8c8d0", "#4e5e72", "anvil", None, 72, seed=4)
