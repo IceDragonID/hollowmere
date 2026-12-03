@@ -6,6 +6,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Remotes = require(ReplicatedStorage.Remotes)
+local Shuttle = require(ReplicatedStorage.Shuttle)
 local TileMap = require(ReplicatedStorage.Util.TileMap)
 local ClientState = require(script.Parent.ClientState)
 local PlayerController = require(script.Parent.PlayerController)
@@ -91,6 +92,28 @@ Interactions.register("tv", function()
 			MessageBox.show("HOLLOWMERE WEATHER\n" .. (FORECAST[w.tomorrow] or "The forecast is unclear."))
 		elseif choice == 2 then
 			MessageBox.show("FORTUNE HOUR\n" .. fortune(w.luck))
+		end
+	end)
+end)
+
+------------------------------------------------------------------ shuttle
+
+Interactions.register("shuttle", function(it)
+	local World = require(script.Parent.World) :: any
+	local here = World.mapId
+	local dests = {}
+	local labels = {}
+	for _, s in Shuttle.STOPS do
+		if s.map ~= here then
+			table.insert(dests, s.map)
+			table.insert(labels, s.label)
+		end
+	end
+	table.insert(labels, "Not now")
+	MessageBox.ask(it.text or "VALLEY SHUTTLE\nWhere to?", labels, function(choice)
+		local dest = choice and dests[choice]
+		if dest then
+			Remotes.get("RequestShuttle"):FireServer(dest)
 		end
 	end)
 end)

@@ -1,10 +1,13 @@
 """Building fronts drawn at their exact map footprint (tiles * 16), with a
-doorway at the door column for the separate Door sprite.
+framed doorway at the door column for the separate Door sprite.
 
-Depth cues: a sloped shingle roof with a ridge and fascia, a front gable on
-wider buildings, shadow under the eaves, a darker side wall to the right,
-framed windows with shutters and flower boxes, chimney, stone foundation.
-All designs are original to Hollowmere."""
+Each facade is built from the same parts so the town reads as one place:
+a hip roof of overlapping shingle or slate courses lit from the top-left,
+a painted fascia with a soft shadow under the eave, a wall material
+(clapboard, boards, brick, stone, timber frame or logs), sash windows that
+are never covered, a door frame with a fanlight, a stone foundation, plus
+the details that give each building its character (SPECS below). All
+designs are original to Hollowmere."""
 import random
 
 from pixel import Img, ramp, shade, tone
@@ -66,258 +69,658 @@ def _icon(kind):
     return t
 
 
-# ---------------------------------------------------------------- parts
+# ---------------------------------------------------------------- shop signs
 
-def _roof(t, W, top, bottom, base, gable_x=None):
-    """Hip roof: slanted sides, shingle courses lit at the top and darker
-    toward the eave, ridge cap, fascia board at the eave."""
-    r = ramp(base, 5)
-    slope = (bottom - top) * 0.55
-    for y in range(top, bottom + 1):
-        inset = int(max(0, slope - (y - top)) * 0.9)
-        course = (y - top) // 3
-        lit = 1 - (y - top) / max(1, bottom - top)  # 1 at ridge, 0 at eave
-        for x in range(inset, W - inset):
-            c = r[3] if lit > 0.66 else r[2] if lit > 0.25 else r[1]
-            if (y - top) % 3 == 0:
-                c = tone(c, 0.35)  # top edge of each shingle course
-            if (y - top) % 3 == 2:
-                c = r[1] if c != r[1] else r[0]
-            if (x + course * 3) % 6 == 0 and (y - top) % 3 != 0:
-                c = r[0]  # gaps between shingles
-            t.set(x, y, c)
-        if inset > 0:
-            t.set(inset, y, r[4])  # lit hip line
-            t.set(W - inset - 1, y, r[0])
-    ridge_w = int(W - 2 * slope * 0.9)
-    t.hline(int(slope * 0.9), int(slope * 0.9) + ridge_w - 1, top, tone(r[0], -0.4))
-    t.hline(int(slope * 0.9), int(slope * 0.9) + ridge_w - 1, top + 1, r[4])
+# 3x5 capitals: each digit is one row, bits 4/2/1 = left/middle/right pixel.
+SIGN_LETTERS = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
+    "25755", "65656", "34443", "65556", "74647", "74644", "34553", "55755",
+    "72227", "11152", "55655", "44447", "57555", "65555", "25552", "65644",
+    "25573", "65655", "34216", "72222", "55557", "55552", "55575", "55255",
+    "55222", "71247")))
+SHOP_NAMES = {"Shop_Hall": "HALL", "Shop_Seeds": "SEEDS", "Shop_Inn": "INN",
+              "Shop_Forge": "FORGE", "Shop_Clinic": "CLINIC", "Shop_Library": "LIBRARY",
+              "Shop_Ranch": "RANCH", "Shop_Tackle": "TACKLE", "Shop_Carpentry": "CARPENTRY"}
 
 
-def _gable(t, cx, top, bottom, half, wall_base, roof_base, trim):
-    """A front-facing gable with siding, trim and a round attic window."""
+def sign_width(word):
+    return 12 + len(word) * 4 + 4
+
+
+def painted_sign(t, cx, y, word, badge):
+    """A framed painted board: badge icon on the left, the shop name in
+    crisp 3x5 capitals. 12 px tall including its dark frame."""
+    width = sign_width(word)
+    x = cx - width // 2
+    t.rect(x - 1, y - 1, width + 2, 12, "#47372e")
+    t.rect(x, y, width, 10, "#f4dfaf")
+    t.hline(x, x + width - 1, y, "#fff1cb")
+    t.hline(x, x + width - 1, y + 9, "#ae875a")
+    t.vline(x + width - 1, y, y + 9, "#d6b98a")
+    t.paste(_icon(badge), x + 1, y + 1)
+    for i, ch in enumerate(word):
+        for row, bits in enumerate(SIGN_LETTERS[ch]):
+            for col in range(3):
+                if int(bits) & (4 >> col):
+                    t.set(x + 13 + 4 * i + col, y + 2 + row, "#392d29")
+
+
+# ---------------------------------------------------------------- roof
+
+def roof(t, W, top, eave, base, ridge_inset, style="shingle"):
+    """Front plane of a hip roof from the ridge (top) to the eave, inside
+    x 1..W-2. Overlapping shingle courses with staggered joints, lit hip on
+    the left, shaded hip on the right and a dithered fall-off toward the
+    right end so the light reads from the top-left."""
+    r = ramp(base, 7)
+    h = eave - top
+    for y in range(top, eave + 1):
+        k = (y - top) / max(1, h)
+        inset = 1 + round(ridge_inset * (1 - k))
+        x0, x1 = inset, W - 2 - inset
+        row = y - top
+        course, cy = divmod(row, 4 if style != "slate" else 3)
+        for x in range(x0, x1 + 1):
+            if style == "slate":
+                i = (4, 3, 1)[cy]
+                joint = (x + course * 4) % 8 == 0
+            else:
+                i = (5, 4, 3, 1)[cy]
+                joint = (x + course * 3) % 7 == 0
+            if joint and cy != 0 and cy != (3 if style != "slate" else 99):
+                i = 1
+            if style == "scallop" and cy == 2 and ((x + course * 3) % 7 in (1, 6)):
+                i = 2  # rounded shingle corners
+            if k < 0.2 and i >= 3:
+                i += 1  # sky-lit upper courses
+            if cy != 0 and (x * 13 + course * 29) % 37 == 0:
+                i -= 1  # the odd weathered shingle
+            t.set(x, y, r[max(0, min(6, i))])
+        if inset > 1:  # hip edges
+            t.set(x0, y, r[6])
+            t.set(x0 + 1, y, r[5])
+            t.set(x1, y, r[0])
+            t.set(x1 - 1, y, r[1])
+    rx0, rx1 = 1 + ridge_inset, W - 2 - ridge_inset
+    t.hline(rx0, rx1, top, r[0])  # ridge cap
+    t.hline(rx0, rx1, top + 1, r[5])
+    return r
+
+
+def fascia(t, W, eave, trim):
+    """Painted fascia board along the eave."""
+    t.hline(1, W - 2, eave, trim)
+    t.hline(1, W - 2, eave + 1, tone(trim, -0.55))
+
+
+def gable(t, cx, half, top, bottom, wall_base, roof_ramp, trim, vent="round"):
+    """Front-facing gable: clapboard triangle, bargeboards, a roof edge
+    riding the slopes and an attic window."""
     w = ramp(wall_base, 5)
-    rr = ramp(roof_base, 5)
     for y in range(top, bottom + 1):
-        k = (y - top) / max(1, bottom - top)
-        hw = int(half * k)
+        hw = round(half * (y - top) / max(1, bottom - top))
         for x in range(cx - hw, cx + hw + 1):
-            c = w[3] if (y - top) % 4 else w[1]
-            t.set(x, y, c)
-        # roof edges riding down both slopes
-        for d in range(3):
-            t.set(cx - hw - d, y, rr[2] if d < 2 else rr[0])
-            t.set(cx + hw + d, y, rr[1] if d < 2 else rr[0])
-        t.set(cx - hw, y, trim)
-        t.set(cx + hw, y, trim)
-    wy = top + (bottom - top) * 2 // 3
-    t.sphere(cx, wy, 3, 3, "#8cc4ea")
-    t.set(cx - 1, wy - 1, "#ffffff")
-    t.hline(cx - 3, cx + 3, wy, trim)
-    t.vline(cx, wy - 3, wy + 3, trim)
+            row = (y - top) % 3
+            t.set(x, y, w[3] if row == 0 else w[1] if row == 2 else w[2])
+        for d, c in ((0, trim), (1, tone(trim, -0.45)), (2, roof_ramp[3]), (3, roof_ramp[1])):
+            t.set(cx - hw - d, y, c if d != 1 else trim)
+            t.set(cx + hw + d, y, c)
+    t.set(cx, top - 1, trim)  # finial
+    t.set(cx, top - 2, tone(trim, -0.3))
+    wy = top + (bottom - top) * 3 // 5
+    if vent == "round" and bottom - top >= 12:
+        t.ellipse(cx + 0.5, wy + 0.5, 3.6, 3.6, trim)
+        t.ellipse(cx + 0.5, wy + 0.5, 2.6, 2.6, "#7fb8d8")
+        t.set(cx - 1, wy - 1, "#e8f6fb")
+        t.hline(cx - 2, cx + 3, wy, trim)
+        t.vline(cx, wy - 2, wy + 3, trim)
+    elif vent == "loft" and bottom - top >= 14:  # hayloft door
+        t.rect(cx - 5, wy - 4, 11, 10, trim)
+        t.rect(cx - 4, wy - 3, 9, 8, "#7a3a2a")
+        for i in range(9):
+            t.set(cx - 4 + i, wy - 3 + i * 7 // 8, trim)
+            t.set(cx + 4 - i, wy - 3 + i * 7 // 8, trim)
+    elif bottom - top >= 9:  # louvred vent
+        for yy in range(wy - 2, wy + 3, 2):
+            t.hline(cx - 2, cx + 2, yy, tone(wall_base, -0.5))
 
 
-def _wall(t, x0, y0, x1, y1, kind, base, rng):
+def dormer(t, cx, base_y, wall_base, roof_ramp, trim, glass="#7fb8d8"):
+    """A small dormer standing on the roof: window box with a gabled cap."""
+    t.rect(cx - 6, base_y - 9, 13, 10, trim)
+    t.rect(cx - 5, base_y - 8, 11, 8, wall_base)
+    window(t, cx - 3, base_y - 7, 7, 6, trim, glass, sill=False)
+    for y in range(base_y - 16, base_y - 8):
+        hw = (y - (base_y - 16)) + 1
+        for x in range(cx - hw, cx + hw + 1):
+            t.set(x, y, roof_ramp[4] if x < cx else roof_ramp[3])
+        t.set(cx - hw, y, roof_ramp[5])
+        t.set(cx + hw, y, roof_ramp[1])
+    t.hline(cx - 8, cx + 8, base_y - 9, trim)
+
+
+def chimney(t, x, top, bottom, w=7):
+    b = ramp("#a85a44", 5)
+    t.rect(x, top + 2, w, bottom - top - 1, b[2])
+    for y in range(top + 3, bottom + 1):
+        if (y - top) % 3 == 0:
+            t.hline(x, x + w - 1, y, "#d8c0a8")
+        else:
+            off = 0 if ((y - top) // 3) % 2 else 2
+            for xx in range(x + off, x + w, 4):
+                t.set(xx, y, "#d8c0a8")
+    t.vline(x, top + 2, bottom, b[3])
+    t.vline(x + w - 1, top + 2, bottom, b[0])
+    t.rect(x - 1, top, w + 2, 2, "#8a8696")  # stone cap
+    t.hline(x - 1, x + w, top, "#bcbac6")
+
+
+# ---------------------------------------------------------------- walls
+
+def wall(t, x0, y0, x1, y1, kind, base, rng, trim=None):
     w = ramp(base, 5)
     t.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, w[2])
-    if kind == "siding":
-        for y in range(y0, y1 + 1, 4):
-            t.hline(x0, x1, y, w[3])
-            t.hline(x0, x1, y + 3, w[1])
-    elif kind == "brick":
-        for y in range(y0, y1 + 1, 4):
-            off = 0 if ((y - y0) // 4) % 2 == 0 else 4
+    if kind == "siding":  # horizontal clapboards, 4 px each
+        for y in range(y0, y1 + 1):
+            r = (y - y0) % 4
+            t.hline(x0, x1, y, (w[3], w[2], w[2], w[1])[r])
+    elif kind == "board":  # vertical boards with battens
+        for x in range(x0, x1 + 1):
+            r = (x - x0) % 6
+            t.vline(x, y0, y1, (w[3], w[2], w[2], w[2], w[1], w[0])[r])
+        for x in range(x0 + 2, x1, 6):
+            for y in (y0 + 3, y1 - 3):
+                t.set(x, y, w[4])
+    elif kind == "brick":  # running bond
+        mortar = tone(base, 0.75)
+        for y in range(y0, y1 + 1):
+            r = (y - y0) % 3
+            if r == 2:
+                t.hline(x0, x1, y, mortar)
+                continue
+            off = 0 if ((y - y0) // 3) % 2 == 0 else 4
             for x in range(x0, x1 + 1):
-                c = w[2] if ((x - x0 + off) // 8 + (y - y0) // 4) % 3 else w[1]
-                for yy in range(y, min(y + 3, y1 + 1)):
-                    t.set(x, yy, c)
-            t.hline(x0, x1, y + 3, tone(w[0], -0.3))
-            for x in range(x0 + off, x1 + 1, 8):
-                t.vline(x, y, min(y + 2, y1), tone(w[0], -0.3))
-                t.set(x + 1, y, w[3])
-    elif kind == "stone":
-        for y in range(y0, y1 + 1, 6):
-            off = rng.randrange(0, 8)
-            for x in range(x0 + off - 12, x1 + 1, rng.choice([10, 12, 14])):
-                for yy in range(y, min(y + 5, y1 + 1)):
-                    for xx in range(max(x0, x), min(x1 + 1, x + 9)):
-                        c = w[2] if yy > y else w[3]
-                        if xx == x + 8 or yy == y + 4:
-                            c = w[0]
+                brick = (x - x0 + off) // 8
+                if (x - x0 + off) % 8 == 7:
+                    t.set(x, y, mortar)
+                else:
+                    v = (brick * 7 + (y - y0) // 3 * 3) % 5
+                    c = w[3] if r == 0 and v != 1 else w[2] if v != 1 else w[1]
+                    t.set(x, y, c)
+    elif kind == "stone":  # coursed rubble with lit top-left edges
+        mortar = tone(base, -0.7)
+        y = y0
+        while y <= y1:
+            hgt = rng.choice((5, 6, 6, 7))
+            x = x0 - rng.randrange(0, 6)
+            while x <= x1:
+                bw = rng.randrange(7, 13)
+                shade_i = rng.choice((2, 2, 3, 1))
+                for yy in range(y, min(y1, y + hgt - 2) + 1):
+                    for xx in range(max(x0, x), min(x1, x + bw - 2) + 1):
+                        c = w[shade_i]
+                        if yy == y or xx == x:
+                            c = w[min(4, shade_i + 1)]
+                        if yy == y + hgt - 2 or xx == x + bw - 2:
+                            c = w[max(0, shade_i - 1)]
                         t.set(xx, yy, c)
-    elif kind == "timber":
-        plaster = ramp("#f2e8d6", 5)
-        t.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, plaster[3])
-        beam = ramp("#6b4425", 5)
-        for x in range(x0, x1 + 1, 16):
-            t.rect(x, y0, 2, y1 - y0 + 1, beam[2])
-            t.vline(x, y0, y1, beam[3])
-        t.rect(x0, y0, x1 - x0 + 1, 2, beam[2])
-        t.rect(x0, (y0 + y1) // 2, x1 - x0 + 1, 2, beam[2])
-        for x in range(x0, x1 - 14, 32):
-            for i in range(min(15, (y1 - y0) // 2)):
-                t.set(x + 2 + i, y0 + 2 + i, beam[1])
-    elif kind == "log":
-        for y in range(y0, y1 + 1, 5):
-            for yy in range(y, min(y + 5, y1 + 1)):
-                f = (yy - y) / 4
-                t.hline(x0, x1, yy, w[3] if f < 0.25 else w[2] if f < 0.7 else w[1])
-            t.hline(x0, x1, min(y + 4, y1), w[0])
-            t.sphere(x0 + 1, y + 2, 2.2, 2.2, "#e0b47a")
-            t.sphere(x1 - 1, y + 2, 2.2, 2.2, "#e0b47a")
-    elif kind == "planks":
-        for x in range(x0, x1 + 1, 5):
-            t.vline(x, y0, y1, w[1])
-            t.vline(x + 1, y0, y1, w[3])
-        for _ in range((x1 - x0) // 3):
-            t.set(rng.randrange(x0, x1 + 1), rng.randrange(y0, y1 + 1), w[1])
+                for yy in range(y, min(y1, y + hgt - 1) + 1):
+                    if x0 <= x + bw - 1 <= x1:
+                        t.set(x + bw - 1, yy, mortar)
+                x += bw
+            if y + hgt - 1 <= y1:
+                t.hline(x0, x1, y + hgt - 1, mortar)
+            y += hgt
+    elif kind == "timber":  # pale plaster between dark oak beams
+        oak = ramp("#5a3a26", 5)
+        t.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, w[3])
+        for x in range(x0, x1 + 1, 3):
+            for y in range(y0, y1 + 1, 4):
+                if (x * 7 + y * 3) % 5 == 0:
+                    t.set(x, y, w[2])  # plaster texture
+        for y in (y0, y0 + 1, y1 - 1, y1):
+            t.hline(x0, x1, y, oak[2] if y in (y0, y1 - 1) else oak[1])
+        mid = (y0 + y1) // 2
+        t.hline(x0, x1, mid, oak[2])
+        t.hline(x0, x1, mid + 1, oak[1])
+        posts = list(range(x0, x1 + 1, 16)) + [x1 - 1]
+        for px in posts:
+            t.rect(px, y0, 2, y1 - y0 + 1, oak[2])
+            t.vline(px, y0, y1, oak[3])
+    elif kind == "log":  # round logs with chinking and end caps
+        for y in range(y0, y1 + 1):
+            r = (y - y0) % 5
+            t.hline(x0, x1, y, (w[4], w[3], w[2], w[1], "#e8d8b0")[r])
+        for y in range(y0, y1 - 2, 5):
+            for cx in (x0 + 2, x1 - 2):
+                t.ellipse(cx + 0.5, y + 2, 2.6, 2.2, w[1])
+                t.ellipse(cx + 0.5, y + 2, 1.6, 1.3, "#e0bc84")
+                t.set(cx, y + 2, w[1])
+    if trim and kind in ("siding", "board"):  # corner boards
+        for x in (x0, x0 + 1):
+            t.vline(x, y0, y1, trim)
+        for x in (x1 - 1, x1):
+            t.vline(x, y0, y1, tone(trim, -0.25))
 
 
-def _window(t, x, y, trim, shutter, rng, box=True, shutters=True):
-    w, h = 12, 11
-    t.rect(x - 2, y - 2, w + 4, h + 4, trim)
-    t.rect(x - 2, y - 2, w + 4, 1, tone(trim, 0.4))
-    glass = ramp("#7ab8e4", 5)
-    for yy in range(h):
-        for xx in range(w):
-            c = glass[3] if yy < 3 else glass[2] if yy < 7 else glass[1]
-            if (xx + yy) % 9 in (0, 1) and yy < 8:
-                c = glass[4]  # diagonal shine
-            t.set(x + xx, y + yy, c)
-    t.vline(x + w // 2, y, y + h - 1, trim)
-    t.hline(x, x + w - 1, y + h // 2, trim)
-    s = ramp(shutter, 5)
-    for sx in ((x - 6, x + w + 2) if shutters else ()):
-        t.rect(sx, y - 1, 4, h + 2, s[2])
-        t.vline(sx, y - 1, y + h, s[3])
-        for yy in range(y + 1, y + h, 3):
-            t.hline(sx, sx + 3, yy, s[1])
-    if box:
-        t.rect(x - 2, y + h + 2, w + 4, 3, "#9a5a32")
-        t.hline(x - 2, x + w + 1, y + h + 2, "#c07a48")
-        for fx in range(x - 1, x + w + 1, 2):
-            c = rng.choice(["#f2587a", "#ffd25a", "#fbf6ee", "#b48cf0"])
-            t.set(fx, y + h + 1, c)
-            t.set(fx + 1, y + h + 1, "#4f9e3a")
-
-
-def _darken_right(t, x_from, y0, y1, k=-0.3):
-    for y in range(y0, y1 + 1):
-        for x in range(x_from, t.w):
-            p = t.get(x, y)
-            if p is not None:
-                t.px[y][x] = tone(p, k)
-
-
-def building(name, wt, ht, door, roof, wall_kind, wall, trim="#f4ecdc", shutter="#3a6a9a",
-             icon=None, awning=None, chimney=None, gable=False, seed=1):
-    rng = random.Random(seed)
-    W, H = wt * 16, ht * 16
-    t = Img(W, H)
-    eave = int(H * 0.5)
-    wall_top = eave + 1
-    _roof(t, W, 2, eave, roof)
-    if chimney is not None:
-        brick = ramp("#a8503e", 5)
-        t.rect(chimney, 0, 10, eave // 2, brick[2])
-        for y in range(2, eave // 2, 3):
-            t.hline(chimney, chimney + 9, y, brick[1])
-            for x in range(chimney + (y % 2) * 2, chimney + 10, 4):
-                t.set(x, y + 1, brick[1])
-        t.rect(chimney - 1, 0, 12, 2, "#6a6a78")
-    # walls + corner trim
-    _wall(t, 2, wall_top, W - 3, H - 5, wall_kind, wall, rng)
-    t.rect(0, wall_top, 2, H - 4 - wall_top, trim)
-    t.rect(W - 2, wall_top, 2, H - 4 - wall_top, shade(trim, 0.8))
-    # eave fascia + shadow under it
-    t.hline(0, W - 1, eave, trim)
-    t.hline(0, W - 1, eave - 1, tone(trim, -0.6))
-    for y in range(wall_top, wall_top + 3):
-        for x in range(2, W - 2):
-            p = t.get(x, y)
+def eave_shadow(t, W, y, depth=3):
+    for i in range(depth):
+        for x in range(1, W - 1):
+            p = t.get(x, y + i)
             if p:
-                t.px[y][x] = tone(p, -0.5 + (y - wall_top) * 0.15)
-    if gable and wt >= 6:
-        cx = door * 16 + 8
-        _gable(t, cx, 6, eave, 22, wall, roof, trim)
-        t.hline(cx - 24, cx + 24, eave, trim)
-    # foundation stones
-    stone = ramp("#9a98a8", 5)
-    t.rect(0, H - 4, W, 4, stone[2])
-    t.hline(0, W - 1, H - 4, stone[3])
-    for x in range(0, W, 7):
-        t.vline(x, H - 3, H - 1, stone[0])
-    t.hline(0, W - 1, H - 1, stone[0])
-    # windows away from the door
-    wy = wall_top + 6
-    dxw = door * 16
-    for lo, hi in ((4, dxw - 6), (dxw + 22, W - 6)):
-        span = hi - lo
-        if span >= 14:
-            n = max(1, span // 34)
-            step = span / n
-            for i in range(n):
-                cx = int(lo + step * (i + 0.5))
-                _window(t, cx - 6, wy, trim, shutter, rng, shutters=span / n >= 26)
-    # doorway frame (the Door sprite fills the opening)
-    dx = door * 16
-    t.rect(dx - 3, H - 22, 22, 22, trim)
-    t.hline(dx - 3, dx + 18, H - 22, tone(trim, 0.4))
-    t.rect(dx - 1, H - 20, 18, 20, tone(wall, -0.9))
+                t.set(x, y + i, tone(p, -0.55 + i * 0.17))
+
+
+def foundation(t, W, H, stone="#9a98a8"):
+    s = ramp(stone, 5)
+    t.rect(1, H - 5, W - 2, 4, s[2])
+    t.hline(1, W - 2, H - 5, s[4])
+    t.hline(1, W - 2, H - 2, s[0])
+    for x in range(3, W - 2, 9):
+        t.vline(x, H - 4, H - 3, s[1])
+        t.vline(x + 4, H - 4, H - 3, s[3])
+
+
+# ---------------------------------------------------------------- windows and doors
+
+def window(t, x, y, w, h, trim, glass="#7fb8d8", shutters=None, box=None, awning=None,
+           arch=False, sill=True):
+    """Framed sash window. Glass runs light at the top to deeper at the
+    bottom, with a diagonal reflection and a cross of glazing bars."""
+    g = ramp(glass, 5)
+    t.rect(x - 1, y - 1, w + 2, h + 2, trim)
+    for yy in range(h):
+        c = g[4] if yy < h * 0.25 else g[3] if yy < h * 0.6 else g[2]
+        t.hline(x, x + w - 1, y + yy, c)
+    for i in range(min(w, h) - 2):  # reflection streak
+        t.set(x + 1 + i, y + h - 2 - i, "#eef8fb" if i % 3 != 2 else g[4])
+    if w >= 7:
+        t.vline(x + w // 2, y, y + h - 1, trim)
+    if h >= 8:
+        t.hline(x, x + w - 1, y + h // 2, trim)
+    t.hline(x, x + w - 1, y, tone(trim, -0.35))  # inner shadow under the head
+    if arch:
+        for i in range(3):
+            for xx in range(x - 1, x + w + 1):
+                d = min(xx - (x - 1), x + w - xx)
+                if d < 3 - i:
+                    t.set(xx, y - 1 - i, None)
+            t.hline(x - 1 + (2 - i), x + w - (2 - i), y - 1 - i, trim)
+        t.set(x + w // 2, y - 4, tone(trim, -0.2))  # keystone
+    if shutters:
+        sh = ramp(shutters, 5)
+        for sx in (x - 4, x + w + 1):
+            t.rect(sx, y - 1, 3, h + 2, sh[2])
+            t.vline(sx, y - 1, y + h, sh[3])
+            t.vline(sx + 2, y - 1, y + h, sh[1])
+            for yy in range(y, y + h, 2):
+                t.hline(sx, sx + 2, yy, sh[1])
+    if sill:
+        t.hline(x - 2, x + w + 1, y + h + 1, tone(trim, 0.2))
+    if box:
+        bx = ramp("#8a5a34", 5)
+        t.rect(x - 1, y + h + 2, w + 2, 3, bx[2])
+        t.hline(x - 1, x + w, y + h + 2, bx[3])
+        t.hline(x - 1, x + w, y + h + 4, bx[0])
+        for i, xx in enumerate(range(x, x + w, 2)):
+            t.set(xx, y + h + 1, box[i % len(box)])
+            t.set(xx + 1, y + h + 1, "#4f9a3a")
+            t.set(xx + 1, y + h, "#6ab84a" if i % 2 else box[(i + 1) % len(box)])
     if awning:
         a, b = awning
-        ax0, ax1 = max(0, dx - 10), min(W - 1, dx + 25)
-        ay = H - 28
-        for x in range(ax0, ax1 + 1):
-            c = a if ((x - ax0) // 4) % 2 == 0 else b
-            t.vline(x, ay, ay + 4, c)
-            t.set(x, ay, tone(c, 0.3))
-            if (x - ax0) % 4 in (1, 2):
-                t.set(x, ay + 5, c)
-    if icon:
-        # centered right above the door (and above the awning if there is one)
-        sx = dx - 1
-        sy = max(wall_top + 1, (H - 28 if awning else H - 22) - 13)
-        t.rect(sx, sy, 18, 12, "#6b4425")
-        t.rect(sx + 1, sy + 1, 16, 10, "#e8c080")
-        t.hline(sx + 1, sx + 16, sy + 1, "#f6dca8")
-        t.paste(_icon(icon), sx + 4, sy + 2)
-    if name == "Farmhouse":
-        # Sunflowers in two wooden planter boxes either side of the door.
-        box_top = H - 7
-        for x0, x1, flowers in ((4, 25, ((9, 13), (15, 17), (21, 12))), (86, 106, ((91, 15), (97, 18), (102, 13)))):
-            for x, height in flowers:
-                y = H - height - 4
-                t.vline(x, y + 2, box_top, "#4f7a3a")  # stem
-                t.hline(x - 3, x - 1, y + 7, "#72a15b")  # leaves
-                t.hline(x + 2, x + 4, y + 9, "#5a8a46")
-                for ox, oy in ((0, -2), (-2, -1), (2, -1), (-2, 1), (2, 1), (0, 2)):
-                    t.rect(x + ox, y + oy, 2, 2, "#f4bd49")  # petals
-                t.rect(x, y, 2, 2, "#85512e")  # seed head
-            wood = "#8a5a32"
-            t.rect(x0, box_top, x1 - x0 + 1, 2, "#5a3a22")  # soil
-            t.rect(x0, box_top + 2, x1 - x0 + 1, 5, wood)
-            t.hline(x0, x1, box_top + 2, "#b07a48")  # lit rim
-            t.hline(x0, x1, box_top + 6, "#5a3a22")
-            for x in range(x0 + 5, x1, 6):
-                t.vline(x, box_top + 3, box_top + 5, "#6a4428")  # plank seams
-    _darken_right(t, W - 10, 0, H - 1, -0.22)
+        top = y - 7
+        for yy in range(top, y - 2):
+            for xx in range(x - 3, x + w + 3):
+                c = a if ((xx - x + 3) // 3) % 2 == 0 else b
+                t.set(xx, yy, tone(c, 0.25) if yy == top else c)
+        for xx in range(x - 3, x + w + 3):  # scalloped hem
+            if (xx - x + 3) % 3 != 2:
+                c = a if ((xx - x + 3) // 3) % 2 == 0 else b
+                t.set(xx, y - 2, tone(c, -0.3))
+
+
+def door_frame(t, dx, H, trim, transom=True, hood=None):
+    """Frames the door tile (the Door sprite fills x dx..dx+15, the bottom
+    16 rows): posts, a lintel, a glazed fanlight and an optional hood."""
+    t.rect(dx, H - 17, 16, 13, "#3a2a26")  # opening (covered by the door)
+    for px in (dx - 2, dx + 16):
+        t.rect(px, H - 21, 2, 17, trim)
+        t.vline(px + 1, H - 21, H - 5, tone(trim, -0.3))
+    t.rect(dx - 3, H - 22, 22, 2, trim)
+    t.hline(dx - 3, dx + 18, H - 22, tone(trim, 0.3))
+    if transom:
+        t.rect(dx, H - 20, 16, 3, "#9cd0e0")
+        t.hline(dx, dx + 15, H - 20, "#d8f0f6")
+        for xx in range(dx + 3, dx + 16, 4):
+            t.vline(xx, H - 20, H - 18, trim)
+    if hood:  # a little gabled canopy over the door
+        for i in range(5):
+            t.hline(dx - 4 + i, dx + 19 - i, H - 23 - i, hood[2] if i else hood[0])
+        t.hline(dx - 4, dx + 19, H - 23, hood[1])
+
+
+def lantern(t, x, y):
+    t.hline(x, x + 3, y, "#3a3640")  # bracket
+    t.rect(x + 1, y + 1, 3, 5, "#3a3640")
+    t.rect(x + 2, y + 2, 1, 3, "#ffd97a")
+    t.set(x + 2, y + 2, "#fff4c8")
+    t.hline(x + 1, x + 3, y + 6, "#5a5462")
+
+
+def place_windows(zone, count, ww, gap):
+    """x positions for `count` windows of width ww centred in zone (a, b)."""
+    a, b = zone
+    span = count * ww + (count - 1) * gap
+    start = a + (b - a + 1 - span) // 2
+    return [start + i * (ww + gap) for i in range(count)]
+
+
+# ---------------------------------------------------------------- the facade
+
+def building(name, wt, ht, door, spec):
+    W, H = wt * 16, ht * 16
+    t = Img(W, H)
+    rng = random.Random(sum(map(ord, name)))
+    trim = spec.get("trim", "#f4ecdc")
+    eave = spec.get("eave", round(H * 0.42))
+    wall_top = eave + 2
+    dx = door * 16
+
+    # roof (chimney first so the roof overlaps its foot)
+    rr = roof(t, W, spec.get("roof_top", 3), eave, spec["roof"], spec.get("ridge", min(W // 5, eave - 6)),
+              spec.get("roof_style", "shingle"))
+    if "chimney" in spec:  # pokes through the roof plane
+        chimney(t, spec["chimney"], 1, spec.get("roof_top", 3) + (eave - spec.get("roof_top", 3)) // 3)
+    # walls
+    wall(t, 2, wall_top, W - 3, H - 5, spec["wall_kind"], spec["wall"], rng,
+         trim=trim if spec.get("corners", True) else None)
+    fascia(t, W, eave, trim)
+    eave_shadow(t, W, eave + 2)
+    foundation(t, W, H, spec.get("stone", "#9a98a8"))
+
+    # gable and dormers sit on the roof
+    gx = spec.get("gable")
+    if gx is not None:
+        cx = dx + 8 if gx == "door" else gx
+        half = spec.get("gable_half", 15)
+        gable(t, cx, half, spec.get("gable_top", 4), eave - 1, spec.get("gable_wall", spec["wall"]),
+              rr, trim, spec.get("vent", "round"))
+    for cx in spec.get("dormers", ()):
+        dormer(t, cx, eave - 3, spec.get("gable_wall", spec["wall"]), rr, trim, spec.get("glass", "#7fb8d8"))
+    if "extras_roof" in spec:
+        spec["extras_roof"](t, W, H, eave, rr, trim)
+
+    if "extras_back" in spec:
+        spec["extras_back"](t, W, H, dx, wall_top, trim, rng)
+    # door, sign and windows
+    door_frame(t, dx, H, trim, transom=spec.get("transom", True),
+               hood=rr[1:4] if spec.get("hood") else None)
+    sign = SHOP_NAMES.get(name)
+    sl, sr = dx - 4, dx + 20
+    if sign:
+        sw = sign_width(sign)
+        sy = wall_top + 2
+        painted_sign(t, dx + 8, sy, sign, spec["icon"])
+        sl, sr = min(sl, dx + 8 - sw // 2 - 2), max(sr, dx + 8 - sw // 2 + sw + 1)
+    ww, wh = spec.get("win", (12, 12))
+    shut = spec.get("shutters")
+    pad = 4 if shut else 1
+    wy = spec.get("win_y", wall_top + 6)
+    zones = [(5 + pad, sl - 3 - pad), (sr + 3 + pad, W - 6 - pad)]
+    if spec.get("skip_left"):
+        zones = zones[1:]
+    for zone in zones:
+        room = zone[1] - zone[0] + 1
+        n = max(0, min(spec.get("max_win", 2), (room + 6 + pad * 2) // (ww + 6 + pad * 2)))
+        zw, zshut, zpad = ww, shut, pad
+        if n == 0 and room + 2 * pad >= 8:  # a slim window fits where a full one can't
+            n, zshut = 1, None
+            zw = min(ww, room + 2 * pad - 2)
+            zone = (zone[0] - pad, zone[1] + pad)
+        for x in place_windows(zone, n, zw, 6 + pad * 2):
+            window(t, x, wy, zw, wh, trim, spec.get("glass", "#7fb8d8"), zshut, spec.get("box"),
+                   spec.get("awning"), spec.get("arch", False))
+    if spec.get("lanterns"):
+        lantern(t, dx - 7, H - 24)
+        lantern(t, dx + 19, H - 24)
+    if "extras" in spec:
+        spec["extras"](t, W, H, dx, wall_top, trim, rng)
     t.outline_colored(-1.0)
     return name, t
 
 
+def forge_yard():
+    """A planted anvil and a stave-built quench tub, in a 3 by 2 tile bay."""
+    t = Img(48,32)
+    t.ellipse(22,27,20,3,"#776e66")
+    # Banded oak stump, end grain visible under the anvil foot.
+    t.rect(10,16,15,11,"#78563b")
+    t.ellipse(17,26,8,3,"#604736")
+    t.ellipse(17,16,8,3,"#af8456")
+    for x in (12,17,22):
+        t.vline(x,19,26,"#9a7050")
+    t.rect(9,22,17,2,"#565458")
+    # Long horn, broad table, narrow waist and flared feet.
+    for y,(left,right) in enumerate(((2,29),(3,29),(5,28),(7,26),(10,25),(13,23),
+                                     (14,22),(14,21),(13,22),(12,23),(10,25))):
+        t.hline(left,right,5+y,"#444751" if y>2 else "#76818b")
+    t.hline(2,29,5,"#c5ced0")
+    t.hline(10,25,15,"#93989b")
+    t.hline(13,20,11,"#69717b")
+    # An ember-coloured workpiece rests on the face.
+    t.hline(17,25,4,"#b86d45")
+    t.hline(18,22,4,"#f6be70")
+    t.rect(32,18,13,8,"#855f43")
+    t.ellipse(38,26,6,2,"#624e40")
+    for x in (33,37,42): t.vline(x,20,25,"#ad865d")
+    t.rect(32,23,13,2,"#5b6262")
+    t.ellipse(38,18,7,4,"#c1966d")
+    t.ellipse(38,18,5,2,"#587e80")
+    t.hline(36,39,17,"#b2cfbf")
+    return t
+
+
+# ---------------------------------------------------------------- per-building details
+
+def _planters(t, W, H, dx, wall_top, trim, rng):
+    """Farmhouse: sunflowers in wooden planter boxes either side of the door."""
+    wd = ramp("#8a5a34", 5)
+    for x0, x1 in ((6, dx - 7), (dx + 23, W - 7)):
+        for x in range(x0 + 3, x1 - 1, 8):  # stalks and heads
+            top = H - 20 - (x * 7) % 3
+            t.vline(x, top + 3, H - 9, "#4f8a3a")
+            t.set(x + 1, top + 7, "#6ab84a")
+            t.set(x - 1, top + 9, "#6ab84a")
+            t.ellipse(x + 0.5, top + 1.5, 2.4, 2.4, "#f2b82a")
+            t.ellipse(x + 0.5, top + 1.5, 1.2, 1.2, "#7a4a1a")
+            t.set(x - 1, top, "#ffe27a")
+        t.rect(x0, H - 10, x1 - x0 + 1, 5, wd[2])
+        t.hline(x0, x1, H - 10, wd[4])
+        t.hline(x0, x1, H - 6, wd[0])
+        for x in range(x0 + 4, x1, 6):
+            t.vline(x, H - 9, H - 7, wd[1])
+
+
+def _seed_trays(t, W, H, dx, wall_top, trim, rng):
+    wd = ramp("#a8784a", 5)
+    for x0 in (dx - 14, dx + 22):
+        t.rect(x0, H - 10, 10, 5, wd[2])
+        t.hline(x0, x0 + 9, H - 10, wd[4])
+        t.hline(x0, x0 + 9, H - 7, wd[1])
+        for x in range(x0 + 1, x0 + 9, 2):
+            t.set(x, H - 11, "#6ab84a")
+            t.set(x + 1, H - 12, "#8ad060")
+            t.set(x, H - 12, "#4f9a3a")
+
+
+def _barrel(t, x, y):
+    b = ramp("#8a5a34", 5)
+    t.rect(x, y, 7, 9, b[2])
+    t.vline(x, y, y + 8, b[3])
+    t.vline(x + 6, y, y + 8, b[0])
+    for yy in (y + 1, y + 7):
+        t.hline(x, x + 6, yy, "#5a5662")
+    t.ellipse(x + 3.5, y, 3.5, 1.2, b[1])
+
+
+def _forge_extras(t, W, H, dx, wall_top, trim, rng):
+    _barrel(t, W - 14, H - 14)
+    t.ellipse(W - 10.5, H - 14, 2.5, 0.9, "#5a8ab0")  # water in the quench barrel
+
+
+def _herb_pots(t, W, H, dx, wall_top, trim, rng):
+    for x in (dx - 9, dx + 21):
+        t.rect(x, H - 9, 6, 4, "#c06a4a")
+        t.hline(x, x + 5, H - 9, "#e08a62")
+        t.ellipse(x + 3, H - 11, 3.4, 2.4, "#5aa648")
+        t.set(x + 2, H - 12, "#8ad070")
+
+
+def _clock_tower(t, W, H, eave, rr, trim):
+    cx = W // 2
+    br = ramp("#c87a5a", 5)
+    t.rect(cx - 8, 8, 16, 18, br[2])  # tower
+    t.vline(cx - 8, 8, 25, br[3])
+    t.vline(cx + 7, 8, 25, br[0])
+    t.hline(cx - 8, cx + 7, 25, br[0])
+    t.rect(cx - 9, 7, 18, 2, trim)
+    for i in range(7):  # pyramid cap
+        t.hline(cx - 9 + i, cx + 8 - i, 6 - i, rr[4] if i < 6 else rr[0])
+        t.set(cx - 9 + i, 6 - i, rr[6])
+        t.set(cx + 8 - i, 6 - i, rr[1])
+    t.ellipse(cx, 16.5, 6, 6, trim)  # clock
+    t.ellipse(cx, 16.5, 5, 5, "#fbf3dc")
+    for a, b in ((0, -4), (4, 0), (0, 4), (-4, 0)):
+        t.set(cx + a, 16 + b, "#5a4a3a")
+    t.vline(cx, 13, 16, "#2a2230")  # hands at ten past
+    t.hline(cx, cx + 2, 16, "#2a2230")
+
+
+def _library_extras(t, W, H, dx, wall_top, trim, rng):
+    for px in (dx - 7, dx + 21):  # stone pilasters
+        top = wall_top + 16
+        t.rect(px, top, 3, H - top - 5, "#e4dccb")
+        t.vline(px, top, H - 6, "#f6f0e2")
+        t.vline(px + 2, top, H - 6, "#b4aa98")
+        t.rect(px - 1, top - 2, 5, 2, "#f6f0e2")
+        t.hline(px - 1, px + 3, top - 2, "#ffffff")
+
+
+def _barn_doors(t, x0, x1, H, top, trim, wood):
+    """Big sliding workshop doors with X braces and a hanging rail."""
+    w = ramp(wood, 5)
+    t.hline(x0 - 2, x1 + 2, top - 2, "#4a4652")
+    t.rect(x0 - 1, top - 1, x1 - x0 + 3, H - 4 - top + 1, trim)
+    t.rect(x0, top, x1 - x0 + 1, H - 5 - top + 1, w[2])
+    for x in range(x0, x1 + 1, 3):
+        t.vline(x, top, H - 5, w[1])
+    mid = (x0 + x1) // 2
+    t.vline(mid, top, H - 5, trim)
+    for a, b in ((x0, mid - 1), (mid + 1, x1)):
+        n = b - a
+        hgt = H - 5 - top
+        for i in range(n + 1):
+            y1 = top + i * hgt // max(1, n)
+            t.set(a + i, y1, trim)
+            t.set(b - i, y1, trim)
+        t.hline(a, b, top + hgt // 2, trim)
+
+
+def _carpentry_extras(t, W, H, dx, wall_top, trim, rng):
+    _barn_doors(t, 7, dx - 10, H, wall_top + 17, trim, "#8a5a34")
+    lw = ramp("#c89a62", 5)  # lumber stack on the right
+    for i, y in enumerate(range(H - 6, H - 15, -3)):
+        x0 = W - 30 + i * 2
+        t.rect(x0, y - 2, 22 - i * 4, 3, lw[2])
+        t.hline(x0, x0 + 21 - i * 4, y - 2, lw[4])
+        for x in range(x0, x0 + 22 - i * 4, 5):
+            t.ellipse(x + 1.5, y - 0.5, 1.5, 1.5, lw[3])
+            t.set(x + 1, y - 1, lw[1])
+
+
+def _ranch_extras(t, W, H, dx, wall_top, trim, rng):
+    _barn_doors(t, 8, dx - 18, H, wall_top + 8, trim, "#a83a2e")
+    t.rect(W - 22, H - 12, 12, 7, "#e0c060")  # hay bale
+    for y in (H - 12, H - 9):
+        t.hline(W - 22, W - 11, y, "#c8a040")
+    t.vline(W - 16, H - 12, H - 6, "#8a6a2a")
+
+
+def _tackle_extras(t, W, H, dx, wall_top, trim, rng):
+    # life ring on the wall right of the door
+    cx, cy = dx + 26, wall_top + 18
+    t.ellipse(cx + 0.5, cy + 0.5, 4.2, 4.2, "#f4f0e4")
+    t.ellipse(cx + 0.5, cy + 0.5, 1.8, 1.8, "#6e92ba")
+    for x, y in ((cx - 3, cy), (cx + 3, cy), (cx, cy - 3), (cx, cy + 3)):
+        t.set(x, y, "#d04a3a")
+        t.set(x + (1 if x > cx else 0), y + (1 if y > cy else 0), "#d04a3a")
+    # coiled rope and a crate of the day's catch by the step
+    t.ellipse(dx - 7, H - 8, 4, 2.2, "#c8a068")
+    t.ellipse(dx - 7, H - 8, 2, 1, "#8a6a3a")
+    t.rect(dx + 21, H - 11, 10, 6, "#a8784a")
+    t.hline(dx + 21, dx + 30, H - 11, "#c89a62")
+    for x in range(dx + 22, dx + 30, 3):
+        t.set(x, H - 12, "#8ab8d8")
+        t.set(x + 1, H - 12, "#c0dcec")
+
+
+def _house_porch(t, W, H, dx, wall_top, trim, rng):
+    t.rect(dx - 4, H - 5, 24, 2, "#b8a890")  # stone stoop
+    t.hline(dx - 4, dx + 19, H - 5, "#dcd0bc")
+
+
+FLOWERS = ("#e8506a", "#f6d04a", "#f4f0f8", "#9a6ad0")
+WARM = "#f0c070"
+
+SPECS = {
+    "Farmhouse": dict(roof="#536879", roof_style="slate", wall_kind="stone", wall="#e8d8af", trim="#fff0ca",
+                      shutters="#397e9c", box=FLOWERS, gable="door", gable_half=17, chimney=84,
+                      glass=WARM, extras=_planters, hood=False),
+    "Shop_Seeds": dict(roof="#5aa44a", roof_style="scallop", wall_kind="siding", wall="#f2e6c8", trim="#ffffff",
+                       icon="sprout", awning=("#4f9a3a", "#fbf6e8"), box=FLOWERS, win_y=46, max_win=1,
+                       extras=_seed_trays),
+    "Shop_Inn": dict(roof="#9e3a30", wall_kind="timber", wall="#f2e8d6", trim="#f6eedc", icon="mug",
+                     glass=WARM, box=FLOWERS, dormers=(22, 90), chimney=92, lanterns=True, corners=False,
+                     win_y=45, max_win=1),
+    "Shop_Forge": dict(roof="#4e5e72", roof_style="slate", wall_kind="stone", wall="#9a98a8", trim="#c8c8d0",
+                       icon="anvil", glass="#f0904a", chimney=74, corners=False, win_y=46, max_win=1,
+                       extras=_forge_extras),
+    "Shop_Clinic": dict(roof="#4a9aa8", wall_kind="siding", wall="#f8f8f4", trim="#ffffff", icon="heart",
+                        awning=("#4a8ac8", "#ffffff"), win_y=46, max_win=1, extras=_herb_pots),
+    "Shop_Hall": dict(roof="#3e60a8", roof_style="slate", roof_top=12, ridge=14, wall_kind="brick",
+                      wall="#b8644c", trim="#f4ecdc", icon="star", shutters="#3e60a8", arch=True,
+                      win=(10, 12), win_y=47, max_win=1, corners=False, extras_roof=_clock_tower,
+                      lanterns=True),
+    "Shop_Library": dict(roof="#6e5e86", roof_style="slate", wall_kind="stone", wall="#cec6b4", trim="#f4ecdc",
+                         icon="book", gable="door", gable_half=20, arch=True, win=(10, 18), win_y=58,
+                         max_win=2, corners=False, extras_back=_library_extras, lanterns=False),
+    "Shop_Carpentry": dict(roof="#7a4a28", wall_kind="log", wall="#b07a44", trim="#e8c890", icon="saw",
+                           shutters="#5a8a3a", chimney=100, corners=False, skip_left=True, max_win=1,
+                           win_y=44, extras=_carpentry_extras),
+    "Shop_Ranch": dict(roof="#a8342c", wall_kind="board", wall="#c0503e", trim="#f6f0e4", icon="cow",
+                       gable="door", gable_half=22, vent="loft", skip_left=True, max_win=2, win_y=44,
+                       extras=_ranch_extras),
+    "Shop_Tackle": dict(roof="#3a9494", wall_kind="board", wall="#6e92ba", trim="#f4f0e4", icon="fish",
+                        awning=("#2f8a80", "#fbf6e8"), win_y=46, max_win=1, extras=_tackle_extras),
+    "House1": dict(roof="#b04a3a", wall_kind="siding", wall="#f2d890", trim="#fbf6ea", shutters="#b04a3a",
+                   box=FLOWERS, gable="door", gable_half=13, chimney=58, win=(10, 10), max_win=1,
+                   extras=_house_porch),
+    "House2": dict(roof="#4a6eb2", roof_style="slate", wall_kind="siding", wall="#b0d0ea", trim="#fbf6ea",
+                   shutters="#4a6eb2", box=FLOWERS, dormers=(40,), chimney=10, win=(10, 10), max_win=1,
+                   hood=True, extras=_house_porch),
+    "House3": dict(roof="#6e5a48", roof_style="scallop", wall_kind="brick", wall="#e4ac9e", trim="#fbf6ea",
+                   shutters="#5a8a5a", box=FLOWERS, gable="door", gable_half=13, chimney=60, win=(10, 10),
+                   max_win=1, corners=False, extras=_house_porch),
+}
+
+SIZES = {  # name: (width tiles, height tiles, door column) - must match the maps
+    "Farmhouse": (7, 5, 3), "Shop_Seeds": (7, 5, 3), "Shop_Inn": (7, 5, 3), "Shop_Forge": (6, 5, 2),
+    "Shop_Clinic": (6, 5, 2), "Shop_Hall": (6, 5, 2), "Shop_Library": (8, 6, 3), "Shop_Carpentry": (8, 5, 3),
+    "Shop_Ranch": (9, 5, 4), "Shop_Tackle": (7, 5, 3), "House1": (5, 4, 2), "House2": (5, 4, 2),
+    "House3": (5, 4, 2),
+}
+
+
 def all_buildings():
     """Every building the maps reference: (spriteId, Img)."""
-    yield building("Farmhouse", 7, 5, 3, "#536879", "stone", "#e8d8af", "#fff0ca", "#397e9c", None, None, 82, gable=True, seed=1)
-    yield building("Shop_Seeds", 7, 5, 3, "#5aa44a", "siding", "#f2e6c8", "#ffffff", "#5aa44a", "sprout", ("#5aa44a", "#fbf6e8"), gable=True, seed=2)
-    yield building("Shop_Inn", 7, 5, 3, "#9e3a30", "timber", "#f2e8d6", "#f6eedc", "#8a2a22", "mug", None, 84, gable=True, seed=3)
-    yield building("Shop_Forge", 6, 5, 2, "#4e5e72", "stone", "#9a98a8", "#c8c8d0", "#4e5e72", "anvil", None, 72, seed=4)
-    yield building("Shop_Clinic", 6, 5, 2, "#6aa2d6", "siding", "#f8f8f4", "#ffffff", "#6aa2d6", "heart", ("#f8f8f4", "#6aa2d6"), seed=5)
-    yield building("Shop_Hall", 6, 5, 2, "#3e60a8", "brick", "#b8644c", "#f4ecdc", "#3e60a8", "star", None, seed=6)
-    yield building("Shop_Library", 8, 6, 3, "#6e5e86", "stone", "#cec6b4", "#f4ecdc", "#6e5e86", "book", None, gable=True, seed=7)
-    yield building("Shop_Carpentry", 8, 5, 3, "#7a4a28", "log", "#b07a44", "#e8c890", "#5a8a3a", "saw", None, 100, gable=True, seed=8)
-    yield building("Shop_Ranch", 9, 5, 4, "#a8342c", "planks", "#c0503e", "#f6f0e4", "#f6f0e4", "cow", None, gable=True, seed=9)
-    yield building("Shop_Tackle", 7, 5, 3, "#3a9494", "planks", "#6e92ba", "#f4f0e4", "#3a9494", "fish", ("#3a9494", "#fbf6e8"), seed=10)
-    yield building("House1", 5, 4, 2, "#b04a3a", "siding", "#f2d890", "#fbf6ea", "#b04a3a", None, None, 58, seed=11)
-    yield building("House2", 5, 4, 2, "#4a6eb2", "siding", "#b0d0ea", "#fbf6ea", "#4a6eb2", None, None, 8, seed=12)
-    yield building("House3", 5, 4, 2, "#6e5a48", "brick", "#e4ac9e", "#fbf6ea", "#5a8a5a", None, None, 58, seed=13)
+    for name, (wt, ht, door) in SIZES.items():
+        yield building(name, wt, ht, door, SPECS[name])

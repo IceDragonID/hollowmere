@@ -127,10 +127,20 @@ for y = 2, H - 3 do
 end
 
 ------------------------------------------------------------------ warps
-b:warp(W - 1, 30, 1, 3, "Town", "FromFarm")
+b:warp(W - 1, 30, 1, 3, "Crossroads", "FromFarm")
 b:spawn("FromTown", W - 3, 31, "Left")
 b:warp(38, H - 1, 3, 1, "Forest", "FromFarm")
 b:spawn("FromForest", 39, H - 3, "Up")
 b:spawn("Default", 55, 14, "Down")
+-- Valley shuttle stop (fast travel, see Shuttle.luau).
+b:feature({ sprite = "ShuttleStop", x = 58, y = 13, w = 1, h = 2, layer = "Objects", solid = { x = 58, y = 14, w = 1, h = 1 } })
+b:interact(58, 14, "shuttle", "SHUTTLE STOP\nRing the bell and the coach comes. Where to?")
+b:spawn("Shuttle", 57, 15, "Down")
+
+-- Potting supplies at the greenhouse and seedlings beside the kitchen garden.
+b:prop("Int_Workbench",21,9,3,2)
+b:prop("Int_SeedRack",24,9,2,2)
+b:prop("Int_MilkCan",60,15,1,1)
+b:light(59.5,13,1.6)
 
 return b:build()

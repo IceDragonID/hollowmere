@@ -111,5 +111,16 @@ b:spawn("FromFarm", 31, 2, "Down")
 b:warp(W - 1, 10, 1, 3, "Town", "FromForest")
 b:spawn("FromTown", W - 3, 11, "Left")
 b:spawn("Default", 31, 20, "Down")
+-- Valley shuttle stop (fast travel, see Shuttle.luau).
+b:feature({ sprite = "ShuttleStop", x = 33, y = 19, w = 1, h = 2, layer = "Objects", solid = { x = 33, y = 20, w = 1, h = 1 } })
+b:interact(33, 20, "shuttle", "SHUTTLE STOP\nRing the bell and the coach comes. Where to?")
+b:spawn("Shuttle", 33, 21, "Down")
+
+-- Timber yard and ranch deliveries give each clearing its own silhouette.
+b:prop("Int_Workbench",43,20,3,2)
+b:prop("Int_Lumber",46,19,2,2)
+b:prop("Int_FeedSack",55,34,1,1)
+b:prop("Int_HayBale",55,32,2,1)
+b:prop("Int_MilkCan",48,35,1,1)
 
 return b:build()

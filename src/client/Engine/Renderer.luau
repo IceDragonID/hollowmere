@@ -45,7 +45,7 @@ Renderer.stats = { cells = 0, features = 0, visibleFeatures = 0 }
 local grids: { GridLayer } = {}
 local cols, rows = 0, 0
 local lastTx0, lastTy0 = math.huge, math.huge
-local featureViews: { { view: ImageLabel, f: TileMap.Feature } } = {}
+local featureViews: { { view: ImageLabel, f: TileMap.Feature, frame: number? } } = {}
 local highlight: Frame
 local debugGrid: GridLayer
 local viewW, viewH = 0, 0 -- viewport in source pixels
@@ -398,13 +398,18 @@ function Renderer.animate(now: number)
 		end
 	end
 	local sway = math.floor(now / Config.Render.SwayFrameTime)
-	if sway ~= swayTick then
-		swayTick = sway
-		for _, fv in featureViews do
-			if fv.view.Visible then
-				local n = SpriteView.frameCount(fv.f.sprite)
-				if n > 1 then
-					SpriteView.setFrame(fv.view, (sway + fv.f.x * 3 + fv.f.y) % n + 1)
+	local swayChanged = sway ~= swayTick
+	swayTick = sway
+	for _, fv in featureViews do
+		local f = fv.f
+		if fv.view.Visible and (swayChanged or f.frameTime) then
+			local n = SpriteView.frameCount(f.sprite)
+			if n > 1 then
+				local step = if f.frameTime then math.floor(now / f.frameTime) else sway + f.x * 3 + f.y
+				local frame = step % n + 1
+				if fv.frame ~= frame then -- fast features (fountains) only update on a new frame
+					fv.frame = frame
+					SpriteView.setFrame(fv.view, frame)
 				end
 			end
 		end

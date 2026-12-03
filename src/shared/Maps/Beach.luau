@@ -68,6 +68,21 @@ b:scatter("Shell", 22, { x = 2, y = 9, w = W - 4, h = 14 }, { "Sand" })
 ------------------------------------------------------------------ warps
 b:warp(28, 0, 4, 1, "Town", "FromBeach")
 b:spawn("FromTown", 29, 2, "Down")
+-- Valley shuttle stop (fast travel, see Shuttle.luau).
+b:feature({ sprite = "ShuttleStop", x = 26, y = 4, w = 1, h = 2, layer = "Objects", solid = { x = 26, y = 5, w = 1, h = 1 } })
+b:interact(26, 5, "shuttle", "SHUTTLE STOP\nRing the bell and the coach comes. Where to?")
+b:spawn("Shuttle", 27, 6, "Down")
 b:spawn("Default", 29, 11, "Down")
 
+-- A rigging station fronts the tackle shop; bait and rods flank the boardwalk.
+b:prop("Int_RodRack",46,15,2,2)
+b:prop("Int_BaitBarrel",45,17,1,1)
+b:prop("Int_Workbench",48,16,3,2)
+b:prop("Bench",24,6,2,1)
+b:set("Objects","Lamp",25,4)
+b:light(25.5,4.5,2)
+
+for _,p in {{38,23},{41,24},{19,21}} do
+	b:feature({sprite="ShoreGull",x=p[1],y=p[2],w=1,h=0.75,layer="Objects"})
+end
 return b:build()

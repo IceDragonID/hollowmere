@@ -25,7 +25,9 @@ import item_icons  # noqa: E402
 import ui_icons  # noqa: E402
 import ui_frames  # noqa: E402
 import interiors  # noqa: E402
-import economy  # noqa: E402
+import economy
+import transit  # noqa: E402
+import plaza  # noqa: E402
 from pixel import Img, load_png  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -134,9 +136,15 @@ for name, img in edges.all_edges():
 # ---------------------------------------------------------------- Buildings sheet
 _sheet = "Buildings"
 add("Greenhouse", features.greenhouse())
-add("Fountain", features.fountain())
+add("Fountain", plaza.fountain_frames(), "frames")
+add("Plaza", plaza.plaza())
 for name, img in buildings.all_buildings():
     add(name, img)
+add("ShoreGull", [transit.shore_gull(i) for i in (0, 0, 1, 0, 2)], "frames")
+add("ForgeYard", buildings.forge_yard())
+add("Shuttle", transit.shuttle())
+add("ShuttleShelter", transit.shelter())
+add("ShuttleStop", transit.stop_post())
 
 # ---------------------------------------------------------------- Farming sheet (Phase 4+)
 _sheet = "Farming"

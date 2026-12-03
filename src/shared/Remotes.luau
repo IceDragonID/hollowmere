@@ -23,6 +23,7 @@
 --   ItemGained     S->C  (id, count, quality) pickup feed
 --   ObjectChanged  S->C  (mapId, tx, ty, tileName | false) placed objects
 --   ObjectsSync    S->C  { {mapId, tx, ty, tileName} } all placed objects
+--   RequestShuttle C->S  (destMapId) fast travel from a shuttle stop
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -47,6 +48,7 @@ local NAMES = {
 	"ItemGained",
 	"ObjectChanged",
 	"ObjectsSync",
+	"RequestShuttle",
 }
 
 local FOLDER = "RemoteEvents"

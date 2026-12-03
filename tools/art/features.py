@@ -299,6 +299,32 @@ def greenhouse():
         half = int((y + 1) * 72 / 36)
         t.set(72 - half, y, frame)
         t.set(72 + half - 1, y, frame)
+    # A raised arched entrance with a painted frame, fanlight and double doors.
+    for y in range(40, 89):
+        half = 14 if y > 54 else round((14 * 14 - (54 - y) ** 2) ** 0.5) if y > 40 else 0
+        if half <= 0:
+            continue
+        t.hline(72 - half, 71 + half, y, "#e8e2cc")  # white-painted frame
+        inner = half - 3
+        if inner > 0:
+            fan = y < 55
+            t.hline(72 - inner, 71 + inner, y, "#a8dcd4" if fan else "#5e8a7e")
+    for r in range(4, 12, 4):  # fanlight glazing bars
+        for a in range(0, 181, 6):
+            import math as _m
+            x = 72 + _m.cos(_m.radians(a)) * r
+            y = 55 - _m.sin(_m.radians(a)) * r
+            t.set(int(x), int(y), "#e8e2cc")
+    t.hline(61, 82, 55, "#e8e2cc")  # transom
+    t.vline(71, 55, 88, "#e8e2cc")  # door meeting stiles
+    t.vline(72, 55, 88, "#c8c0a8")
+    for x0 in (61, 74):  # door panes and panels
+        t.rect(x0, 58, 8, 14, "#8cc6c0")
+        t.rect(x0 + 1, 59, 3, 5, "#c0e8e4")
+        t.rect(x0, 75, 8, 10, "#4a7268")
+        t.rect(x0 + 1, 76, 6, 8, "#5e8a7e")
+    t.set(69, 74, "#f2c85a")  # handles
+    t.set(74, 74, "#f2c85a")
     # stone base
     t.rect(0, 88, W, 8, "#7a7a84")
     for x in range(0, W, 8):
@@ -410,24 +436,69 @@ def table():
 
 
 def fountain():
+    """Three-quarter view stone fountain: a round basin with a dressed rim and
+    a coursed front wall, rippling water, a fluted column and an upper bowl
+    that spills a ring of spray. 64x48 (4 x 3 tiles)."""
     t = Img(64, 48)
-    stone = "#a8a6b4"
-    t.sphere(32, 32, 30, 14, stone)
-    t.sphere(32, 30, 26, 11, "#3f8ed8")
-    t.sphere(28, 27, 14, 4, "#6aaae8")
-    for a in range(0, 360, 30):  # ripples
-        import math as _m
-        x = 32 + _m.cos(_m.radians(a)) * 18
-        y = 30 + _m.sin(_m.radians(a)) * 7
-        t.set(int(x), int(y), "#b8dcf8")
-    t.rect(28, 8, 8, 22, "#c8c6d4")
-    t.vline(28, 8, 29, "#e0dee8")
-    t.vline(35, 8, 29, "#8a88a0")
-    t.sphere(32, 8, 8, 3, stone)
-    t.sphere(32, 7, 6, 2, "#5aa2e8")
-    for y, x in [(1, 32), (2, 30), (2, 34), (4, 26), (4, 38), (9, 24), (9, 40), (14, 22), (14, 42)]:
-        t.set(x, y, "#d8f0ff")  # spray
-    t.outline_colored(-1.1)
+    st = ramp("#c4bca8", 6)
+    wa = ramp("#4a9cc0", 6)
+    cx, cy = 32, 27
+    # front wall of the basin (seen below the rim)
+    for x in range(2, 62):
+        dx = (x + 0.5 - cx) / 30
+        if abs(dx) > 1:
+            continue
+        top = cy + round(13 * (1 - dx * dx) ** 0.5)
+        for y in range(cy, top + 9):
+            c = st[2] if x < 44 else st[1]
+            if (y - cy) % 4 == 3:
+                c = st[0]  # mortar course
+            elif (x + ((y - cy) // 4) * 5) % 10 == 0:
+                c = st[1]
+            t.set(x, y, c)
+        t.set(x, top + 9, st[0])
+    # rim: outer stone ring, then water
+    t.ellipse(cx, cy, 30, 13, st[3])
+    t.ellipse(cx - 0.5, cy - 0.6, 29, 12, st[4])
+    t.ellipse(cx, cy + 0.6, 26.5, 10.2, st[1])  # inner lip shadow
+    t.ellipse(cx, cy + 1, 25.5, 9.4, wa[2])
+    t.ellipse(cx - 2, cy - 0.5, 21, 6.5, wa[3])
+    for i, (rx, ry) in enumerate(((18, 6.5), (11, 4))):  # ripple rings
+        for a in range(0, 360, 9):
+            import math as _m
+            x = cx + _m.cos(_m.radians(a)) * rx
+            y = cy + 2 + _m.sin(_m.radians(a)) * ry
+            if (a // 9 + i) % 3:
+                t.set(int(x), int(y), wa[4])
+    for x, y in ((14, 25), (19, 23), (44, 24), (48, 27), (22, 32)):  # sparkles
+        t.hline(x, x + 1, y, "#e8f8fc")
+    # column and its shadow on the water
+    t.ellipse(cx + 3, cy + 5, 5, 2, wa[1])
+    t.rect(cx - 3, 14, 6, 16, st[3])
+    t.vline(cx - 3, 14, 29, st[5])
+    t.vline(cx - 1, 15, 29, st[2])  # flutes
+    t.vline(cx + 1, 15, 29, st[2])
+    t.vline(cx + 2, 14, 29, st[1])
+    t.ellipse(cx, 30, 5, 1.6, st[2])  # foot
+    # upper bowl
+    t.ellipse(cx, 14, 11, 4, st[1])
+    t.ellipse(cx, 13, 11, 3.6, st[4])
+    t.ellipse(cx, 13.4, 9, 2.4, wa[2])
+    t.ellipse(cx - 1, 13, 6, 1.4, wa[4])
+    for x in range(cx - 10, cx + 11):  # bowl underside band
+        t.set(x, 17 if abs(x - cx) < 9 else 16, st[0])
+    # spout and falling water
+    t.rect(cx - 1, 5, 2, 8, "#d8f2f8")
+    t.set(cx - 1, 4, "#ffffff")
+    for dx, y0 in ((-5, 5), (5, 5), (-8, 7), (8, 7)):  # spray arcs
+        x = cx + dx
+        t.set(x, y0, "#e8f8fc")
+        t.set(x + (1 if dx > 0 else -1), y0 + 1, "#c8ecf4")
+    for x in (cx - 11, cx + 11):  # curtains of water from the bowl lip
+        for y in range(15, 26):
+            if (y + x) % 3:
+                t.set(x + (1 if x > cx else -1) * ((y - 15) // 5), y, "#b8e4f0")
+    t.outline_colored(-1.3)
     return t
 
 

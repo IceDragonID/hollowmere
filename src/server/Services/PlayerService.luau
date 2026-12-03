@@ -11,6 +11,7 @@ local MapLoader = require(ReplicatedStorage.Util.MapLoader)
 local TileMap = require(ReplicatedStorage.Util.TileMap)
 local Signal = require(ReplicatedStorage.Util.Signal)
 local Appearance = require(ReplicatedStorage.Appearance)
+local Shuttle = require(ReplicatedStorage.Shuttle)
 
 local TS = Config.Render.TileSize
 
@@ -181,6 +182,34 @@ local function onRequestWarp(player: Player, index: any)
 	end
 end
 
+-- Fast travel: the player must stand by a shuttle stop on their map.
+local function onRequestShuttle(player: Player, dest: any)
+	local st = states[player]
+	if not st or type(dest) ~= "string" then
+		return
+	end
+	local stop = Shuttle.find(dest)
+	local map = MapLoader.get(st.map)
+	if not stop or not map or stop.map == st.map or os.clock() - st.lastWarp < Config.Warp.Cooldown then
+		return
+	end
+	local tx, ty = TileMap.tileAt(st.x, st.y - Config.Player.HitboxHeight / 2)
+	local near = false
+	for _, it in map.interactables do
+		if it.kind == "shuttle" and math.abs(it.x - tx) <= Shuttle.RANGE and math.abs(it.y - ty) <= Shuttle.RANGE then
+			near = true
+			break
+		end
+	end
+	if not near then
+		Remotes.get("Notify"):FireClient(player, "You need to be at a shuttle stop.")
+		return
+	end
+	if not PlayerService.teleportToSpawn(player, stop.map, Shuttle.SPAWN) then
+		warn(`[PlayerService] Shuttle stop {stop.map} has no {Shuttle.SPAWN} spawn`)
+	end
+end
+
 -- Sends every player's position to every client 10x per second. Clients
 -- filter to their own map. Small for 4 players; revisit for bigger servers.
 local function broadcastLoop()
@@ -207,6 +236,7 @@ function PlayerService.start()
 	end)
 	Remotes.get("MoveUpdate").OnServerEvent:Connect(onMoveUpdate)
 	Remotes.get("RequestWarp").OnServerEvent:Connect(onRequestWarp)
+	Remotes.get("RequestShuttle").OnServerEvent:Connect(onRequestShuttle)
 	task.spawn(broadcastLoop)
 end
 
