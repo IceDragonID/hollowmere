@@ -43,12 +43,12 @@ b:fill("Ground", "Path", 15, 25, 3, 18)
 -- Hollowmere Square: a full circle of fan-laid setts (one 12x12 tile decal)
 -- centred on the fountain at (34, 22.5); four paths meet its kerb.
 local SQ_X, SQ_Y = 34, 22.5
-b:fill("Ground", "Path", 23, 22, 6, 3)
-b:fill("Ground", "Path", 33, 28, 4, H - 28)
-b:fill("Ground", "Cobble", 31, 14, 5, 3) -- one paved walk from the shopfronts into the square
+b:fill("Ground", "Path", 23, 22, 11, 3) -- runs in under the plaza stone
+b:fill("Ground", "Path", 33, 23, 4, H - 23)
+b:fill("Ground", "Cobble", 31, 14, 5, 9) -- one paved walk from the shopfronts into the square
 b:fill("Ground", "Cobble", 17, 13, 27, 2)
 b:fill("Ground", "Path", 42, 12, 11, 2)
-b:fill("Ground", "Path", 40, 23, 4, 2)
+b:fill("Ground", "Path", 34, 23, 10, 2)
 b:fill("Ground", "Path", 42, 27, 11, 2)
 b:fill("Ground", "Path", 42, 14, 2, 25)
 b:fill("Ground", "Path", 61, 6, 2, 40) -- riverside lane

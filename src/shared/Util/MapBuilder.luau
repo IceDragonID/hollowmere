@@ -365,7 +365,19 @@ function MapBuilder.scatter(self: Builder, name: string, count: number, rect: Ti
 	end
 end
 
+local DOORSTEP = { Path = true, Cobble = true, Dirt = true, Bridge = true, Sand = true }
+
 function MapBuilder.build(self: Builder): Map
+	-- Carry the doorstep's ground in under each door, so a path runs right up
+	-- to the door instead of ending in a grass point below it.
+	for _, f in self.map.features do
+		if string.sub(f.sprite, 1, 4) == "Door" then
+			local below = Tiles.def("Ground", self:get("Ground", f.x, f.y + 1))
+			if below and DOORSTEP[below.name] then
+				self:set("Ground", below.name, f.x, f.y)
+			end
+		end
+	end
 	return TileMap.finalize(self.map)
 end
 

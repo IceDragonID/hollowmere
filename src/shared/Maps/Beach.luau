@@ -52,9 +52,14 @@ end
 -- and out over the water as the pier (3 wide).
 b:fill("Ground", "Bridge", 28, 8, 4, 6)
 b:fill("Ground", "Bridge", 28, 14, 18, 3)
-b:fill("Ground", "Bridge", 38, 17, 3, 13)
-b:fill("Ground", "Water", 38, 27, 3, 1) -- the washed-out gap
-b:interact(39, 26, "sign", "The pier is washed out here. (Repaired by the Town Revival.)")
+b:fill("Ground", "Bridge", 38, 17, 3, 11)
+b:fill("Ground", "Bridge", 35, 28, 9, 4) -- a fishing platform at the end of the pier
+for _, p in { { 35, 28 }, { 43, 28 } } do
+	b:set("Objects", "Lamp", p[1], p[2])
+	b:light(p[1] + 0.5, p[2] + 0.5, 2)
+end
+b:set("Objects", "Barrel", 35, 31)
+b:set("Objects", "Crate", 43, 31)
 b:building("Shop_Tackle", 40, 9, 7, 5, { x = 3, text = "Juniper's Bait & Tackle\n(Fishing arrives in Phase 8.)" })
 b:light(43.5, 12.5, 2.2)
 for _, p in { { 47, 12 }, { 47, 13 }, { 48, 13 } } do
