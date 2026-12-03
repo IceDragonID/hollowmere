@@ -405,7 +405,7 @@ def rod_rack():
     t = Img(32, 32)
     t.rect(2, 24, 28, 7, WOOD[2])
     t.hline(2, 29, 24, WOOD[4])
-    for i, c in enumerate(["#cfa84a", "#5a9a9a", "#d27a44", "#8a6ac8"]):
+    for i, c in enumerate(["#cfa84a", "#5a9a9a", "#d27a44", "#ee7fc0"]):  # last: the Starfall Rod
         x = 6 + i * 6
         for y in range(2, 25):
             t.set(x + (y < 10), y, c)
