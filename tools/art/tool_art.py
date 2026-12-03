@@ -222,7 +222,7 @@ def watering_can(tier):
 
 def rod(tier):
     t = Img(16, 16)
-    pole = {1: "#cfa84a", 2: "#5a9a9a", 3: "#8a6ac8"}.get(tier, "#cfa84a")
+    pole = {1: "#cfa84a", 2: "#5a9a9a", 5: TIER_METAL[5]}.get(tier, "#cfa84a")
     p = ramp(pole, 5)
     for i in range(13):  # long pole, nodes every few pixels on bamboo
         x, y = 1 + i, 14 - i
@@ -240,9 +240,9 @@ def rod(tier):
 
 
 def pan(tier):
-    """Gold pan (shallow dish) for panning rivers. Tiers 1-4."""
+    """Gold pan (shallow dish) for panning rivers. Tiers 1-5."""
     t = Img(16, 16)
-    m = ramp(TIER_METAL[min(tier + 1, 5)] if tier > 1 else "#b8783a", 5)
+    m = ramp(TIER_METAL[tier] if tier > 1 else "#b8783a", 5)
     t.sphere(8, 9, 7, 4, m[2])
     t.sphere(8, 8.5, 5, 2.6, m[0])  # inside of the dish
     t.sphere(8, 9.5, 3, 1.4, m[1])
@@ -285,6 +285,13 @@ KINDS = {"Hoe": hoe, "WateringCan": watering_can, "Axe": axe, "Pickaxe": pickaxe
 
 
 def tool_icon(kind, tier=1):
+    """Item icons use the bold style (tool_bold.py); the older drawings below
+    stay available for anything that still wants the slim look."""
+    import tool_bold
+    return tool_bold.icon(kind, tier)
+
+
+def slim_tool_icon(kind, tier=1):
     if kind == "MilkPail":
         return milk_pail()
     if kind == "Shears":

@@ -4,9 +4,9 @@
 -- After rebuilding art, re-upload the changed sheet(s) and update the id.
 
 return {
-	Main = "rbxassetid://72482544779191", -- tiles, objects, items, HUD
+	Main = "rbxassetid://113805318673273", -- tiles, objects, items, HUD
 	Buildings = "rbxassetid://121948661655930", -- farmhouse, shops, houses
-	Farming = "rbxassetid://89997288745722", -- soil, crop stages, sprinklers, scarecrows, tool tiers (set after upload)
+	Farming = "rbxassetid://83635180144847", -- soil, crop stages, sprinklers, scarecrows, tool tiers (set after upload)
 	Interiors = "rbxassetid://130494092962298", -- shop interiors, economy icons, UI skins
 	Characters = "rbxassetid://140280837564919", -- layered player parts
 }

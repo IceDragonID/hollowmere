@@ -18,6 +18,8 @@ METAL = "#a0a0aa"
 
 def _finish(t):
     """Colored outline + soft drop shadow, the finish every icon gets."""
+    if getattr(t, "finished", False):  # bold tool icons come finished
+        return t
     _gloss(t)
     t.outline_colored(-1.3)
     t.drop_shadow(1, 1, 75)
@@ -529,11 +531,13 @@ def tool_tiers():
         for tier in (4, 5):
             yield f"Item_{kind}_{tool_art.TIER_NAMES[tier]}", finish_tool(tool_art.tool_icon(kind, tier))
     yield "Item_FiberglassRod", finish_tool(tool_art.tool_icon("Rod", 2))
-    yield "Item_IridiumRod", finish_tool(tool_art.tool_icon("Rod", 3))
+    yield "Item_StarfallRod", finish_tool(tool_art.tool_icon("Rod", 5))
 
 
 def finish_tool(t):
     """Tools: crisp colored outline, gentle shadow, no extra gloss."""
+    if getattr(t, "finished", False):  # bold tool icons come finished
+        return t
     t.outline_colored(-1.2)
     t.drop_shadow(1, 1, 45)
     return t

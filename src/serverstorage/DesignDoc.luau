@@ -73,7 +73,7 @@ Maps are tile arrays in ReplicatedStorage/Maps with layers, collision, warps, sp
 ######################################################################
 # 6. FARMING
 ######################################################################
-- Tools: Hoe, Watering Can, Axe, Pickaxe, Scythe, Fishing Rod, Pan (gold flecks in rivers), Milk Pail, Shears, Copper Pan. Each tool except Scythe and Fishing Rod upgrades at Bram's Forge: Basic -> Copper -> Iron -> Gold -> Starfall. Upgrades take 2 days, cost bars + money, and give a charged area (hold to charge: 3x1, 5x1, 3x3, 5x5).
+- Tools: Hoe, Watering Can, Axe, Pickaxe, Scythe, Fishing Rod, Pan (gold flecks in rivers), Milk Pail, Shears. Hoe, Watering Can, Axe, Pickaxe and Pan upgrade at Bram's Forge (Scythe, Fishing Rod, Milk Pail and Shears do not): Basic -> Copper -> Iron -> Gold -> Starfall. Upgrades take 2 days, cost bars + money, and give a charged area (hold to charge: 3x1, 5x1, 3x3, 5x5).
 - Watering can capacity: 40/55/70/85/100. Refill at any water.
 - Soil: tilled, watered, fertilized. Untilled empty soil can revert to grass overnight (10%) in Spring/Summer/Fall.
 - Fertilizers: Basic/Quality/Premium Fertilizer (raise crop quality), Speed-Gro/Rapid-Gro (faster growth), Moisture Mulch (chance soil stays watered).
@@ -113,7 +113,7 @@ Foraging skill raises chance of double/gold-quality forage. Trees drop seeds, sa
 - Cast with hold-to-charge (distance). Bite after random wait, "!" alert, then the minigame: a vertical bar, a moving fish icon, and a green catch bar the player raises by holding the button (gravity drops it). Keep the fish inside to fill the progress meter.
 - Fish behaviors: smooth, darting, sinking, floater, mixed. Difficulty 1–110.
 - Treasure chests sometimes appear in the minigame.
-- Rods: Bamboo Rod, Fiberglass Rod (bait), Iridium Rod (bait + tackle). Bait types and tackle (Spinner, Trap Bobber, Cork Bobber, Lead Bobber, Barbed Hook, Curiosity Lure).
+- Rods: Bamboo Rod, Fiberglass Rod (bait), Starfall Rod (bait + tackle). Bait types and tackle (Spinner, Trap Bobber, Cork Bobber, Lead Bobber, Barbed Hook, Curiosity Lure).
 - Crab Pots (no minigame): catch crabs, shrimp, lobster, snails, periwinkle, trash.
 - Fish quality from perfect catches + skill.
 - 50+ original-named fish split by location (ocean, river, lake, pond, mine pools, swamp, Skyreach) with seasons, weather, and time windows. Examples:
@@ -141,7 +141,7 @@ COMBAT:
 - Boots and hats with defense/immunity.
 - Enemies (original sprites): Green Slime, Rock Crab, Cave Bug, Bat, Dust Wisp, Frost Slime, Skeleton, Ghost Lantern, Lava Imp, Shadow Stalker, Cave Serpent, Bomb Beetle, Iron Golem, Void Jelly (Deeproot). Each has HP, damage, defense, speed, movement AI, and loot table.
 - Adventurers' Lodge: monster eradication goals (kill X slimes -> reward items), Captain Vale's shop.
-- Bombs: Cherry Bomb, Bomb, Mega Bomb.
+- Dynamite (lit fuse, short delay, breaks rocks and hurts monsters and the player): Dynamite Stick (small blast), Dynamite Bundle (medium), Blasting Charge (large; a crate with a plunger).
 - Food buffs and healing items usable mid-fight from the hotbar.
 
 ######################################################################
@@ -184,7 +184,7 @@ Machines process items over time (show a progress bubble). Examples:
 ######################################################################
 # 13. CRAFTING & COOKING
 ######################################################################
-- Crafting menu (60+ recipes): sprinklers, chests (stack up to 36 slots, colorable), signs, fences (wood, stone, iron, hardwood), gates, paths (wood, gravel, cobblestone, stepping stones, brick), torches, lamps, scarecrows (and rare ones), machines above, bombs, bait/tackle, fertilizers, totems (Warp Totems to Farm/Beach/Mountain/Desert), Staircase (skip a mine floor), Garden Pots, Wood Floors, Rain Totem.
+- Crafting menu (60+ recipes): sprinklers, chests (stack up to 36 slots, colorable), signs, fences (wood, stone, iron, hardwood), gates, paths (wood, gravel, cobblestone, stepping stones, brick), torches, lamps, scarecrows (and rare ones), machines above, dynamite, bait/tackle, fertilizers, totems (Warp Totems to Farm/Beach/Mountain/Desert), Staircase (skip a mine floor), Garden Pots, Wood Floors, Rain Totem.
 - Recipes unlock from skills, friendship mail, shops and quests.
 - Cooking: requires kitchen (house upgrade). 60+ original recipes from crops/fish/animal products, each restoring energy/health and many giving buffs (Farming+, Fishing+, Mining+, Luck+, Speed+, Max Energy+, Defense+, Attack+), with duration. Recipes learned from TV "Hollowmere Kitchen" show on Sundays, from NPC friendship mail, and from the Inn.
 - Collections page tracks every item shipped, fish caught, recipe cooked, artifact/mineral donated.

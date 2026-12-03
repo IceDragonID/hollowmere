@@ -154,6 +154,11 @@ for kind, tiers in (("Pan", 4),):
 add("Item_MilkPail", item_icons._finish(item_icons.tool_art.tool_icon("MilkPail")))
 add("Item_Shears", item_icons._finish(item_icons.tool_art.tool_icon("Shears")))
 
+add("Item_StarfallPan", item_icons._finish(item_icons.tool_art.tool_icon("Pan", 5)))
+# Phase 9 mining explosives (replaces bombs in the design doc)
+for _name in ("DynamiteStick", "DynamiteBundle", "BlastingCharge"):
+    add("Item_" + _name, item_icons.tool_art.tool_icon(_name))
+
 # ---------------------------------------------------------------- Interiors sheet
 # Phase 5: shop walls/floors/furniture, economy icons, and the 9-slice UI skins.
 _sheet = "Interiors"
