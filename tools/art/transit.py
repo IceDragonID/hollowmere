@@ -256,3 +256,69 @@ def shore_gull(frame):
         t.vline(x, 9, 10, "#e08a50")
     t.outline_colored(-1.3)
     return t
+
+
+# ---------------------------------------------------------------- delivery box (Phase 5)
+
+def delivery_box(open_lid=False):
+    """The farm's Delivery Box, 32x24: an oak crate on little feet with a
+    teal painted lid, brass corner caps and hinge, and a cream envelope badge
+    on the front. Items put in are collected overnight. The open frame shows
+    the lid tipped back and the straw-lined inside."""
+    t = Img(32, 24)
+    w = ramp("#9a643a", 6)
+    teal = ramp("#2f8a80", 6)
+    body_top = 11
+    # feet and shadow
+    for fx in (3, 26):
+        t.rect(fx, 22, 3, 2, w[0])
+    # body: horizontal oak boards
+    t.rect(2, body_top, 28, 11, w[2])
+    for y in range(body_top, body_top + 11):
+        if (y - body_top) % 4 == 3:
+            t.hline(2, 29, y, w[1])
+        elif (y - body_top) % 4 == 0:
+            t.hline(2, 29, y, w[3])
+    t.vline(2, body_top, body_top + 10, w[4])
+    t.vline(29, body_top, body_top + 10, w[0])
+    t.hline(2, 29, body_top + 10, w[0])
+    # brass corner caps
+    for cx in (2, 27):
+        t.rect(cx, body_top + 7, 3, 4, "#d8a840")
+        t.set(cx, body_top + 7, "#f6d878")
+        t.rect(cx, body_top, 3, 2, "#d8a840")
+    # envelope badge on the front
+    t.rect(11, body_top + 3, 10, 6, CREAM[3])
+    t.hline(11, 20, body_top + 3, CREAM[4])
+    t.hline(11, 20, body_top + 8, CREAM[1])
+    for i in range(5):
+        t.set(11 + i, body_top + 3 + i * 4 // 5, CREAM[1])
+        t.set(20 - i, body_top + 3 + i * 4 // 5, CREAM[1])
+    t.set(15, body_top + 6, "#d04a3a")  # wax seal
+    t.set(16, body_top + 6, "#d04a3a")
+    if not open_lid:
+        # closed lid: a teal slab with a rounded front edge and a brass hinge band
+        t.rect(1, 6, 30, 5, teal[3])
+        t.hline(2, 29, 5, teal[4])
+        t.hline(1, 30, 6, teal[5])
+        t.hline(1, 30, 9, teal[2])
+        t.hline(1, 30, 10, teal[1])
+        t.vline(1, 6, 10, teal[4])
+        t.vline(30, 6, 10, teal[1])
+        t.rect(14, 8, 4, 3, "#d8a840")  # latch
+        t.set(15, 9, "#7a5a20")
+    else:
+        # inside: dark box with straw, lid tipped back above it
+        t.rect(3, 8, 26, 4, "#3a2a20")
+        for x in range(4, 28, 2):
+            t.set(x, 10, "#d8b048")
+            t.set(x + 1, 11, "#c8a038")
+        t.hline(2, 29, 7, w[3])  # top rim of the body
+        t.rect(2, 0, 28, 5, teal[2])  # lid seen from below, leaning back
+        t.hline(3, 28, 0, teal[4])
+        t.hline(2, 29, 4, teal[1])
+        t.rect(14, 1, 4, 2, "#d8a840")
+        for hx in (6, 24):  # hinges
+            t.rect(hx, 5, 2, 2, "#d8a840")
+    t.outline_colored(-1.2)
+    return t

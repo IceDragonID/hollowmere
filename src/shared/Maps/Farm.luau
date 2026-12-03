@@ -3,7 +3,7 @@
 -- sibling builders that share these anchor points (house, bin, exits).
 --
 --   north-west  raised plateau with the greenhouse ruin (stairs at x 20-21)
---   north-east  homestead: farmhouse, mailbox, shipping bin, well, garden
+--   north-east  homestead: farmhouse, mailbox, delivery box, well, garden
 --   south-west  reedy pond with a bench and a log pile
 --   middle      the overgrown field (debris for Phases 4 and 7)
 
@@ -43,9 +43,9 @@ b:light(52 + 1.45, 8 + 3.3, 1.8) -- window glows
 b:light(52 + 5.5, 8 + 3.3, 1.8)
 b:set("Objects", "Mailbox", 51, 13)
 b:interact(51, 13, "mailbox", "Your mailbox is empty. (Mail arrives in a later phase.)")
-b:feature({ sprite = "ShippingBin", x = 59, y = 12, w = 2, h = 1, layer = "Objects", solid = { x = 59, y = 12, w = 2, h = 1 } })
-b:interact(59, 12, "shippingBin", "The shipping bin. (Selling arrives in Phase 5.)")
-b:interact(60, 12, "shippingBin", "The shipping bin. (Selling arrives in Phase 5.)")
+b:feature({ sprite = "DeliveryBox", x = 59, y = 11.5, w = 2, h = 1.5, layer = "Objects", solid = { x = 59, y = 12, w = 2, h = 1 } })
+b:interact(59, 12, "deliveryBox")
+b:interact(60, 12, "deliveryBox")
 b:set("Objects", "Sign", 50, 15)
 b:interact(50, 15, "sign", "FOUNDER'S FARM\nEst. by the first settlers of Hollowmere.")
 b:prop("Well", 62, 15, 2, 2)

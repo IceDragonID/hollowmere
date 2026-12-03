@@ -22,6 +22,24 @@ item("Axe", "Axe", "Tool", 0, "Chops trees, stumps and logs.", { tool = { kind =
 item("Pickaxe", "Pickaxe", "Tool", 0, "Breaks rocks, ore and boulders.", { tool = { kind = "Pickaxe", tier = 1 }, stack = 1, icon = { "pickaxe", "#a0a0aa", "#8c5a32" } })
 item("Scythe", "Scythe", "Tool", 0, "Cuts grass and weeds. Harvests some crops.", { tool = { kind = "Scythe", tier = 1 }, stack = 1, icon = { "scythe", "#c8c8d0", "#8c5a32" } })
 item("BambooRod", "Bamboo Rod", "Tool", 25, "A simple rod. Hold to cast farther.", { tool = { kind = "FishingRod", tier = 1 }, stack = 1, icon = { "rod", "#c8b060", "#e8e0d0" } })
+item("FiberglassRod", "Fiberglass Rod", "Tool", 900, "A springy rod that casts farther and can use bait.", { tool = { kind = "FishingRod", tier = 2 }, stack = 1 })
+item("StarfallRod", "Starfall Rod", "Tool", 3750, "The finest rod there is. Takes bait and tackle.", { tool = { kind = "FishingRod", tier = 5 }, stack = 1 })
+item("Pan", "Pan", "Tool", 0, "Swirl it in rivers to find gold flecks and ore.", { tool = { kind = "Pan", tier = 1 }, stack = 1 })
+item("MilkPail", "Milk Pail", "Tool", 500, "Milks cows and goats.", { tool = { kind = "MilkPail", tier = 1 }, stack = 1 })
+item("Shears", "Shears", "Tool", 500, "Shears wool from sheep.", { tool = { kind = "Shears", tier = 1 }, stack = 1 })
+-- Upgraded tools (Bram's Forge, Phase 5). Ids: <Kind>_<Tier>; pans: <Tier>Pan.
+do
+	local NAMES = { [2] = "Copper", [3] = "Iron", [4] = "Gold", [5] = "Starfall" }
+	local LABEL = { Hoe = "Hoe", WateringCan = "Watering Can", Axe = "Axe", Pickaxe = "Pickaxe" }
+	for _, kind in { "Hoe", "WateringCan", "Axe", "Pickaxe" } do
+		for tier = 2, 5 do
+			item(`{kind}_{NAMES[tier]}`, `{NAMES[tier]} {LABEL[kind]}`, "Tool", 0, `An upgraded {string.lower(LABEL[kind])}. Hold the button to charge a wider swing.`, { tool = { kind = kind, tier = tier }, stack = 1 })
+		end
+	end
+	for tier = 2, 5 do
+		item(`{NAMES[tier]}Pan`, `{NAMES[tier]} Pan`, "Tool", 0, "An upgraded pan. Finds more with each swirl.", { tool = { kind = "Pan", tier = tier }, stack = 1 })
+	end
+end
 
 -- RESOURCES
 item("Wood", "Wood", "Resource", 2, "Sturdy wood for building and crafting.", { icon = { "log", "#a8703f", "#6b4425" } })
@@ -92,6 +110,13 @@ item("GlowRing", "Glow Ring", "Ring", 100, "Gives off a soft light around you.",
 
 -- PLACEABLES
 item("Chest", "Chest", "Placeable", 0, "Stores 36 stacks of items. Use it to place, interact to open.", { place = "Chest", icon = { "chest", "#a8703f", "#6b4425" } })
+
+-- SHOP FOOD AND MEDICINE (Phase 5). edible = { energy, health }.
+item("Coffee", "Coffee", "Cooking", 150, "A strong cup from the Lantern Inn. Wakes you right up.", { edible = { 3, 1 }, quality = false, icon = { "round", "#5a3420", "#f0ece4" } })
+item("Bread", "Bread", "Cooking", 60, "A crusty loaf, still warm.", { edible = { 50, 22 }, icon = { "lump", "#d89a50", "#a86a30" } })
+item("GardenSalad", "Garden Salad", "Cooking", 110, "Crisp greens with a bright dressing.", { edible = { 113, 50 }, icon = { "leafy", "#5aa648", "#a8703f" } })
+item("EnergyTonic", "Energy Tonic", "Cooking", 500, "Restores a lot of energy.", { edible = { 500, 0 }, icon = { "drop", "#4ac86a", "#a8703f" } })
+item("Medicine", "Medicine", "Cooking", 100, "Patches you up after a rough day in the mines.", { edible = { 0, 100 }, icon = { "drop", "#f4f2ec", "#d04a3a" } })
 
 -- FARMING (Phase 4). Fertilizer is worked into tilled soil; sprinklers water
 -- nearby soil every morning; scarecrows keep crows off crops within 8 tiles.

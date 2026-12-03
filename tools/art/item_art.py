@@ -911,6 +911,87 @@ def glow_ring():
     return t
 
 
+# ---------------------------------------------------------------- shop food and medicine (Phase 5)
+
+def coffee():
+    """A white mug of black coffee with a curl of steam."""
+    t = Img(16, 16)
+    m = ramp("#f0ece4", 5)
+    t.rect(3, 6, 8, 8, m[2])
+    t.vline(3, 6, 13, m[4])
+    t.vline(10, 6, 13, m[0])
+    t.hline(4, 9, 13, m[1])
+    for y in (8, 9, 10, 11):  # handle
+        t.set(12, y, m[1])
+    t.set(11, 8, m[1])
+    t.set(11, 11, m[1])
+    t.ellipse(7, 6.4, 3.6, 1.2, "#5a3420")  # coffee surface
+    t.set(5, 6, "#8a5a38")
+    for i, (x, y) in enumerate(((6, 4), (7, 3), (6, 2), (8, 4), (9, 3), (8, 1))):
+        t.set(x, y, "#e8e8f0" if i % 2 else "#c8c8d8")
+    return t
+
+
+def bread():
+    """A golden crusty loaf with scored cuts on top."""
+    t = Img(16, 16)
+    t.sphere(8, 9, 6.5, 4, "#d89a50")
+    t.hline(3, 13, 12, "#a86a30")
+    for x0 in (5, 8, 11):  # score marks
+        t.set(x0, 7, "#f4d498")
+        t.set(x0 - 1, 8, "#f4d498")
+    t.set(5, 6, "#fbe6b8")
+    return t
+
+
+def garden_salad():
+    """A wooden bowl heaped with greens, tomato and carrot."""
+    t = Img(16, 16)
+    t.sphere(8, 7.5, 6, 3, "#5aa648")
+    for x, y, c in ((5, 6, "#7cc45e"), (9, 5, "#7cc45e"), (11, 7, "#3f8a3a"), (7, 7, "#e8402a"),
+                    (10, 6, "#e8402a"), (6, 5, "#f08a2a"), (12, 6, "#f08a2a")):
+        t.set(x, y, c)
+        t.set(x + 1, y, tone(c, -0.3) if isinstance(c, str) else c)
+    w = ramp("#a8703f", 5)
+    for y in range(8, 13):
+        half = 6 - (y - 8) * 0.9
+        t.hline(round(8 - half), round(8 + half) - 1, y, w[2] if y < 11 else w[1])
+    t.hline(2, 13, 8, w[4])
+    return t
+
+
+def energy_tonic():
+    """A corked green glass bottle that glows faintly."""
+    t = Img(16, 16)
+    g = ramp("#4ac86a", 5)
+    t.rect(7, 1, 2, 3, "#a8703f")  # cork
+    t.rect(6, 4, 4, 2, g[3])  # neck
+    t.sphere(8, 10, 4.5, 4.5, g[2])
+    t.ellipse(8, 11, 3.4, 2.6, g[3])
+    t.vline(6, 7, 12, g[4])
+    t.set(6, 8, "#e8fff0")
+    t.hline(5, 11, 9, "#f4f0dc")  # label
+    t.hline(5, 11, 10, "#f4f0dc")
+    t.set(8, 9, "#d04a3a")
+    t.set(8, 10, "#d04a3a")
+    return t
+
+
+def medicine():
+    """A small white vial with a red band and cap."""
+    t = Img(16, 16)
+    t.rect(5, 2, 6, 3, "#d04a3a")  # cap
+    t.hline(5, 10, 2, "#f07a6a")
+    t.rect(5, 5, 6, 9, "#f4f2ec")
+    t.vline(5, 5, 13, "#ffffff")
+    t.vline(10, 5, 13, "#c8c4bc")
+    t.hline(5, 10, 13, "#c8c4bc")
+    t.rect(5, 8, 6, 2, "#d04a3a")  # band
+    t.set(7, 8, "#ffffff")
+    t.set(8, 9, "#ffffff")
+    return t
+
+
 DRAW = {
     "Turnip": turnip, "Radish": radish, "Strawberry": strawberry, "Cauliflower": cauliflower, "Potato": potato,
     "GreenBean": green_bean, "Kale": kale, "Garlic": garlic, "Tulip": tulip, "BlueIris": blue_iris,
@@ -932,4 +1013,5 @@ DRAW = {
     "CopperBar": bar("#d8804a"), "IronBar": bar("#c8c8d4"), "GoldBar": bar("#f8d048"), "StarfallBar": bar("#ee7fc0"),
     "BatteryCell": battery, "Acorn": acorn, "MapleSeed": maple_seed, "PineCone": pine_cone,
     "StrawHat": straw_hat, "FarmShirt": farm_shirt, "Overalls": overalls, "WorkBoots": work_boots, "GlowRing": glow_ring,
+    "Coffee": coffee, "Bread": bread, "GardenSalad": garden_salad, "EnergyTonic": energy_tonic, "Medicine": medicine,
 }

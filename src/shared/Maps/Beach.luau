@@ -60,7 +60,8 @@ for _, p in { { 35, 28 }, { 43, 28 } } do
 end
 b:set("Objects", "Barrel", 35, 31)
 b:set("Objects", "Crate", 43, 31)
-b:building("Shop_Tackle", 40, 9, 7, 5, { x = 3, text = "Juniper's Bait & Tackle\n(Fishing arrives in Phase 8.)" })
+b:building("Shop_Tackle", 40, 9, 7, 5, { x = 3, to = "ShopTackle", spawn = "Door" })
+b:spawn("FromTackle", 43, 14, "Down")
 b:light(43.5, 12.5, 2.2)
 for _, p in { { 47, 12 }, { 47, 13 }, { 48, 13 } } do
 	b:set("Objects", "Crate", p[1], p[2])

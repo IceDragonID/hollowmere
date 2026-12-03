@@ -84,9 +84,22 @@ local SHOPS = {
 	{ "Shop_Clinic", 45, 16, 6, 5, 2, "Clinic" },
 	{ "Shop_Library", 44, 31, 8, 6, 3, "Library & Museum" },
 }
+-- Shops with interiors (Phase 5): sprite -> { interior map, spawn back outside }.
+local INTERIORS = {
+	Shop_Seeds = { "ShopSeeds", "FromSeeds" },
+	Shop_Inn = { "ShopInn", "FromInn" },
+	Shop_Forge = { "ShopForge", "FromForge" },
+	Shop_Clinic = { "ShopClinic", "FromClinic" },
+}
 for _, s in SHOPS do
 	local x, y, w, h, door = s[2] :: number, s[3] :: number, s[4] :: number, s[5] :: number, s[6] :: number
-	b:building(s[1] :: string, x, y, w, h, { x = door, text = `{s[7]}\n(Closed until its phase is built.)` })
+	local inside = INTERIORS[s[1] :: string]
+	if inside then
+		b:building(s[1] :: string, x, y, w, h, { x = door, to = inside[1], spawn = "Door" })
+		b:spawn(inside[2], x + door, y + h, "Down")
+	else
+		b:building(s[1] :: string, x, y, w, h, { x = door, text = `{s[7]}\n(Opens in a later phase.)` })
+	end
 	b:light(x + w / 2, y + h - 1.5, 2.2) -- lit windows
 	-- a short path from the door to the nearest road or plaza
 	b:fill("Ground", if y == 8 then "Cobble" else "Path", x + door, y + h, 1, 2)

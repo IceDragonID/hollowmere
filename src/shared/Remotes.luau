@@ -27,6 +27,10 @@
 --   FarmAction     C->S  ("use", tx, ty, charge) / ("harvest", tx, ty) tools, seeds, fertilizer
 --   TilesChanged   S->C  { {mapId, x, y, layer, name | false} } runtime tile changes (farm)
 --   FeaturesChanged S->C (mapId, key, feature | false) runtime features (giant crops)
+--   ShopAction     C->S  (action, shopId, ...) open / buy / sell / backpack / upgrade / collect
+--   ShopUpdate     S->C  (packet | false) the open shop's stock and services
+--   ShipAction     C->S  ("open") / ("ship", slotIndex) / ("undo") at the delivery box
+--   ShipUpdate     S->C  { items, value } what is in your bin tonight
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -55,6 +59,10 @@ local NAMES = {
 	"FarmAction",
 	"TilesChanged",
 	"FeaturesChanged",
+	"ShopAction",
+	"ShopUpdate",
+	"ShipAction",
+	"ShipUpdate",
 }
 
 local FOLDER = "RemoteEvents"

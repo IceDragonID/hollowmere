@@ -39,6 +39,7 @@ Items.DefaultStack = 999
 -- Placeholder colors per category (used until an item has sheet art).
 local CATEGORY_COLORS: { [string]: Color3 } = {
 	Tool = Color3.fromRGB(140, 140, 150),
+	Cooking = Color3.fromRGB(210, 150, 90),
 	Seed = Color3.fromRGB(190, 160, 110),
 	Vegetable = Color3.fromRGB(110, 180, 80),
 	Fruit = Color3.fromRGB(220, 90, 90),

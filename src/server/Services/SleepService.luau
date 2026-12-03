@@ -68,6 +68,12 @@ end
 
 -- Ends the day for everyone. `atDayEnd` = triggered by 2:00 AM, so anyone
 -- not in bed passes out.
+-- Other services add to each player's morning screen (Phase 5: sales summary).
+local morningInfo: { (Player, { [string]: any }) -> () } = {}
+function SleepService.addMorningInfo(fn: (Player, { [string]: any }) -> ())
+	table.insert(morningInfo, fn)
+end
+
 function SleepService.endDay(atDayEnd: boolean)
 	if transitioning then
 		return
@@ -111,12 +117,16 @@ function SleepService.endDay(atDayEnd: boolean)
 	task.wait(0.4)
 	local d = WorldState.date
 	for _, p in Players:GetPlayers() do
-		Remotes.get("DayTransition"):FireClient(p, "end", {
+		local info: { [string]: any } = {
 			date = Calendar.formatLong(d),
 			weekday = Calendar.weekdayName(d.day),
 			weather = WorldState.weather,
 			messages = messages[p] or {},
-		})
+		}
+		for _, fn in morningInfo do
+			fn(p, info)
+		end
+		Remotes.get("DayTransition"):FireClient(p, "end", info)
 	end
 	broadcastStatus()
 	GameClock.release("dayTransition")

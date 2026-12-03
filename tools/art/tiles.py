@@ -230,13 +230,37 @@ def wall_base():
 
 
 def wall_top():
-    """Top of a wall seen from above (room edges): dark wood beam."""
+    return wall_top_piece(15)
+
+
+def wall_top_piece(mask):
+    """Top of an interior wall seen from above, joining its neighbours
+    (N=1 E=2 S=4 W=8): a dark oak cap whose grain runs along the wall, a lit
+    lip on open north/west sides and a shaded drop on open south/east sides,
+    so the border reads as one continuous wall around the room."""
     t = Img(16, 16)
-    beam = ramp("#5a3420", 5)
-    t.rect(0, 0, 16, 16, beam[1])
-    for y in range(0, 16, 4):
-        t.hline(0, 15, y, beam[2])
-    t.hline(0, 15, 15, beam[0])
+    beam = ramp("#5a3420", 6)
+    t.rect(0, 0, 16, 16, beam[2])
+    vertical = (mask & (1 | 4)) and not (mask & (2 | 8))
+    for i in range(0, 16, 4):  # grain along the run of the wall
+        if vertical:
+            t.vline(i + 1, 0, 15, beam[3])
+            t.vline(i + 3, 0, 15, beam[1])
+        else:
+            t.hline(0, 15, i + 1, beam[3])
+            t.hline(0, 15, i + 3, beam[1])
+    if not mask & 1:  # open north: lit lip
+        t.hline(0, 15, 0, beam[5])
+        t.hline(0, 15, 1, beam[4])
+    if not mask & 8:  # open west: lit lip
+        t.vline(0, 0, 15, beam[5])
+        t.vline(1, 0, 15, beam[4])
+    if not mask & 4:  # open south: the wall's dark front edge
+        t.hline(0, 15, 14, beam[0])
+        t.hline(0, 15, 15, tone(beam[0], -0.4))
+    if not mask & 2:  # open east: shaded side
+        t.vline(14, 0, 15, beam[0])
+        t.vline(15, 0, 15, tone(beam[0], -0.4))
     return t
 
 

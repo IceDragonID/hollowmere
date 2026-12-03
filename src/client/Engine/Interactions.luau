@@ -1,7 +1,7 @@
 --!strict
 -- What happens when the player interacts with a map interactable. Each
 -- `kind` can register a handler; anything without one shows its text.
--- Later phases register more kinds (shippingBin, mailbox, noticeBoard...).
+-- Later phases register more kinds (mailbox, noticeBoard...).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -94,6 +94,18 @@ Interactions.register("tv", function()
 			MessageBox.show("FORTUNE HOUR\n" .. fortune(w.luck))
 		end
 	end)
+end)
+
+------------------------------------------------------------------ shops and shipping (Phase 5)
+
+Interactions.register("shop", function(it)
+	local ShopUI = require(script.Parent.Parent.UI.ShopUI) :: any
+	ShopUI.open(it.text)
+end)
+
+Interactions.register("deliveryBox", function()
+	local ShipUI = require(script.Parent.Parent.UI.ShipUI) :: any
+	ShipUI.open()
 end)
 
 ------------------------------------------------------------------ shuttle

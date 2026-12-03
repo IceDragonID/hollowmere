@@ -31,6 +31,10 @@ local PlayerService = {}
 -- remotes. Services send their initial state to the player here.
 PlayerService.Ready = Signal.new()
 
+-- Set by ShopService: returns a message if a warp onto `mapId` is refused
+-- (a shop that is closed).
+PlayerService.warpGuard = nil :: ((Player, string) -> string?)?
+
 local states: { [Player]: State } = {}
 
 local START_MAP, START_SPAWN = "Farmhouse", "Start"
@@ -173,6 +177,13 @@ local function onRequestWarp(player: Player, index: any)
 	local tx, ty = TileMap.tileAt(st.x, st.y - Config.Player.HitboxHeight / 2)
 	local near = tx >= warp.x - 2 and tx < warp.x + warp.w + 2 and ty >= warp.y - 2 and ty < warp.y + warp.h + 2
 	if not near then
+		Remotes.get("MapChanged"):FireClient(player, st.map, tx, ty, st.facing)
+		return
+	end
+	local guard = PlayerService.warpGuard
+	local refusal = guard and guard(player, warp.to)
+	if refusal then
+		Remotes.get("Notify"):FireClient(player, refusal)
 		Remotes.get("MapChanged"):FireClient(player, st.map, tx, ty, st.facing)
 		return
 	end

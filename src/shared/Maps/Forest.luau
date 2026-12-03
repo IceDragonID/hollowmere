@@ -31,7 +31,8 @@ b:fill("Ground", "Path", 44, 28, 2, 8) -- around the ranch to its door
 b:fill("Ground", "Path", 44, 35, 7, 1)
 
 ------------------------------------------------------------------ Pell's Carpentry
-b:building("Shop_Carpentry", 35, 15, 8, 5, { x = 3, text = "Pell's Carpentry\n(Buildings arrive in Phase 13.)" })
+b:building("Shop_Carpentry", 35, 15, 8, 5, { x = 3, to = "ShopCarpentry", spawn = "Door" })
+b:spawn("FromCarpentry", 38, 20, "Down")
 b:light(39, 18.5, 2.2)
 b:prop("LogPile", 44, 18, 2, 1)
 b:prop("LogPile", 44, 16, 2, 1)
@@ -40,7 +41,8 @@ b:set("Objects", "Crate", 34, 18)
 b:set("Objects", "Barrel", 43, 20)
 
 ------------------------------------------------------------------ Rowan's Ranch + paddock
-b:building("Shop_Ranch", 46, 30, 9, 5, { x = 4, text = "Rowan's Ranch\n(Animals arrive in Phase 14.)" })
+b:building("Shop_Ranch", 46, 30, 9, 5, { x = 4, to = "ShopRanch", spawn = "Door" })
+b:spawn("FromRanch", 50, 35, "Down")
 b:light(50.5, 33.5, 2.2)
 for x = 42, 59 do
 	b:set("Objects", "Fence", x, 36)
