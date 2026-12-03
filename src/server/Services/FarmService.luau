@@ -445,6 +445,19 @@ local function onAction(player: Player, action: any, tx: any, ty: any, charge: a
 	end
 end
 
+function FarmService.export(): { [string]: any }
+	return { soil = FarmService.soil, giants = FarmService.giants }
+end
+
+-- Restores soil records (tiles themselves come back through FarmTiles).
+function FarmService.import(data: any)
+	if type(data) ~= "table" then
+		return
+	end
+	FarmService.soil = if type(data.soil) == "table" then data.soil else {}
+	FarmService.giants = if type(data.giants) == "table" then data.giants else {}
+end
+
 function FarmService.resetHits()
 	table.clear(hits)
 end

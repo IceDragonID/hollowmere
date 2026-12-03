@@ -93,6 +93,24 @@ function ObjectService.playerDistance(player: Player, mapId: string, tx: number,
 	return math.sqrt((st.x - cx) ^ 2 + (st.y - 4 - cy) ^ 2) / 16
 end
 
+function ObjectService.export(): { [string]: { [string]: Object } }
+	return objects
+end
+
+function ObjectService.import(data: any)
+	if type(data) ~= "table" then
+		return
+	end
+	for mapId, m in data do
+		for k, obj in m do
+			local x, y = string.match(k, "(-?%d+),(-?%d+)")
+			if x and type(obj) == "table" and type(obj.kind) == "string" then
+				ObjectService.place(mapId, tonumber(x) :: number, tonumber(y) :: number, obj.kind, obj.data or {})
+			end
+		end
+	end
+end
+
 function ObjectService.start()
 	PlayerService.Ready:Connect(function(player: Player)
 		local list = {}

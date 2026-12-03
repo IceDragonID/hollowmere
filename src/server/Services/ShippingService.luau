@@ -131,6 +131,23 @@ local function payout()
 	end
 end
 
+function ShippingService.export(player: Player): { any }?
+	return bins[player]
+end
+
+function ShippingService.import(player: Player, bin: any)
+	if type(bin) ~= "table" then
+		return
+	end
+	local list = {}
+	for _, s in bin do
+		if type(s) == "table" and Items.get(s.id) then
+			table.insert(list, { id = s.id, count = s.count, quality = s.quality or 0 })
+		end
+	end
+	bins[player] = list
+end
+
 function ShippingService.start()
 	Remotes.get("ShipAction").OnServerEvent:Connect(onAction)
 	WorldState.onOvernight("Shipping", function()
@@ -144,8 +161,13 @@ function ShippingService.start()
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(p)
-		bins[p] = nil
+		local old = bins[p]
 		summaries[p] = nil
+		task.delay(10, function()
+			if bins[p] == old then
+				bins[p] = nil
+			end
+		end)
 	end)
 end
 

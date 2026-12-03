@@ -43,6 +43,24 @@ function WorldState.addWeatherOverride(fn: (Calendar.Date) -> string?)
 	table.insert(weatherOverrides, fn)
 end
 
+function WorldState.export(): { [string]: any }
+	return { date = WorldState.date, weather = WorldState.weather, tomorrow = WorldState.tomorrow, luck = WorldState.luck }
+end
+
+function WorldState.import(data: { [string]: any })
+	if type(data) ~= "table" then
+		return
+	end
+	local d = data.date
+	if type(d) == "table" and type(d.day) == "number" and type(d.season) == "number" and type(d.year) == "number" then
+		WorldState.date = { day = d.day, season = d.season, year = d.year }
+	end
+	WorldState.weather = if type(data.weather) == "string" then data.weather else "Sunny"
+	WorldState.tomorrow = if type(data.tomorrow) == "string" then data.tomorrow else "Sunny"
+	WorldState.luck = tonumber(data.luck) or 0
+	WorldState.broadcast()
+end
+
 function WorldState.isRaining(): boolean
 	return WorldState.weather == "Rainy" or WorldState.weather == "Stormy"
 end

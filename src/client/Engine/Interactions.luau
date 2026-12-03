@@ -108,6 +108,15 @@ Interactions.register("deliveryBox", function()
 	ShipUI.open()
 end)
 
+------------------------------------------------------------------ the farm pet (Phase 6)
+
+Interactions.register("pet", function()
+	local name = game:GetService("ReplicatedStorage"):GetAttribute("PetName")
+	if type(name) == "string" then
+		MessageBox.show(`You give {name} a good scratch. They look very happy to see you.`)
+	end
+end)
+
 ------------------------------------------------------------------ shuttle
 
 Interactions.register("shuttle", function(it)

@@ -4,7 +4,7 @@
 
 local Config = {}
 
-Config.Version = "0.5.0-phase5"
+Config.Version = "0.6.0-phase6"
 
 -- Developers who can open the debug panel outside Studio. In Studio every
 -- user gets it so playtests work. The server re-checks every command.

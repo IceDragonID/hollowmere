@@ -285,6 +285,16 @@ local function onAction(player: Player, action: any, shopId: any, a: any, b: any
 	push(player, s)
 end
 
+function ShopService.export(player: Player): { item: string, ready: number }?
+	return upgrading[player]
+end
+
+function ShopService.import(player: Player, job: any)
+	if type(job) == "table" and type(job.item) == "string" and Items.get(job.item) and type(job.ready) == "number" then
+		upgrading[player] = { item = job.item, ready = job.ready }
+	end
+end
+
 function ShopService.start()
 	Remotes.get("ShopAction").OnServerEvent:Connect(onAction)
 	-- Shop doors stay locked outside opening hours.
@@ -296,7 +306,12 @@ function ShopService.start()
 		return nil
 	end
 	Players.PlayerRemoving:Connect(function(p)
-		upgrading[p] = nil
+		local old = upgrading[p]
+		task.delay(10, function()
+			if upgrading[p] == old then
+				upgrading[p] = nil
+			end
+		end)
 	end)
 	-- upgradeready: finish a tool at the forge now.
 	DebugService.register("upgradeready", function(player)

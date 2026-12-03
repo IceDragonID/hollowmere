@@ -102,6 +102,24 @@ function PlayerStats.addMoney(player: Player, delta: number): number
 	return s.money - before
 end
 
+function PlayerStats.export(player: Player): { [string]: any }?
+	local s = stats[player]
+	return s and { money = s.money, energy = s.energy, maxEnergy = s.maxEnergy, health = s.health, maxHealth = s.maxHealth }
+end
+
+function PlayerStats.import(player: Player, data: { [string]: any })
+	local s = stats[player]
+	if not s or type(data) ~= "table" then
+		return
+	end
+	s.maxEnergy = tonumber(data.maxEnergy) or s.maxEnergy
+	s.maxHealth = tonumber(data.maxHealth) or s.maxHealth
+	s.money = math.max(0, math.floor(tonumber(data.money) or s.money))
+	s.energy = tonumber(data.energy) or s.maxEnergy
+	s.health = tonumber(data.health) or s.maxHealth
+	push(player)
+end
+
 local function onPlayerAdded(player: Player)
 	stats[player] = {
 		energy = Config.Energy.Max,
@@ -119,7 +137,12 @@ function PlayerStats.start()
 		onPlayerAdded(p)
 	end
 	Players.PlayerRemoving:Connect(function(p)
-		stats[p] = nil
+		local old = stats[p] -- kept a moment so the save can read it
+		task.delay(10, function()
+			if stats[p] == old then
+				stats[p] = nil
+			end
+		end)
 	end)
 	-- Resend once the client's UI is listening.
 	PlayerService.Ready:Connect(push)

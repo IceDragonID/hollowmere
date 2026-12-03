@@ -44,6 +44,7 @@ local Menu = require(UI.Menu)
 local ChestUI = require(UI.ChestUI)
 local ShopUI = require(UI.ShopUI)
 local ShipUI = require(UI.ShipUI)
+local TitleUI = require(UI.TitleUI)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
@@ -160,6 +161,7 @@ Menu.init(uiGui, {
 ChestUI.init(uiGui)
 ShopUI.init(uiGui)
 ShipUI.init(uiGui)
+TitleUI.init(uiGui)
 -- Shop and delivery box screens belong to one place: close them on any map change.
 World.MapLoaded:Connect(function()
 	ShopUI.close()
@@ -168,7 +170,7 @@ end)
 
 -- Any screen that takes over input (dialogue, menu, chest).
 local function uiOpen(): boolean
-	return MessageBox.isOpen() or Menu.isOpen() or ChestUI.isOpen() or ShopUI.isOpen() or ShipUI.isOpen()
+	return MessageBox.isOpen() or Menu.isOpen() or ChestUI.isOpen() or ShopUI.isOpen() or ShipUI.isOpen() or TitleUI.isOpen()
 end
 
 ------------------------------------------------------------------ targeting & actions

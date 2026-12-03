@@ -53,7 +53,11 @@ local animTick, swayTick = -1, -1
 
 -- Stable per-tile hash: picks tile variants and staggers animations.
 local function tileHash(tx: number, ty: number): number
-	return bit32.band(bit32.bxor(tx * 73856093, ty * 19349663), 0xFFFF)
+	-- The low bits of the products just repeat with x and y (variants came out
+	-- in stripes), so take the well-mixed middle bits instead.
+	local h = bit32.bxor(tx * 73856093, ty * 19349663)
+	h = bit32.bxor(h, bit32.rshift(h, 13))
+	return bit32.band(bit32.rshift(h, 7), 0xFFFF)
 end
 
 local function layerDef(layerName: string, key: string): (number, number) -> string?

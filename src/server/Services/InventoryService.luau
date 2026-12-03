@@ -326,6 +326,38 @@ actions.eat = function(player, index)
 	InventoryService.push(player)
 end
 
+------------------------------------------------------------------ saving (Phase 6)
+
+function InventoryService.export(player: Player): { [string]: any }?
+	local st = states[player]
+	if not st then
+		return nil
+	end
+	return { slots = st.slots, equip = st.equip, capacity = st.capacity, selected = st.selected }
+end
+
+function InventoryService.import(player: Player, data: { [string]: any })
+	local st = states[player]
+	if not st or type(data) ~= "table" then
+		return
+	end
+	local function copy(src: any, size: number): Inventory.Slots
+		local out = Inventory.new(size)
+		for i = 1, size do
+			local s = type(src) == "table" and src[i]
+			if type(s) == "table" and Items.get(s.id) then
+				out[i] = { id = s.id, count = s.count, quality = s.quality or 0 }
+			end
+		end
+		return out
+	end
+	st.slots = copy(data.slots, C.MaxCapacity)
+	st.equip = copy(data.equip, #EQUIP_TYPES)
+	st.capacity = math.clamp(tonumber(data.capacity) or C.StartCapacity, 12, C.MaxCapacity)
+	st.selected = math.clamp(tonumber(data.selected) or 1, 1, C.MaxCapacity)
+	InventoryService.push(player)
+end
+
 ------------------------------------------------------------------ lifecycle
 
 local function onPlayerAdded(player: Player)
@@ -384,7 +416,12 @@ function InventoryService.start()
 		onPlayerAdded(p)
 	end
 	Players.PlayerRemoving:Connect(function(p)
-		states[p] = nil
+		local old = states[p] -- kept a moment so the save can read it
+		task.delay(10, function()
+			if states[p] == old then
+				states[p] = nil
+			end
+		end)
 	end)
 	PlayerService.Ready:Connect(InventoryService.push)
 	Remotes.get("InventoryAction").OnServerEvent:Connect(function(player: Player, action: any, ...: any)

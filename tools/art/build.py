@@ -29,6 +29,7 @@ import economy
 import transit  # noqa: E402
 import plaza  # noqa: E402
 import doors  # noqa: E402
+import pets  # noqa: E402
 from pixel import Img, load_png  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -154,6 +155,8 @@ for name, img in doors.all_doors():
 add("Shuttle", transit.shuttle())
 add("ShuttleShelter", transit.shelter())
 add("ShuttleStop", transit.stop_post())
+for name, frames in pets.all_pets():
+    add(name, frames, "frames")
 
 # ---------------------------------------------------------------- Farming sheet (Phase 4+)
 _sheet = "Farming"

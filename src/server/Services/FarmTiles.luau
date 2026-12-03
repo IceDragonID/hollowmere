@@ -103,6 +103,31 @@ function FarmTiles.setFeature(mapId: string, k: string, f: TileMap.Feature?)
 	Remotes.get("FeaturesChanged"):FireAllClients(mapId, k, f or false)
 end
 
+function FarmTiles.export(): { [string]: any }
+	return { overrides = overrides, features = features }
+end
+
+function FarmTiles.import(data: any)
+	if type(data) ~= "table" then
+		return
+	end
+	for mapId, layers in data.overrides or {} do
+		for layer, tiles in layers do
+			for k, name in tiles do
+				local x, y = string.match(k, "(-?%d+),(-?%d+)")
+				if x then
+					FarmTiles.set(mapId, tonumber(x) :: number, tonumber(y) :: number, layer, if name then name else nil)
+				end
+			end
+		end
+	end
+	for mapId, fs in data.features or {} do
+		for k, f in fs do
+			FarmTiles.setFeature(mapId, k, f)
+		end
+	end
+end
+
 function FarmTiles.start()
 	PlayerService.Ready:Connect(function(player: Player)
 		local list = {}

@@ -449,9 +449,20 @@ def mushrooms(seed):
 
 
 def stepping_stone(seed):
+    """Two flat sandstone pavers set flush into the grass: a lit top edge, a
+    thin sunken shadow below and a few flecks. Flat and warm-toned so it never
+    reads as a breakable (round, grey) rock."""
+    rng = random.Random(seed + 91)
+    top, mid, dark, deep = "#e2d4b4", "#cdbb96", "#a8946e", "#5f7a3a"
     t = Img(16, 16)
-    t.sphere(8, 9, 5, 3.6, STONE[2])
-    t.outline_colored(-0.8)
+    for cx, cy, rx, ry in ((6.5, 5.0, 5.2, 3.2), (10.5, 12.0, 4.0, 2.6)):
+        t.ellipse(cx, cy + 0.8, rx, ry, deep)  # sunken rim into the turf
+        t.ellipse(cx, cy, rx, ry, mid)
+        t.ellipse(cx - 0.6, cy - 0.7, rx - 1.2, ry - 1.1, top)
+    for _ in range(5):
+        x, y = rng.randrange(2, 14), rng.randrange(4, 14)
+        if t.get(x, y) and t.get(x, y)[3] and t.get(x, y)[:3] != (95, 122, 58):
+            t.set(x, y, dark)
     return t
 
 

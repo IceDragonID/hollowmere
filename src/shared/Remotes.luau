@@ -31,6 +31,8 @@
 --   ShopUpdate     S->C  (packet | false) the open shop's stock and services
 --   ShipAction     C->S  ("open") / ("ship", slotIndex) / ("undo") at the delivery box
 --   ShipUpdate     S->C  { items, value } what is in your bin tonight
+--   SaveAction     C->S  ("list") / ("new", slot, form) / ("load", slot) / ("join", form)
+--   SaveUpdate     S->C  { mode = host | wait | farmhand | playing | error, ... }
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -63,6 +65,8 @@ local NAMES = {
 	"ShopUpdate",
 	"ShipAction",
 	"ShipUpdate",
+	"SaveAction",
+	"SaveUpdate",
 }
 
 local FOLDER = "RemoteEvents"
