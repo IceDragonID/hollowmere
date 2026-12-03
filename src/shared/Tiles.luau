@@ -74,6 +74,8 @@ local Layers: { [string]: { TileDef } } = {
 		{ name = "ChestGreen", sprite = "ChestGreen", solid = true },
 		{ name = "ChestPurple", sprite = "ChestPurple", solid = true },
 		{ name = "ChestGold", sprite = "ChestGold", solid = true },
+		-- Map decoration added after the chests so existing tile ids stay the same.
+		{ name = "Gravestone", sprite = "Gravestone", solid = true },
 	},
 }
 

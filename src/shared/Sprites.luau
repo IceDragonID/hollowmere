@@ -72,6 +72,7 @@ local Sprites: { [string]: Sprite } = {
 	Crate = { color = rgb(180, 130, 80), label = "Cr" },
 	Barrel = { color = rgb(160, 100, 60), label = "Ba" },
 	Planter = { color = rgb(180, 90, 60), label = "Pl" },
+	Gravestone = { color = rgb(150, 150, 160), label = "Gr" },
 
 	------------------------------------------------------------------ objects (1x1)
 	TreeTrunk = { color = rgb(110, 72, 40), label = "Tr" },

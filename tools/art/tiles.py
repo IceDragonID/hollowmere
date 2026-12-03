@@ -172,22 +172,28 @@ def cobble(seed):
 
 
 def wood_floor(seed):
-    """Warm golden floorboards: long planks, staggered seams, soft grain."""
+    """Warm golden floorboards running left-right. Each 4 px board keeps the
+    same tone across tiles so boards read as long planks; only some tiles
+    carry an end joint, so joints fall every few tiles, never in a grid."""
     rng = random.Random(seed * 7 + 1)
-    fl = ramp("#c98a44", 5)
+    fl = ramp("#c98a44", 7)
     t = Img(16, 16)
+    tones = (fl[3], tone(fl[3], 0.1), tone(fl[3], -0.06), tone(fl[3], 0.05))
     for r in range(4):
         y0 = r * 4
-        base = fl[2] if (r + seed) % 2 else tone(fl[2], 0.12)
+        base = tones[r]
         t.rect(0, y0, 16, 3, base)
-        t.hline(0, 15, y0, tone(base, 0.25))  # lit plank edge
-        t.hline(0, 15, y0 + 3, fl[0])  # gap between planks
-        seam = (r * 6 + seed * 5) % 16
-        t.vline(seam, y0, y0 + 2, fl[0])
-        t.vline((seam + 1) % 16, y0, y0 + 2, tone(base, 0.3))
-        for _ in range(2):  # grain streaks
+        t.hline(0, 15, y0, tone(base, 0.18))  # lit plank edge
+        t.hline(0, 15, y0 + 3, fl[1])  # gap between boards
+        for _ in range(2):  # long grain streaks
             gx = rng.randrange(16)
-            t.hline(gx, min(15, gx + rng.randrange(2, 5)), y0 + 1 + rng.randrange(2), fl[1])
+            t.hline(gx, min(15, gx + rng.randrange(4, 9)), y0 + 1 + rng.randrange(2), tone(base, -0.12))
+        if (r * 3 + seed) % 4 == 0:  # an end joint in this board on this tile
+            seam = 3 + (r * 5 + seed * 7) % 10
+            t.vline(seam, y0, y0 + 2, fl[1])
+            t.vline(seam + 1, y0, y0 + 2, tone(base, 0.22))
+            t.set(seam - 2, y0 + 1, fl[2])  # nail heads
+            t.set(seam + 3, y0 + 1, fl[2])
     return t
 
 

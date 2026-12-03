@@ -191,3 +191,38 @@ def fountain_frames():
         t.outline_colored(-1.3)
         frames.append(t)
     return frames
+
+
+# ---------------------------------------------------------------- cemetery
+
+def gravestone(variant):
+    """Weathered headstone on a grassy mound: 0 rounded, 1 peaked, 2 low
+    tablet. A carved sprig instead of text, moss at the foot."""
+    t = Img(16, 16)
+    s = ramp("#a8a8b4", 6)
+    t.ellipse(8, 14, 6.5, 1.6, "#4f8a3a")  # mound shadow on the grass
+    if variant == 2:
+        x0, x1, top = 3, 12, 8
+    else:
+        x0, x1, top = 4, 11, 3
+    for y in range(top, 14):
+        for x in range(x0, x1 + 1):
+            if variant == 0 and y < top + 3:
+                if abs(x - 7.5) > 1.5 + (y - top) * 1.3:
+                    continue
+            if variant == 1 and y < top + 4:
+                if abs(x - 7.5) > 0.5 + (y - top) * 1.0:
+                    continue
+            c = s[4] if x <= x0 + 1 else s[2] if x >= x1 - 1 else s[3]
+            t.set(x, y, c)
+    t.hline(x0, x1, 13, s[1])
+    cy = top + (4 if variant != 2 else 2)
+    t.vline(7, cy, cy + 4, s[1])  # carved sprig
+    t.set(6, cy + 1, s[1])
+    t.set(8, cy + 2, s[1])
+    t.set(6, cy + 3, s[1])
+    for x in (x0, x0 + 2, x1 - 1):  # moss
+        t.set(x, 13, "#6a9a48")
+    t.set(x0 + 1, 12, "#7aaa58")
+    t.outline_colored(-1.2)
+    return t

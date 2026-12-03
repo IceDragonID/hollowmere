@@ -34,11 +34,8 @@ for segment = 1, #banks - 1 do
 end
 for _, y in {12,27} do b:fill("Ground","Bridge",53,y,9,2) end
 
--- The west entrance bends around the orchard before meeting the formal square.
-for x=0,27 do
-	local bend=math.round(2*math.sin(math.pi*x/27)^2)
-	b:fill("Ground","Path",x,22+bend,1,3)
-end
+-- The west road runs straight from the crossroads to the square.
+b:fill("Ground", "Path", 0, 22, 28, 3)
 b:fill("Ground", "Path", 0, 40, 18, 3)
 b:fill("Ground", "Path", 15, 25, 3, 18)
 -- The square is one paved room, reached by a shop walk, a bridge lane,
@@ -100,7 +97,7 @@ b:fill("Ground", "Path", 47, 37, 1, 2)
 b:fill("Ground", "Path", 43, 38, 6, 1)
 
 -- riverside homes + two more south of the plaza
-local HOMES = { { 63, 8 }, { 63, 20 }, { 63, 33 }, { 38, 40 }, { 22, 34 } }
+local HOMES = { { 63, 8 }, { 63, 20 }, { 63, 33 }, { 38, 39 }, { 22, 34 } }
 for i, pos in HOMES do
 	local x, y = pos[1], pos[2]
 	b:building("House" .. ((i - 1) % 3 + 1), x, y, 5, 4, { x = 2, text = "A townsperson's home. (NPCs arrive in Phase 15.)" })
@@ -110,19 +107,15 @@ for i, pos in HOMES do
 		b:fill("Ground", "Path", x + 2, y + 4, 1, 4)
 	end
 end
-b:fill("Ground", "Path", 40, 44, 1, 4)
-b:fill("Ground", "Path", 36, 47, 5, 1)
+b:fill("Ground", "Path", 37, 43, 4, 1) -- south home: doorstep to the beach road
 b:fill("Ground", "Path", 24, 38, 1, 4)
 b:fill("Ground", "Path", 17, 41, 8, 1)
--- Short fences define private gardens. The gap always faces the front door.
-for i, pos in HOMES do
+-- A flower bed beside each doorstep; the yards stay clear of trees.
+for _, pos in HOMES do
 	local x, y = pos[1], pos[2]
-	for _, offset in {0, 1, 3, 4} do
-		b:set("Objects", "Fence", x + offset, y + 6)
-	end
-	b:set("Decor", if i % 2 == 0 then "TallGrass" else "Flowers", x, y + 5)
-	b:set("Decor", "Flowers", x + 1, y + 4)
-	b:reserve(x, y + 4, 5, 4)
+	b:set("Decor", "Flowers", x, y + 4)
+	b:set("Decor", "Flowers", x + 4, y + 4)
+	b:reserve(x - 1, y + 4, 7, 3)
 end
 
 ------------------------------------------------------------------ community garden + cemetery
@@ -150,8 +143,10 @@ for y = 7, 12 do
 end
 b:fill("Objects", nil, 8, 13, 1, 1) -- gate
 for _, p in { { 6, 8 }, { 8, 8 }, { 10, 8 }, { 6, 10 }, { 10, 10 } } do
-	b:set("Objects", "Rock", p[1], p[2])
+	b:set("Objects", "Gravestone", p[1], p[2])
 end
+b:fill("Ground", "Path", 8, 9, 1, 5) -- walk from the gate to the founders' row
+b:fill("Ground", "Path", 8, 14, 1, 8) -- and down to the west road
 b:interact(8, 8, "sign", "Here rest the founders of Hollowmere.")
 
 -- The seed shop trades from its own frontage. A counter, two crates
@@ -173,29 +168,22 @@ for _,x in {25,41} do
  for _,y in {19,20,26} do b:set("Decor","Flowers",x,y) end
 end
 for _,x in {5,7,9,11} do b:fill("Decor","Flowers",x,31,1,3) end
-b:path("Path",8,14,12,18,2)
-b:path("Path",12,18,15,22,2)
 
--- A single landing serves the east-bank homes and keeps the lane clear.
-b:fill("Ground","Bridge",59,24,2,3)
-b:prop("Bench",59,24,2,1)
-b:set("Objects","Lamp",60,26)
-b:light(60.5,26,2)
 
 ------------------------------------------------------------------ greenery
 b:forestBorder(3, { WEST_EXIT, SOUTH_EXIT, SW_EXIT })
 -- trees lining the west road and the south road
 for x = 5, 21, 4 do
 	if b:isFree(x, 20, { "Grass" }) then
-		if x ~= 13 then b:tree(x, 20, "Maple") end
+		if x ~= 9 then b:tree(x, 20, "Maple") end
 	end
 	if b:isFree(x, 26, { "Grass" }) and x < 14 then
 		b:tree(x, 26, "Oak")
 	end
 end
 for y = 35, 46, 4 do
-	if b:isFree(31, y, { "Grass" }) then
-		b:tree(31, y, "Oak")
+	if b:isFree(29, y, { "Grass" }) then
+		b:tree(29, y, "Oak")
 	end
 end
 for _, p in { { 44, 24 }, { 52, 40 } } do
@@ -204,7 +192,7 @@ for _, p in { { 44, 24 }, { 52, 40 } } do
 	end
 end
 -- Plant in drifts along the orchard, river and residential boundaries.
-for _,grove in {{17,5,6,2},{5,19,6,2},{20,29,5,3},{53,41,7,5},{6,44,7,3},{63,42,4,4}} do
+for _,grove in {{17,5,6,2},{5,19,6,2},{20,29,5,3},{53,41,7,5},{6,44,7,3}} do
 	for dy=-grove[4],grove[4] do
 		for dx=-grove[3],grove[3] do
 			local x,y=grove[1]+dx,grove[2]+dy
@@ -214,7 +202,7 @@ for _,grove in {{17,5,6,2},{5,19,6,2},{20,29,5,3},{53,41,7,5},{6,44,7,3},{63,42,
 		end
 	end
 end
-for _,p in {{15,6},{21,6},{7,19},{19,29},{22,30},{6,44},{11,45},{57,42},{62,44},{65,42}} do
+for _,p in {{15,6},{21,6},{19,29},{22,30},{6,44},{11,45},{57,42}} do
 	if b:isFree(p[1],p[2],{"Grass","GrassDark"}) then b:tree(p[1],p[2],"Maple") end
 end
 

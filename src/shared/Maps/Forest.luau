@@ -117,10 +117,8 @@ b:interact(33, 20, "shuttle", "SHUTTLE STOP\nRing the bell and the coach comes. 
 b:spawn("Shuttle", 33, 21, "Down")
 
 -- Timber yard and ranch deliveries give each clearing its own silhouette.
-b:prop("Int_Workbench",43,20,3,2)
-b:prop("Int_Lumber",46,19,2,2)
+b:prop("Int_HayBale",57,35,2,1)
 b:prop("Int_FeedSack",55,34,1,1)
-b:prop("Int_HayBale",55,32,2,1)
-b:prop("Int_MilkCan",48,35,1,1)
+b:prop("Int_MilkCan",45,34,1,1)
 
 return b:build()

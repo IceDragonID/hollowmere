@@ -62,6 +62,5 @@ b:spawn("Default", DOOR_X, H - 3, "Up")
 -- A reading nook beside the west wall and a calendar above the breakfast table.
 b:prop("Int_Bookshelf",1,5,2,2)
 b:feature({sprite="Int_Calendar",x=7.6,y=1.3,w=0.8,h=1,layer="Decor"})
-b:feature({sprite="PottedPlant",x=5.2,y=3.1,w=0.8,h=0.8,layer="Objects",sortY=82})
 
 return b:build()

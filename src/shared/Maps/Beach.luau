@@ -74,10 +74,8 @@ b:interact(26, 5, "shuttle", "SHUTTLE STOP\nRing the bell and the coach comes. W
 b:spawn("Shuttle", 27, 6, "Down")
 b:spawn("Default", 29, 11, "Down")
 
--- A rigging station fronts the tackle shop; bait and rods flank the boardwalk.
-b:prop("Int_RodRack",46,15,2,2)
-b:prop("Int_BaitBarrel",45,17,1,1)
-b:prop("Int_Workbench",48,16,3,2)
+-- Rods for hire stand beside the tackle shop.
+b:prop("Int_RodRack",37,11,2,2)
 b:prop("Bench",24,6,2,1)
 b:set("Objects","Lamp",25,4)
 b:light(25.5,4.5,2)

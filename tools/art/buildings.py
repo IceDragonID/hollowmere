@@ -173,6 +173,16 @@ def gable(t, cx, half, top, bottom, wall_base, roof_ramp, trim, vent="round"):
         t.set(cx - 1, wy - 1, "#e8f6fb")
         t.hline(cx - 2, cx + 3, wy, trim)
         t.vline(cx, wy - 2, wy + 3, trim)
+    elif vent == "rose" and bottom - top >= 16:  # rose window
+        t.ellipse(cx + 0.5, wy + 0.5, 5.6, 5.6, trim)
+        t.ellipse(cx + 0.5, wy + 0.5, 4.6, 4.6, "#6a5aa0")
+        for a in range(0, 360, 45):
+            import math as _m
+            for r in (1.5, 2.5, 3.5):
+                t.set(round(cx + 0.5 + _m.cos(_m.radians(a)) * r - 0.5), round(wy + 0.5 + _m.sin(_m.radians(a)) * r - 0.5), trim)
+        for x, y, c in ((-2, -2, "#e8c060"), (2, -2, "#5aa0c8"), (-2, 2, "#c86a6a"), (2, 2, "#6ab070")):
+            t.set(cx + x, wy + y, c)
+        t.set(cx, wy, "#f8e8a0")
     elif vent == "loft" and bottom - top >= 14:  # hayloft door
         t.rect(cx - 5, wy - 4, 11, 10, trim)
         t.rect(cx - 4, wy - 3, 9, 8, "#7a3a2a")
@@ -466,6 +476,8 @@ def building(name, wt, ht, door, spec):
     pad = 4 if shut else 1
     wy = spec.get("win_y", wall_top + 6)
     zones = [(5 + pad, sl - 3 - pad), (sr + 3 + pad, W - 6 - pad)]
+    if spec.get("skip_right"):
+        zones = zones[:1]
     if spec.get("skip_left"):
         zones = zones[1:]
     for zone in zones:
@@ -668,6 +680,102 @@ def _house_porch(t, W, H, dx, wall_top, trim, rng):
     t.hline(dx - 4, dx + 19, H - 5, "#dcd0bc")
 
 
+def _conservatory(t, W, H, dx, wall_top, trim, rng):
+    """Seed shop: a glass growing-house built onto the left of the shop."""
+    x0, x1, y0 = 4, dx - 8, wall_top + 3
+    t.rect(x0 - 1, y0 - 1, x1 - x0 + 3, H - 5 - y0 + 1, "#ffffff")
+    for y in range(y0, H - 5):
+        for x in range(x0, x1 + 1):
+            c = "#b8e0d4" if y < y0 + 6 else "#94cbbd" if y < H - 16 else "#7ab8a6"
+            if (x - x0) % 6 == 5 or (y - y0) % 8 == 7:
+                c = "#ffffff"  # glazing bars
+            t.set(x, y, c)
+    for i in range(5):  # sheen
+        t.set(x0 + 1 + i, y0 + 6 - i, "#e8f8f2")
+    for x in range(x0 + 2, x1 - 1, 4):  # seedlings and pots behind the glass
+        t.rect(x, H - 9, 3, 3, "#c06a4a")
+        t.set(x + 1, H - 10, "#5aa648")
+        t.set(x, H - 11, "#7ac860")
+        t.set(x + 2, H - 11, "#7ac860")
+    t.hline(x0 - 1, x1 + 1, H - 6, "#e8e8e0")
+
+
+def _furnace(t, W, H, dx, wall_top, trim, rng):
+    """Forge: an open furnace arch in the right wall with the fire inside."""
+    cx, top = W - 22, wall_top + 12
+    st = ramp("#7a7480", 5)
+    for y in range(top - 3, H - 5):
+        for x in range(cx - 11, cx + 12):
+            d = (x - cx) / 11
+            if y < top + 4 and (y - top + 3) < 7 * (1 - (1 - abs(d)) ** 0.5) - 0.5:
+                continue
+            t.set(x, y, st[2] if (x + y) % 5 else st[1])
+    for y in range(top, H - 5):
+        for x in range(cx - 8, cx + 9):
+            d = (x - cx) / 8
+            if y < top + 4 and (y - top) < 5 * (1 - (1 - abs(d)) ** 0.5) - 0.5:
+                continue
+            t.set(x, y, "#2a1a1a")
+    for i, (r, c) in enumerate(((6, "#a83a1a"), (4.5, "#e8642a"), (3, "#f8b040"), (1.6, "#fff0a0"))):
+        t.ellipse(cx + 0.5, H - 8, r + 1.5, r, c)
+    for x in (cx - 4, cx + 1, cx + 4):  # flames
+        t.vline(x, H - 15 + (x % 3), H - 10, "#f8a040")
+        t.set(x, H - 16 + (x % 3), "#ffe080")
+    t.hline(cx - 12, cx + 12, top - 4, trim)
+
+
+def _tackle_porch(t, W, H, dx, wall_top, trim, rng):
+    """Tackle shop: a boardwalk porch on posts with a fishing net draped
+    from the left post and floats on a line."""
+    wd = ramp("#9a6a44", 5)
+    t.rect(1, H - 5, W - 2, 3, wd[2])  # boardwalk over the foundation
+    t.hline(1, W - 2, H - 5, wd[4])
+    for x in range(4, W - 2, 5):
+        t.vline(x, H - 4, H - 3, wd[1])
+    for px in (3, W - 6):
+        t.rect(px, wall_top + 1, 3, H - 6 - wall_top, wd[2])
+        t.vline(px, wall_top + 1, H - 6, wd[4])
+        t.vline(px + 2, wall_top + 1, H - 6, wd[0])
+    for i in range(14):  # net
+        for j in range(i // 2 + 2):
+            x, y = 6 + j * 2 + (i % 2), wall_top + 3 + i
+            if x < 20:
+                t.set(x, y, "#c8b890" if (i + j) % 2 else "#a89870")
+    for x in range(8, W - 8, 9):  # floats on a rope under the eave
+        t.set(x, wall_top + 1, "#d84a3a")
+        t.set(x + 1, wall_top + 1, "#f4f0e4")
+    t.hline(4, W - 5, wall_top, "#8a6a3a")
+
+
+def _house_turret(t, W, H, dx, wall_top, trim, rng):
+    """A round corner turret with a conical roof and an arched window."""
+    _house_porch(t, W, H, dx, wall_top, trim, rng)
+    x0, x1 = 2, 19
+    br = ramp("#e4ac9e", 6)
+    for x in range(x0, x1 + 1):
+        k = (x - x0) / (x1 - x0)
+        c = br[4] if k < 0.25 else br[3] if k < 0.6 else br[2] if k < 0.85 else br[1]
+        t.vline(x, 14, H - 5, c)
+    for y in range(16, H - 5, 3):  # brick courses wrap around the drum
+        for x in range(x0, x1 + 1, 2):
+            t.set(x + (y // 3) % 2, y, br[1] if x > x0 + 3 else br[2])
+    t.vline(x1 + 1, 14, H - 5, br[0])  # where the drum meets the wall
+    rr = ramp("#6e5a48", 7)
+    cx = (x0 + x1) / 2
+    for y in range(0, 15):
+        half = (y + 1) * 0.68
+        for x in range(round(cx - half), round(cx + half) + 1):
+            k = (x - (cx - half)) / max(1, 2 * half)
+            i = 5 if k < 0.3 else 4 if k < 0.6 else 3 if k < 0.85 else 1
+            if y % 3 == 2:
+                i -= 1
+            t.set(x, y, rr[max(0, i)])
+    t.hline(x0 - 1, x1 + 1, 14, trim)
+    t.hline(x0 - 1, x1 + 1, 15, tone(trim, -0.45))
+    t.set(round(cx), 0, "#e8c060")  # finial
+    window(t, 7, 26, 7, 11, trim, "#7fb8d8", arch=True, box=FLOWERS)
+
+
 FLOWERS = ("#e8506a", "#f6d04a", "#f4f0f8", "#9a6ad0")
 WARM = "#f0c070"
 
@@ -677,30 +785,32 @@ SPECS = {
                       glass=WARM, extras=_planters, hood=False),
     "Shop_Seeds": dict(roof="#5aa44a", roof_style="scallop", wall_kind="siding", wall="#f2e6c8", trim="#ffffff",
                        icon="sprout", awning=("#4f9a3a", "#fbf6e8"), box=FLOWERS, win_y=46, max_win=1,
-                       extras=_seed_trays),
+                       skip_left=True, extras_back=_conservatory, extras=_seed_trays),
     "Shop_Inn": dict(roof="#9e3a30", wall_kind="timber", wall="#f2e8d6", trim="#f6eedc", icon="mug",
                      glass=WARM, box=FLOWERS, dormers=(22, 90), chimney=92, lanterns=True, corners=False,
                      win_y=45, max_win=1),
     "Shop_Forge": dict(roof="#4e5e72", roof_style="slate", wall_kind="stone", wall="#9a98a8", trim="#c8c8d0",
-                       icon="anvil", glass="#f0904a", chimney=74, corners=False, win_y=46, max_win=1,
-                       extras=_forge_extras),
+                       icon="anvil", glass="#f0904a", chimney=68, corners=False, win_y=46, max_win=1,
+                       skip_right=True, extras_back=_furnace, extras=_forge_extras),
     "Shop_Clinic": dict(roof="#4a9aa8", wall_kind="siding", wall="#f8f8f4", trim="#ffffff", icon="heart",
-                        awning=("#4a8ac8", "#ffffff"), win_y=46, max_win=1, extras=_herb_pots),
+                        gable="door", gable_half=14, gable_wall="#e8f0f4", awning=("#4a8ac8", "#ffffff"), win_y=46,
+                        max_win=1, extras=_herb_pots),
     "Shop_Hall": dict(roof="#3e60a8", roof_style="slate", roof_top=12, ridge=14, wall_kind="brick",
                       wall="#b8644c", trim="#f4ecdc", icon="star", shutters="#3e60a8", arch=True,
                       win=(10, 12), win_y=47, max_win=1, corners=False, extras_roof=_clock_tower,
                       lanterns=True),
     "Shop_Library": dict(roof="#6e5e86", roof_style="slate", wall_kind="stone", wall="#cec6b4", trim="#f4ecdc",
-                         icon="book", gable="door", gable_half=20, arch=True, win=(10, 18), win_y=58,
+                         icon="book", gable="door", gable_half=20, vent="rose", roof_top=2, arch=True, win=(10, 18), win_y=58,
                          max_win=2, corners=False, extras_back=_library_extras, lanterns=False),
     "Shop_Carpentry": dict(roof="#7a4a28", wall_kind="log", wall="#b07a44", trim="#e8c890", icon="saw",
-                           shutters="#5a8a3a", chimney=100, corners=False, skip_left=True, max_win=1,
+                           shutters="#5a8a3a", chimney=100, ridge=4, corners=False, skip_left=True, max_win=1,
                            win_y=44, extras=_carpentry_extras),
     "Shop_Ranch": dict(roof="#a8342c", wall_kind="board", wall="#c0503e", trim="#f6f0e4", icon="cow",
                        gable="door", gable_half=22, vent="loft", skip_left=True, max_win=2, win_y=44,
                        extras=_ranch_extras),
     "Shop_Tackle": dict(roof="#3a9494", wall_kind="board", wall="#6e92ba", trim="#f4f0e4", icon="fish",
-                        awning=("#2f8a80", "#fbf6e8"), win_y=46, max_win=1, extras=_tackle_extras),
+                        ridge=5, awning=("#2f8a80", "#fbf6e8"), win_y=46, max_win=1, extras_back=_tackle_porch,
+                        extras=_tackle_extras),
     "House1": dict(roof="#b04a3a", wall_kind="siding", wall="#f2d890", trim="#fbf6ea", shutters="#b04a3a",
                    box=FLOWERS, gable="door", gable_half=13, chimney=58, win=(10, 10), max_win=1,
                    extras=_house_porch),
@@ -708,8 +818,8 @@ SPECS = {
                    shutters="#4a6eb2", box=FLOWERS, dormers=(40,), chimney=10, win=(10, 10), max_win=1,
                    hood=True, extras=_house_porch),
     "House3": dict(roof="#6e5a48", roof_style="scallop", wall_kind="brick", wall="#e4ac9e", trim="#fbf6ea",
-                   shutters="#5a8a5a", box=FLOWERS, gable="door", gable_half=13, chimney=60, win=(10, 10),
-                   max_win=1, corners=False, extras=_house_porch),
+                   shutters="#5a8a5a", box=FLOWERS, chimney=60, hood=True, win=(10, 10), skip_left=True,
+                   max_win=1, corners=False, extras=_house_turret),
 }
 
 SIZES = {  # name: (width tiles, height tiles, door column) - must match the maps
