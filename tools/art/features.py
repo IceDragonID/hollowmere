@@ -299,36 +299,37 @@ def greenhouse():
         half = int((y + 1) * 72 / 36)
         t.set(72 - half, y, frame)
         t.set(72 + half - 1, y, frame)
-    # A raised arched entrance with a painted frame, fanlight and double doors.
-    for y in range(40, 89):
-        half = 14 if y > 54 else round((14 * 14 - (54 - y) ** 2) ** 0.5) if y > 40 else 0
-        if half <= 0:
-            continue
-        t.hline(72 - half, 71 + half, y, "#e8e2cc")  # white-painted frame
-        inner = half - 3
-        if inner > 0:
-            fan = y < 55
-            t.hline(72 - inner, 71 + inner, y, "#a8dcd4" if fan else "#5e8a7e")
-    for r in range(4, 12, 4):  # fanlight glazing bars
-        for a in range(0, 181, 6):
-            import math as _m
-            x = 72 + _m.cos(_m.radians(a)) * r
-            y = 55 - _m.sin(_m.radians(a)) * r
-            t.set(int(x), int(y), "#e8e2cc")
-    t.hline(61, 82, 55, "#e8e2cc")  # transom
-    t.vline(71, 55, 88, "#e8e2cc")  # door meeting stiles
-    t.vline(72, 55, 88, "#c8c0a8")
-    for x0 in (61, 74):  # door panes and panels
-        t.rect(x0, 58, 8, 14, "#8cc6c0")
-        t.rect(x0 + 1, 59, 3, 5, "#c0e8e4")
-        t.rect(x0, 75, 8, 10, "#4a7268")
-        t.rect(x0 + 1, 76, 6, 8, "#5e8a7e")
-    t.set(69, 74, "#f2c85a")  # handles
-    t.set(74, 74, "#f2c85a")
     # stone base
     t.rect(0, 88, W, 8, "#7a7a84")
     for x in range(0, W, 8):
         t.vline(x, 88, 95, "#5a5a64")
+    # Arched entrance framing the door tile (x 64..79, the bottom 16 rows),
+    # where the Door_Greenhouse sprite stands: white posts, a glazed
+    # transom and a fanlight with radiating bars.
+    import math as _m
+    frame, frame_lo = "#e8e2cc", "#c8c0a8"
+    cx, spring = 72, 62
+    for y in range(spring - 11, spring + 1):  # arch head
+        for x in range(cx - 11, cx + 11):
+            d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - spring) ** 2) ** 0.5
+            if d <= 10.5:
+                t.set(x, y, frame if d > 8.2 else "#b8e4dc")
+    for a_ in range(15, 180, 30):  # fanlight bars
+        for r in range(2, 9):
+            t.set(int(cx + _m.cos(_m.radians(a_)) * r), int(spring - _m.sin(_m.radians(a_)) * r), frame)
+    t.rect(62, spring, 2, 96 - spring, frame)  # posts
+    t.rect(80, spring, 2, 96 - spring, frame)
+    t.vline(63, spring, 95, frame_lo)
+    t.vline(81, spring, 95, frame_lo)
+    t.rect(64, spring, 16, 80 - spring, "#a8dcd4")  # transom glazing
+    t.hline(64, 79, spring, frame)
+    t.hline(64, 79, 79, frame)
+    t.vline(71, spring, 79, frame)
+    t.vline(72, spring, 79, frame_lo)
+    t.hline(64, 79, 70, frame)
+    t.set(65, spring + 2, "#eef8fb")
+    t.set(66, spring + 1, "#eef8fb")
+    t.rect(64, 80, 16, 16, "#2c3a36")  # the opening behind the door
     t.outline("#262e2c")
     return t
 

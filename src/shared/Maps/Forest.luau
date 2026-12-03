@@ -25,6 +25,7 @@ b:fill("Ground", "Path", 30, 10, W - 30, 3)
 b:fill("Ground", "Path", 30, 13, 3, 16)
 b:fill("Ground", "Path", 9, 28, 24, 3)
 b:fill("Ground", "Path", 33, 21, 7, 2) -- to Pell's
+b:fill("Ground", "Path", 38, 20, 1, 1) -- Pell's doorstep
 b:fill("Ground", "Path", 33, 26, 18, 2) -- to Rowan's
 b:fill("Ground", "Path", 44, 28, 2, 8) -- around the ranch to its door
 b:fill("Ground", "Path", 44, 35, 7, 1)
@@ -119,6 +120,6 @@ b:spawn("Shuttle", 33, 21, "Down")
 -- Timber yard and ranch deliveries give each clearing its own silhouette.
 b:prop("Int_HayBale",57,35,2,1)
 b:prop("Int_FeedSack",55,34,1,1)
-b:prop("Int_MilkCan",45,34,1,1)
+b:prop("Int_MilkCan",53,35,1,1)
 
 return b:build()

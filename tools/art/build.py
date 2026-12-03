@@ -28,6 +28,7 @@ import interiors  # noqa: E402
 import economy
 import transit  # noqa: E402
 import plaza  # noqa: E402
+import doors  # noqa: E402
 from pixel import Img, load_png  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -57,6 +58,8 @@ add("WallBase", tiles.wall_base())
 add("WallTop", tiles.wall_top())
 add("Cliff", [tiles.cliff(s) for s in range(3)], "variants")
 add("Bridge", tiles.bridge())
+for _m in range(16):
+    add(f"Bridge_{_m}", tiles.bridge_piece(_m))
 # Decor
 add("Flowers", [tiles.flowers(s) for s in range(3)], "variants")
 add("Tuft", [tiles.tuft(s) for s in range(3)], "variants")
@@ -143,6 +146,8 @@ for name, img in buildings.all_buildings():
     add(name, img)
 add("ShoreGull", [transit.shore_gull(i) for i in (0, 0, 1, 0, 2)], "frames")
 add("ForgeYard", buildings.forge_yard())
+for name, img in doors.all_doors():
+    add(name, img)
 add("Shuttle", transit.shuttle())
 add("ShuttleShelter", transit.shelter())
 add("ShuttleStop", transit.stop_post())

@@ -4,6 +4,7 @@
 -- the client and the server always get the same map from the same module.
 
 local Tiles = require(script.Parent.Parent.Tiles)
+local SpriteArt = require(script.Parent.Parent.SpriteArt)
 local TileMap = require(script.Parent.TileMap)
 
 type Map = TileMap.Map
@@ -11,7 +12,7 @@ type Map = TileMap.Map
 local MapBuilder = {}
 MapBuilder.__index = MapBuilder
 
-export type Builder = typeof(setmetatable({} :: { map: Map, rng: Random, reserved: { [number]: boolean } }, MapBuilder))
+export type Builder = typeof(setmetatable({} :: { map: Map, rng: Random, reserved: { [number]: boolean }, groundDefault: string }, MapBuilder))
 
 function MapBuilder.new(id: string, name: string, width: number, height: number, opts: { outdoor: boolean?, music: string?, seed: number?, ground: string?, placeable: boolean? }?): Builder
 	local o = opts or {}
@@ -38,7 +39,7 @@ function MapBuilder.new(id: string, name: string, width: number, height: number,
 		lights = {},
 		npcPaths = {},
 	}
-	return setmetatable({ map = map, rng = Random.new(o.seed or 1), reserved = {} }, MapBuilder)
+	return setmetatable({ map = map, rng = Random.new(o.seed or 1), reserved = {}, groundDefault = o.ground or "Grass" }, MapBuilder)
 end
 
 local LAYER_KEY = { Ground = "ground", Decor = "decor", Objects = "objects" }
@@ -76,14 +77,47 @@ end
 
 -- Organic pond/pool: an ellipse whose edge wobbles with noise so it reads
 -- as a natural shape rather than a pixel circle.
-function MapBuilder.pond(self: Builder, cx: number, cy: number, rx: number, ry: number, name: string?)
+function MapBuilder.pond(self: Builder, cx: number, cy: number, rx: number, ry: number, name: string?, rough: number?)
 	for y = math.floor(cy - ry - 1), math.ceil(cy + ry + 1) do
 		for x = math.floor(cx - rx - 1), math.ceil(cx + rx + 1) do
 			local dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-			if dx * dx + dy * dy < 0.8 + self:noise(x * 3, y * 3, 4) * 0.45 then
+			local r = rough or 1
+			if dx * dx + dy * dy < 1 - 0.2 * r + self:noise(x * 3, y * 3, 4) * 0.45 * r then
 				self:set("Ground", name or "Water", x, y)
 				self:set("Objects", nil, x, y)
 				self:set("Decor", nil, x, y)
+			end
+		end
+	end
+	-- Smooth the outline: drop one-tile spurs, fill one-tile notches.
+	local id = Tiles.id("Ground", name or "Water")
+	local x0, x1 = math.floor(cx - rx - 1), math.ceil(cx + rx + 1)
+	local y0, y1 = math.floor(cy - ry - 1), math.ceil(cy + ry + 1)
+	for _ = 1, 2 do
+		local changes = {}
+		for y = y0, y1 do
+			for x = x0, x1 do
+				local n = 0
+				for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+					if self:get("Ground", x + d[1], y + d[2]) == id then
+						n += 1
+					end
+				end
+				local here = self:get("Ground", x, y) == id
+				if here and n <= 1 then
+					table.insert(changes, { x, y, false })
+				elseif not here and n >= 3 then
+					table.insert(changes, { x, y, true })
+				end
+			end
+		end
+		for _, c in changes do
+			if c[3] then
+				self:set("Ground", name or "Water", c[1], c[2])
+				self:set("Objects", nil, c[1], c[2])
+				self:set("Decor", nil, c[1], c[2])
+			else
+				self:set("Ground", self.groundDefault or "Grass", c[1], c[2])
 			end
 		end
 	end
@@ -270,7 +304,9 @@ function MapBuilder.building(self: Builder, sprite: string, x: number, y: number
 		local dx, dy = x + door.x, y + h - 1
 		table.insert(holes, { dx, dy })
 		self:reserve(dx - 1, dy + 1, 3, 2) -- keep the doorstep clear
-		self:feature({ sprite = "Door", x = dx, y = dy, w = 1, h = 1, layer = "Objects", sortY = (dy + 1) * 16 + 1 })
+		-- Each building has its own door art (Door_<sprite>); fall back to the plain door.
+		local doorSprite = if SpriteArt.sprites["Door_" .. sprite] then "Door_" .. sprite else "Door"
+		self:feature({ sprite = doorSprite, x = dx, y = dy, w = 1, h = 1, layer = "Objects", sortY = (dy + 1) * 16 + 1 })
 		if door.to and door.spawn then
 			self:warp(dx, dy, 1, 1, door.to, door.spawn)
 		else

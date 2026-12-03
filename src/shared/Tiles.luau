@@ -30,7 +30,7 @@ local Layers: { [string]: { TileDef } } = {
 		{ name = "DeepWater", sprite = "DeepWater", solid = true, water = true },
 		{ name = "WoodFloor", sprite = "WoodFloor" },
 		{ name = "Wall", sprite = "Wall", solid = true },
-		{ name = "Bridge", sprite = "Bridge" },
+		{ name = "Bridge", sprite = "Bridge", connect = true }, -- decks join neighbours: Bridge_<mask>
 		{ name = "Void", sprite = "Void", solid = true },
 		{ name = "Cliff", sprite = "Cliff", solid = true },
 		{ name = "WallBase", sprite = "WallBase", solid = true },

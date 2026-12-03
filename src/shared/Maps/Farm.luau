@@ -26,6 +26,14 @@ b:fill("Ground", "Path", 38, 30, 3, H - 30) -- south to the forest
 b:cliff(5, 34, 15, 2, { 20, 21 })
 b:fill("Ground", "Path", 20, 15, 2, 4) -- stairs through the cliff
 b:fill("Decor", "SteppingStone", 20, 12, 1, 3)
+b:fill("Decor", "SteppingStone", 15, 12, 5, 1) -- greenhouse door to the cliff stairs
+-- A stepping-stone trail from the foot of the stairs to the south road.
+for y = 19, 30, 2 do
+	b:set("Decor", "SteppingStone", 20, y)
+end
+for x = 22, 36, 2 do
+	b:set("Decor", "SteppingStone", x, 31)
+end
 b:building("Greenhouse", 11, 6, 9, 6, { x = 4, text = "The greenhouse is in ruins. Maybe the town can help restore it someday." })
 
 ------------------------------------------------------------------ homestead
@@ -133,14 +141,12 @@ b:warp(38, H - 1, 3, 1, "Forest", "FromFarm")
 b:spawn("FromForest", 39, H - 3, "Up")
 b:spawn("Default", 55, 14, "Down")
 -- Valley shuttle stop (fast travel, see Shuttle.luau).
-b:feature({ sprite = "ShuttleStop", x = 58, y = 13, w = 1, h = 2, layer = "Objects", solid = { x = 58, y = 14, w = 1, h = 1 } })
-b:interact(58, 14, "shuttle", "SHUTTLE STOP\nRing the bell and the coach comes. Where to?")
-b:spawn("Shuttle", 57, 15, "Down")
+b:feature({ sprite = "ShuttleStop", x = 60, y = 14, w = 1, h = 2, layer = "Objects", solid = { x = 60, y = 15, w = 1, h = 1 } })
+b:interact(60, 15, "shuttle", "SHUTTLE STOP\nRing the bell and the coach comes. Where to?")
+b:spawn("Shuttle", 59, 16, "Down")
 
 -- Potting supplies at the greenhouse and seedlings beside the kitchen garden.
 b:prop("Int_Workbench",21,9,3,2)
 b:prop("Int_SeedRack",24,9,2,2)
-b:prop("Int_MilkCan",60,15,1,1)
-b:light(59.5,13,1.6)
 
 return b:build()

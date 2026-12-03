@@ -25,7 +25,7 @@ b:interact(10, 8, "sign", "BRIARWICK SHUTTLE\nThe coach runs all day. Board at i
 b:light(11, 7.4, 2.4) -- the shelter lantern
 
 ------------------------------------------------------------------ the coach
-b:feature({ sprite = "Shuttle", x = 13.5, y = 8, w = 6, h = 3, layer = "Objects", solid = { x = 14, y = 9, w = 6, h = 2 } })
+b:feature({ sprite = "Shuttle", x = 13.5, y = 8, w = 6, h = 3, layer = "Objects", solid = { x = 14, y = 8, w = 6, h = 3 } })
 b:interact(17, 10, "shuttle", "VALLEY SHUTTLE\nHop aboard! Where to?")
 
 b:set("Decor", "DoorMat", 17, 11)

@@ -66,7 +66,15 @@ local s = parent:FindFirstChild(${lq(t.name)})
 if s and s.ClassName ~= ${lq(t.cls)} then s:Destroy(); s = nil end
 if not s then s = Instance.new(${lq(t.cls)}); s.Name = ${lq(t.name)}; s.Parent = parent end
 local src = table.concat(parts)
-game:GetService("ScriptEditorService"):UpdateSourceAsync(s, function() return src end)
+-- UpdateSourceAsync can hang under Team Create; fall back to a direct write.
+local done = false
+task.spawn(function()
+  pcall(function() game:GetService("ScriptEditorService"):UpdateSourceAsync(s, function() return src end) end)
+  done = true
+end)
+local t0 = os.clock()
+while not done and os.clock() - t0 < 3 do task.wait() end
+if s.Source ~= src then s.Source = src end
 return s:GetFullName() .. " " .. #s.Source`;
   const res = await call("execute_luau", { code, datamodel_type: "Edit" });
   const text = JSON.stringify(res.result ?? res.error).slice(0, 1200);

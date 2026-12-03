@@ -104,19 +104,18 @@ def path(seed):
 
 
 def sand(seed):
+    """Soft dry sand: fine grain, a few darker and lighter flecks, and on one
+    variant a faint wind ripple. Calm enough to tile over a whole beach."""
     rng = random.Random(seed + 7)
     t = Img(16, 16)
     t.rect(0, 0, 16, 16, SAND[1])
-    speckle(t, rng, [(SAND[2], 8), (SAND[0], 4), (SAND[3], 3)])
-    # wind ripple: a curved two-tone line
-    y0 = rng.randrange(3, 13)
-    for x in range(rng.randrange(0, 4), rng.randrange(10, 16)):
-        y = y0 + (1 if (x // 3) % 2 else 0)
-        t.set(x, y, SAND[0])
-        t.set(x, y - 1, SAND[3])
-    if seed == 2:
-        t.set(4, 4, "#f2b8b0")
-        t.set(5, 4, "#fbe0d8")
+    speckle(t, rng, [(SAND[2], 6), (SAND[0], 2), (SAND[3], 2)])
+    if seed == 1:  # one gentle ripple, light over shadow
+        y0 = rng.randrange(5, 11)
+        for x in range(3, 12):
+            y = y0 + (1 if 5 <= x <= 8 else 0)
+            t.set(x, y, tone(SAND[1], -0.18))
+            t.set(x, y - 1, tone(SAND[1], 0.18))
     return t
 
 
@@ -298,14 +297,44 @@ def chair():
 
 
 def bridge():
+    return bridge_piece(15)
+
+
+def bridge_piece(mask):
+    """Plank deck that joins its neighbours (N=1 E=2 S=4 W=8): boards run
+    left-right; open sides get a stringer beam, the open south side a deep
+    fascia that casts a shadow, and open corners a post."""
     t = Img(16, 16)
-    for y0 in range(0, 16, 4):
-        base = WOOD[2] if (y0 // 4) % 2 else WOOD[1]
+    for r in range(4):
+        y0 = r * 4
+        base = WOOD[2] if r % 2 else tone(WOOD[2], 0.08)
         t.rect(0, y0, 16, 3, base)
-        t.hline(0, 15, y0, tone(base, 0.3))
+        t.hline(0, 15, y0, tone(base, 0.22))
         t.hline(0, 15, y0 + 3, WOOD_DEEP)
-        t.set(2, y0 + 1, BARK_DEEP)
-        t.set(13, y0 + 1, BARK_DEEP)
+        if (r + mask) % 3 == 0:  # an end joint now and then
+            jx = 4 + (r * 5 + mask * 3) % 8
+            t.vline(jx, y0, y0 + 2, WOOD_DEEP)
+            t.set(jx - 1, y0 + 1, tone(base, -0.25))
+            t.set(jx + 1, y0 + 1, tone(base, -0.25))
+    beam, beam_hi, beam_lo = tone(WOOD[1], -0.15), tone(WOOD[2], 0.3), tone(WOOD[0], -0.35)
+    if not mask & 1:  # north edge
+        t.hline(0, 15, 0, beam_hi)
+        t.hline(0, 15, 1, beam)
+    if not mask & 4:  # south fascia and its shadow
+        t.hline(0, 15, 13, beam)
+        t.hline(0, 15, 14, beam_lo)
+        t.hline(0, 15, 15, beam_lo)
+    if not mask & 8:  # west stringer
+        t.vline(0, 0, 15, beam_hi)
+        t.vline(1, 0, 15, beam)
+    if not mask & 2:  # east stringer
+        t.vline(14, 0, 15, beam)
+        t.vline(15, 0, 15, beam_lo)
+    for ox, oy, need in ((0, 0, 1 | 8), (13, 0, 1 | 2), (0, 12, 4 | 8), (13, 12, 4 | 2)):
+        if not mask & need & (1 | 4) and not mask & need & (2 | 8):  # open corner: post
+            t.rect(ox, oy, 3, 4, beam)
+            t.hline(ox, ox + 2, oy, beam_hi)
+            t.vline(ox + 2, oy + 1, oy + 3, beam_lo)
     return t
 
 

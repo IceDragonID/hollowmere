@@ -405,7 +405,7 @@ function Renderer.animate(now: number)
 		if fv.view.Visible and (swayChanged or f.frameTime) then
 			local n = SpriteView.frameCount(f.sprite)
 			if n > 1 then
-				local step = if f.frameTime then math.floor(now / f.frameTime) else sway + f.x * 3 + f.y
+				local step = if f.frameTime then math.floor(now / f.frameTime) else sway + math.floor(f.x * 3 + f.y)
 				local frame = step % n + 1
 				if fv.frame ~= frame then -- fast features (fountains) only update on a new frame
 					fv.frame = frame
