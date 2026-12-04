@@ -6,7 +6,7 @@
 return {
 	Main = "rbxassetid://76188295442928", -- tiles, objects, items, HUD
 	Buildings = "rbxassetid://76183259313101", -- farmhouse, shops, houses
-	Farming = "rbxassetid://105679251157746", -- soil, crop stages, sprinklers, scarecrows, tool tiers (set after upload)
+	Farming = "rbxassetid://117706600776033", -- soil, crop stages, sprinklers, scarecrows, tool tiers (set after upload)
 	Interiors = "rbxassetid://124982049118036", -- shop interiors, economy icons, UI skins
 	Characters = "rbxassetid://126588277905933", -- layered player parts
 }

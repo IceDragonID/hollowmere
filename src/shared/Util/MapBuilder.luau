@@ -182,6 +182,19 @@ function MapBuilder.tree(self: Builder, x: number, y: number, kind: string?)
 	self:feature(Trees.canopy(k, x, y) :: any)
 end
 
+-- What lives in this map's water (Phase 8). `default` covers every water
+-- tile; fishZone() carves out rectangles of another kind.
+function MapBuilder.fishing(self: Builder, default: string)
+	self.map.fishing = { default = default, zones = {} }
+end
+
+function MapBuilder.fishZone(self: Builder, x: number, y: number, w: number, h: number, kind: string)
+	if not self.map.fishing then
+		self.map.fishing = { default = "pond", zones = {} }
+	end
+	table.insert((self.map.fishing :: any).zones, { x = x, y = y, w = w, h = h, kind = kind })
+end
+
 -- Smooth value noise in [0, 1] for organic shapes (forest edges, meadows).
 function MapBuilder.noise(self: Builder, x: number, y: number, scale: number): number
 	local seed = self.map.width * 31 + self.map.height

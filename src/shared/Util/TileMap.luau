@@ -51,6 +51,9 @@ export type Map = {
 	interactables: { Interactable },
 	lights: { Light },
 	npcPaths: { [string]: { { number } } },
+	-- What kind of fish live in this map's water (Phase 8): a default plus
+	-- rectangles that override it (a river crossing a farm with a pond).
+	fishing: { default: string, zones: { { x: number, y: number, w: number, h: number, kind: string } } }?,
 }
 
 local TileMap = {}
@@ -172,6 +175,45 @@ function TileMap.warpAt(map: Map, tx: number, ty: number): (number?, Warp?)
 		end
 	end
 	return nil, nil
+end
+
+-- The kind of water at a tile for fishing ("ocean", "river", "pond"...), or
+-- nil if it isn't fishable water.
+function TileMap.waterKind(map: Map, x: number, y: number): string?
+	if not TileMap.inBounds(map, x, y) then
+		return nil
+	end
+	local def = Tiles.def("Ground", map.ground[TileMap.index(map, x, y)])
+	if not def or not def.water then
+		return nil
+	end
+	local f = map.fishing
+	if not f then
+		return "pond"
+	end
+	for _, z in f.zones do
+		if x >= z.x and x < z.x + z.w and y >= z.y and y < z.y + z.h then
+			return z.kind
+		end
+	end
+	return f.default
+end
+
+-- How far a water tile is from the nearest bank (0 = touching land), up to 4.
+function TileMap.waterDepth(map: Map, x: number, y: number): number
+	for d = 1, 4 do
+		for dy = -d, d do
+			for dx = -d, d do
+				if math.max(math.abs(dx), math.abs(dy)) == d and TileMap.inBounds(map, x + dx, y + dy) then
+					local def = Tiles.def("Ground", map.ground[TileMap.index(map, x + dx, y + dy)])
+					if not def or not def.water then
+						return d - 1
+					end
+				end
+			end
+		end
+	end
+	return 4
 end
 
 -- A well or fountain within `r` tiles of a tile (water sources for the can).

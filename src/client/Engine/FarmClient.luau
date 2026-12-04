@@ -338,7 +338,7 @@ end
 -- Use the selected item (tool, seed or fertilizer) on a tile. Returns true if
 -- farming handled it.
 function FarmClient.use(item: Items.Item, tx: number, ty: number): boolean
-	if not (item.tool or item.crop or item.fertilizer or item.tapper or Trees.forItem(item.id)) then
+	if not (item.tool or item.crop or item.fertilizer or item.tapper or item.crabPot or item.bait or Trees.forItem(item.id)) then
 		return false
 	end
 	local tool = item.tool
@@ -369,7 +369,7 @@ end
 
 -- Interact on a crop, forage, berry bush or tree trunk: the server works out
 -- what that means (harvest, pick up, pick berries, shake, empty a tapper).
-local HANDS = { Crop_ = true, Forage = true, Bush_ = true }
+local HANDS = { Crop_ = true, Forage = true, Bush_ = true, CrabPo = true }
 function FarmClient.harvestAt(map: TileMap.Map, tx: number, ty: number): boolean
 	local def = Tiles.def("Objects", TileMap.get(map, "objects", tx, ty))
 	if def and (HANDS[string.sub(def.name, 1, 5)] or HANDS[string.sub(def.name, 1, 6)] or Trees.isTrunk(def.name)) then

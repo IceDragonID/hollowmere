@@ -333,6 +333,9 @@ local function useTool(player: Player, item: Items.Item, tx: number, ty: number,
 	end
 	local tool = item.tool :: { kind: string, tier: number }
 	local kind = tool.kind
+	if kind == "FishingRod" then
+		return -- rods cast through FishingService
+	end
 	local level = math.clamp(math.floor(charge), 0, tool.tier - 1)
 	if kind ~= "Hoe" and kind ~= "WateringCan" then
 		level = 0 -- only the hoe and can charge

@@ -34,6 +34,7 @@ for _, x in { 6, 15, 44, 53 } do
 end
 
 ------------------------------------------------------------------ sea
+b:fishing("ocean") -- the sea and the tide pools
 for x = 0, W - 1 do
 	local shore = 24 + math.floor(b:noise(x, 50, 9) * 2)
 	b:fill("Ground", "Water", x, shore, 1, H - shore)

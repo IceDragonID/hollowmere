@@ -4,7 +4,7 @@
 
 local Config = {}
 
-Config.Version = "0.7.0-phase7"
+Config.Version = "0.8.0-phase8"
 
 -- Developers who can open the debug panel outside Studio. In Studio every
 -- user gets it so playtests work. The server re-checks every command.
@@ -88,6 +88,27 @@ Config.Energy = {
 	WakeLate = 0.75, -- went to bed after midnight
 	WakeExhausted = 0.5, -- went to bed with energy <= 0
 	WakePassedOut = 0.5, -- passed out at 2 AM
+}
+
+-- Fishing (Phase 8). Rod tiers: 1 Bamboo, 2 Fiberglass, 5 Starfall.
+Config.Fishing = {
+	CastEnergy = 4,
+	CastRange = { [1] = 4, [2] = 5, [5] = 6 }, -- furthest cast in tiles by rod tier
+	ChargeTime = 1.1, -- seconds to a full-power cast
+	BiteWait = { 2.5, 11 }, -- seconds before a bite, before bait
+	BiteWindow = 1.25, -- seconds to hook a bite after the "!"
+	-- Minigame (bar is 1.0 tall; the client runs it, the server checks time)
+	BarSize = { [1] = 0.26, [2] = 0.29, [5] = 0.32 },
+	CorkBonus = 0.06,
+	Gravity = 1.9, -- catch bar fall acceleration (bar heights / s^2)
+	Lift = 3.4, -- upward acceleration while holding
+	FillRate = 0.30, -- progress per second with the fish in the bar
+	DrainRate = 0.22, -- per second when it escapes the bar
+	TrapDrain = 0.5, -- Trap Bobber multiplies the drain by this
+	StartProgress = 0.3,
+	TreasureFill = 0.55, -- treasure progress per second in the bar
+	TackleBite = 0.75, -- Spinner multiplies the wait
+	CuriousRare = 1.8, -- Curiosity Lure multiplies rare fish weight
 }
 
 Config.Farming = {

@@ -28,6 +28,10 @@ export type Item = {
 	crop: string?, -- for seeds: the crop id they grow (Phase 4)
 	fertilizer: boolean?, -- worked into tilled soil (Config.Farming.Fertilizers)
 	tapper: boolean?, -- attaches to a grown wild tree (Phase 7)
+	bait: { bite: number, rare: number?, double: number? }?, -- fishing bait (Phase 8)
+	tackle: { kind: string, uses: number }?, -- Starfall Rod tackle (Phase 8)
+	crabPot: boolean?, -- placed in water by the bank (Phase 8)
+	fish: boolean?, -- a fish from Fish.luau
 }
 
 local Items = {}
@@ -56,6 +60,11 @@ local CATEGORY_COLORS: { [string]: Color3 } = {
 	Fertilizer = Color3.fromRGB(140, 110, 80),
 	Artisan = Color3.fromRGB(200, 140, 60),
 	Artifact = Color3.fromRGB(170, 150, 120),
+	Fish = Color3.fromRGB(90, 150, 200),
+	Bait = Color3.fromRGB(150, 110, 90),
+	Tackle = Color3.fromRGB(120, 140, 170),
+	Fishing = Color3.fromRGB(100, 140, 130),
+	Trash = Color3.fromRGB(120, 120, 110),
 }
 
 local byId: { [string]: Item } = {}
@@ -84,6 +93,10 @@ local function add(raw: { [string]: any })
 		crop = raw.crop,
 		fertilizer = raw.fertilizer,
 		tapper = raw.tapper,
+		bait = raw.bait,
+		tackle = raw.tackle,
+		crabPot = raw.crabPot,
+		fish = raw.fish,
 	}
 	byId[item.id] = item
 	table.insert(list, item)
@@ -120,6 +133,23 @@ for _, c in require(ReplicatedStorage.ItemData.Crops) :: any do
 end
 for _, e in require(ReplicatedStorage.ItemData.Basics) :: any do
 	add(e)
+end
+for _, e in require(ReplicatedStorage.ItemData.Fishing) :: any do
+	add(e)
+end
+-- Fish (Phase 8): one item per fish in Fish.luau. Edible, with quality.
+for _, f in (require(ReplicatedStorage.Fish) :: any).all() do
+	add({
+		id = f.id,
+		name = f.name,
+		category = "Fish",
+		price = f.price,
+		description = f.description,
+		quality = true,
+		edible = if f.legendary then nil else { math.clamp(math.floor(f.price / 3) + 8, 10, 90), math.clamp(math.floor(f.price / 7) + 4, 5, 40) },
+		fish = true,
+		stack = if f.legendary then 1 else nil,
+	})
 end
 table.sort(list, function(a, b)
 	return a.id < b.id

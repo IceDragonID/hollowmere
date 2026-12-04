@@ -18,6 +18,7 @@ local SOUTH_EXIT = { x = 33, y = H - 4, w = 4, h = 4 }
 local SW_EXIT = { x = 0, y = 40, w = 4, h = 3 }
 
 ------------------------------------------------------------------ river
+b:fishing("river")
 -- Surveyed bank positions at the headwater, bridges and southern estuary.
 local banks = {{0,47,54},{5,52,57},{10,55,60},{13,53,59},{18,52,57},
 	{23,55,59},{28,53,58},{34,53,59},{39,49,55},{44,45,53},{49,42,55}}

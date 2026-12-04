@@ -13,6 +13,7 @@ local NORTH_EXIT = { x = 30, y = 0, w = 3, h = 4 }
 local EAST_EXIT = { x = W - 4, y = 10, w = 4, h = 3 }
 
 ------------------------------------------------------------------ river + bridge
+b:fishing("river")
 for y = 0, H - 1 do
 	local x = 12 + math.floor(math.sin(y / 6) * 2 + 0.5)
 	b:fill("Ground", "Water", x, y, 4 + (if y > 35 then 1 else 0), 1)

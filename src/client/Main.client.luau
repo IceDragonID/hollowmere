@@ -28,6 +28,7 @@ local Interactions = require(Engine.Interactions)
 local ClientInventory = require(Engine.ClientInventory)
 local ObjectsClient = require(Engine.ObjectsClient)
 local FarmClient = require(Engine.FarmClient)
+local FishingClient = require(Engine.FishingClient)
 local Items = require(ReplicatedStorage.Items)
 local Theme = require(UI.Theme)
 local MessageBox = require(UI.MessageBox)
@@ -120,6 +121,7 @@ ClientInventory.init()
 ObjectsClient.init()
 FarmClient.init()
 MessageBox.init(uiGui)
+FishingClient.init(uiGui)
 HUD.init(uiGui)
 Tooltip.init(uiGui)
 Held.init(uiGui)
@@ -277,6 +279,11 @@ Input.Use:Connect(function(pos: Vector2?)
 	if objName and PLACEABLE[objName] then
 		-- Chests, sprinklers and scarecrows go back into the backpack.
 		ClientInventory.act("pickupObject", tx, ty)
+		return
+	end
+	-- Rods cast a line (Phase 8).
+	if FishingClient.isRod(item) then
+		FishingClient.start(item :: Items.Item)
 		return
 	end
 	-- Tools, seeds and fertilizer (Phase 4).

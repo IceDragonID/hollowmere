@@ -35,6 +35,8 @@
 --   ShipUpdate     S->C  { items, value } what is in your bin tonight
 --   SaveAction     C->S  ("list") / ("new", slot, form) / ("load", slot) / ("join", form)
 --   SaveUpdate     S->C  { mode = host | wait | farmhand | playing | error, ... }
+--   FishAction     C->S  ("cast", tx, ty) / ("hook") / ("result", caught, perfect, treasure) / ("cancel")
+--   FishEvent      S->C  ("cast"|"bite"|"missed"|"caught"|"escaped"|"cancel", ...)
 --   TreeFX         S->C  (mapId, x, y, "chop" | "shake" | "fall") tree trunk at x, y
 
 local RunService = game:GetService("RunService")
@@ -73,6 +75,8 @@ local NAMES = {
 	"TreeFX",
 	"WaterAction",
 	"WaterFX",
+	"FishAction",
+	"FishEvent",
 }
 
 local FOLDER = "RemoteEvents"

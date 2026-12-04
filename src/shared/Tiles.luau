@@ -163,6 +163,10 @@ do
 	end
 end
 
+-- Crab pots (Phase 8), sitting in the water by the bank.
+table.insert(Layers.Objects, { name = "CrabPot", sprite = "CrabPot", solid = true })
+table.insert(Layers.Objects, { name = "CrabPotFull", sprite = "CrabPotFull", solid = true })
+
 local byName: { [string]: { [string]: number } } = {}
 for layer, list in Layers do
 	local map = {}

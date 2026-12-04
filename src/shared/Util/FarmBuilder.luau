@@ -89,7 +89,9 @@ return function(layout: string)
 			end
 		end
 	end
+	b:fishing("pond")
 	if layout == "Riverside" then
+		b:fishZone(0, 18, 18, H - 18, "river")
 		-- A river enters below the plateau and runs south off the map.
 		for y = 18, H - 1 do
 			local cx = 11 + math.floor(math.sin(y / 6) * 2.5 + 0.5)

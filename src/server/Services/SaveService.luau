@@ -31,6 +31,7 @@ local TreeService = require(script.Parent.TreeService)
 local ForageService = require(script.Parent.ForageService)
 local ShopService = require(script.Parent.ShopService)
 local ShippingService = require(script.Parent.ShippingService)
+local FishingService = require(script.Parent.FishingService)
 local DebugService = require(script.Parent.DebugService)
 
 local SaveService = {}
@@ -170,6 +171,7 @@ local function exportProfile(player: Player): { [string]: any }?
 	prof.can = player:GetAttribute("CanWater") or prof.can
 	prof.forge = ShopService.export(player)
 	prof.bin = ShippingService.export(player)
+	prof.fishing = FishingService.export(player) or prof.fishing
 	return prof
 end
 
@@ -187,6 +189,7 @@ local function applyProfile(player: Player, prof: { [string]: any })
 	end
 	ShopService.import(player, prof.forge)
 	ShippingService.import(player, prof.bin)
+	FishingService.import(player, prof.fishing)
 end
 
 local function summary(data: any): { [string]: any }
@@ -217,6 +220,7 @@ function SaveService.save(reason: string): boolean
 	data.tiles = FarmTiles.export()
 	data.soil = FarmService.export()
 	data.trees = TreeService.export()
+	data.legends = FishingService.exportWorld()
 	data.saves = (data.saves or 0) + 1
 	data.savedAt = os.time()
 	local key = farmKey(s.hostId, s.slot)
@@ -264,6 +268,7 @@ local function begin(hostId: number, slot: number, data: any)
 	FarmTiles.import(data.tiles)
 	TreeService.import(data.trees)
 	ObjectService.import(data.objects)
+	FishingService.importWorld(data.legends)
 	placePet(data)
 	if not data.tiles then -- a brand-new farm: the first morning's forage
 		ForageService.morning(WorldState.date)
@@ -393,6 +398,7 @@ local function reloadFromSave(): boolean
 	FarmTiles.import(data.tiles)
 	TreeService.import(data.trees)
 	ObjectService.import(data.objects)
+	FishingService.importWorld(data.legends)
 	for _, p in Players:GetPlayers() do
 		local prof = data.players[tostring(p.UserId)]
 		if prof then

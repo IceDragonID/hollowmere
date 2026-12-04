@@ -31,6 +31,7 @@ import plaza  # noqa: E402
 import doors  # noqa: E402
 import pets  # noqa: E402
 import trees  # noqa: E402
+import fish_art  # noqa: E402
 from pixel import Img, load_png  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -183,6 +184,10 @@ add("Item_StarfallPan", item_icons._finish(item_icons.tool_art.tool_icon("Pan", 
 # Phase 9 mining explosives (replaces bombs in the design doc)
 for _name in ("DynamiteStick", "DynamiteBundle", "BlastingCharge"):
     add("Item_" + _name, item_icons.tool_art.tool_icon(_name))
+
+# Phase 8: fish, crab pot catches, trash, bait, tackle, crab pots, bobber.
+for name, img in fish_art.all_fishing(ROOT):
+    add(name, img)
 
 # ---------------------------------------------------------------- Interiors sheet
 # Phase 5: shop walls/floors/furniture, economy icons, and the 9-slice UI skins.
