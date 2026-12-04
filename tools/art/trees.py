@@ -24,7 +24,7 @@ FRUIT = {
     "Apricot": ("#f0a040", 1.8, "round"),
     "Peach": ("#f49a80", 2.0, "round"),
     "Orange": ("#f08a20", 2.0, "round"),
-    "Fig": ("#6a3a6a", 1.8, "drop"),
+    "Fig": ("#9a4c9a", 1.8, "drop"),
     "Apple": ("#d83a2a", 2.0, "round"),
     "Pomegranate": ("#b0203a", 2.1, "crown"),
     "Plum": ("#6a3a9a", 1.8, "round"),
@@ -286,23 +286,298 @@ def _fruit(t, x, y, color, r, shape):
         t.set(x, int(y - r), "#6a4a2a")  # stem nub
 
 
+# Fruit trees: each species has its own silhouette - a few rounded leaf
+# puffs on visible branching limbs - its own leaf and bark colours, and its
+# fruit drawn large so you can count how many are ready (1, 2 or 3).
+#   leaf, bark (light, mid, dark), puffs (cx, cy, rx, ry), limbs, fruit spots
+FRUIT_LOOK = {
+    "Cherry": ("#7ea068", ("#8a5644", "#6a3e30", "#4a281e"),
+               [(13, 21, 7, 5), (21, 12, 8, 6), (33, 13, 8, 6), (38, 23, 7, 5), (25, 21, 7, 5)],
+               [(24, 33, 14, 22), (24, 33, 21, 14), (24, 31, 33, 15), (25, 32, 38, 24)],
+               [(12, 28), (37, 30), (31, 21)]),
+    "Apricot": ("#a8b850", ("#8a6040", "#6e4a30", "#4e3420"),
+                [(12, 22, 7, 5), (20, 13, 8, 6), (32, 12, 8, 6), (37, 22, 7, 5), (24, 22, 7, 5)],
+                [(24, 33, 12, 23), (24, 33, 20, 14), (24, 31, 32, 13), (25, 32, 37, 23)],
+                [(11, 28), (33, 18), (37, 28)]),
+    "Peach": ("#6a9c78", ("#8a5a44", "#6c4232", "#4c2c20"),
+              [(11, 21, 7, 4), (19, 11, 7, 4), (32, 10, 7, 4), (37, 21, 7, 4)],
+              [(24, 34, 11, 22), (24, 34, 19, 12), (24, 32, 32, 11), (25, 33, 37, 22)],
+              [(12, 26), (31, 15), (37, 26)]),
+    "Orange": ("#3e8c5c", ("#7c6448", "#5e4a34", "#3e3022"),
+               [(24, 10, 9, 7), (14, 17, 8, 7), (34, 17, 8, 7), (11, 27, 7, 6), (37, 27, 7, 6),
+                (19, 27, 8, 6), (30, 27, 8, 6), (24, 20, 9, 7)],
+               [(24, 34, 18, 26), (24, 34, 30, 26)],
+               [(12, 31), (33, 13), (35, 32)]),
+    "Fig": ("#86a66a", ("#b4a892", "#968a76", "#6c6252"),
+            [(10, 22, 6, 5), (18, 11, 7, 5), (31, 11, 7, 5), (39, 21, 6, 4)],
+            [(24, 34, 10, 23), (24, 34, 18, 12), (24, 31, 31, 12), (25, 32, 39, 22), (17, 26, 9, 27)],
+            [(9, 29), (19, 18), (39, 27)]),
+    "Apple": ("#9cba50", ("#8a5e3c", "#6c462c", "#4c301e"),
+              [(16, 13, 8, 6), (30, 12, 9, 6), (12, 22, 8, 6), (36, 22, 8, 6), (24, 23, 9, 6), (24, 15, 8, 6)],
+              [(24, 34, 14, 25), (24, 34, 34, 25)],
+              [(11, 27), (31, 17), (36, 28)]),
+    "Pomegranate": ("#6e9c52", ("#8a5c40", "#6c442e", "#4c2e1e"),
+                    [(12, 22, 6, 4), (18, 13, 6, 5), (28, 10, 6, 5), (36, 17, 6, 4), (25, 21, 6, 4)],
+                    [(24, 34, 12, 23), (24, 34, 18, 14), (24, 32, 28, 11), (25, 32, 36, 18), (24, 30, 25, 22)],
+                    [(11, 28), (28, 17), (37, 24)]),
+    "Plum": ("#5a948a", ("#6c4c48", "#523836", "#382624"),
+             [(17, 14, 7, 6), (29, 10, 8, 6), (36, 19, 7, 6), (13, 25, 6, 5), (26, 21, 8, 6)],
+             [(24, 34, 14, 26), (24, 34, 17, 15), (24, 31, 29, 11), (25, 32, 36, 20)],
+             [(12, 30), (33, 15), (37, 27)]),
+}
+
+
+def _limb(t, x0, y0, x1, y1, bark, width=2):
+    """A branch, thick at the base and thinning toward the puff."""
+    light, mid, dark = bark
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for k in range(n + 1):
+        x = round(x0 + (x1 - x0) * k / n)
+        y = round(y0 + (y1 - y0) * k / n)
+        w = width if k < n * 0.6 else 1
+        t.set(x, y, mid)
+        if w > 1:
+            t.set(x + 1, y, dark)
+            t.set(x - 1, y, light) if k < n * 0.3 else None
+
+
+def _puff(t, cx, cy, rx, ry, rmp, rng):
+    """A rounded leaf clump: dark underside, mid body, lit top-left, and a few
+    leaf-curl marks."""
+    t.ellipse(cx, cy, rx, ry, rmp[0])
+    t.ellipse(cx - 0.4, cy - 0.6, rx - 0.8, ry - 0.9, rmp[1])
+    t.ellipse(cx - rx * 0.2, cy - ry * 0.28, rx * 0.72, ry * 0.62, rmp[2])
+    t.ellipse(cx - rx * 0.35, cy - ry * 0.45, rx * 0.36, ry * 0.3, rmp[3])
+    for _ in range(max(2, int(rx * ry / 12))):  # leaf curls
+        x = int(cx + rng.uniform(-rx, rx) * 0.6)
+        y = int(cy + rng.uniform(-ry, ry) * 0.5)
+        if t.get(x, y) and t.get(x + 1, y):
+            t.set(x, y, rmp[1])
+            t.set(x + 1, y - 1, rmp[1])
+    t.set(int(cx - rx * 0.45), int(cy - ry * 0.6), rmp[4])
+
+
+def _big_fruit(t, kind, x, y):
+    color, _, shape = FRUIT[kind]
+    rim = tone(color, -0.8)
+    hi = tone(color, 0.65)
+    dark = tone(color, -0.35)
+    if shape == "pair":  # two cherries on joined stems
+        for ox in (-2, 2):
+            t.set(x + ox // 2, y - 3, "#5a3a22")
+            t.set(x + ox // 2 * 2 // 2, y - 2, "#5a3a22")
+        t.set(x, y - 4, "#5a3a22")
+        for ox in (-2, 2):
+            t.ellipse(x + ox, y + 0.5, 2.6, 2.6, rim)
+            t.ellipse(x + ox, y + 0.5, 1.8, 1.8, color)
+            t.set(x + ox - 1, y, hi)
+        return
+    if shape == "drop":  # figs and the like: long, narrow at the stem
+        t.ellipse(x, y + 0.5, 2.6, 3.8, rim)
+        t.ellipse(x, y + 0.5, 1.8, 3.0, color)
+        t.vline(x + 1, y, y + 3, dark)
+        t.set(x - 1, y - 1, hi)
+        t.set(x, y - 3, "#5a6a32")
+        return
+    rx, ry = (2.5, 3.2) if kind == "Plum" else (3.0, 3.0)
+    t.ellipse(x, y, rx + 0.9, ry + 0.9, rim)
+    t.ellipse(x, y, rx, ry, color)
+    t.ellipse(x + 0.6, y + 0.7, rx * 0.6, ry * 0.6, dark)
+    t.ellipse(x - 0.3, y - 0.2, rx * 0.55, ry * 0.55, color)
+    t.set(x - 1, y - 1, hi)
+    t.set(x - 2, y, hi)
+    if shape == "crown":  # pomegranate's frilled calyx at the bottom
+        for dx in (-1, 0, 1):
+            t.set(x + dx, y + 4, rim)
+        t.set(x - 1, y + 5, rim)
+        t.set(x + 1, y + 5, rim)
+    elif kind == "Apple":
+        t.vline(x, y - 4, y - 3, "#5a3a22")
+        t.set(x + 1, y - 4, "#6a9c3a")
+    elif kind == "Peach":
+        t.vline(x + 1, y - 2, y + 2, dark)  # the cleft
+    else:
+        t.set(x, y - 4, "#5a6a32")
+
+
 def fruit_top(kind, n):
-    """Fruit-tree canopy: rounder and lighter than an oak, pale bark, with
-    3*n fruit hanging on its lit side."""
+    """Fruit-tree canopy, 48x48, carrying n fruit (0..3)."""
     t = Img(48, 48)
-    rng = random.Random(len(kind) * 7)
-    for y in range(34, 48):
+    rng = random.Random(len(kind) * 7 + ord(kind[0]))
+    leaf, bark, puffs, limbs, spots = FRUIT_LOOK[kind]
+    d = 7  # crowns sit low so the trunk stays short
+    puffs = [(x, y + d, rx, ry) for x, y, rx, ry in puffs]
+    limbs = [(a, b + d, c, e + d) for a, b, c, e in limbs]
+    spots = [(x, y + d) for x, y in spots]
+    rmp = ramp(leaf, 5)
+    light, mid, dark = bark
+    for y in range(33 + d, 48):  # trunk
         for x in range(22, 26):
-            t.set(x, y, "#c09468" if x < 23 else "#a07448" if x < 25 else "#7a5434")
-    clusters = [(24, 11, 10), (13, 17, 9), (35, 17, 9), (24, 22, 12), (11, 27, 8), (37, 27, 8),
-                (18, 32, 9), (30, 32, 9), (24, 30, 11)]
-    clusters = [(x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.8, 0.8), r) for x, y, r in clusters]
-    features._clusters(t, clusters, FAMILY_LEAF["Fruit"], len(kind) * 13)
-    color, r, shape = FRUIT[kind]
-    for x, y in FRUIT_SPOTS[: 3 * n]:
-        _fruit(t, x, y, color, r, shape)
+            t.set(x, y, light if x < 23 else mid if x < 25 else dark)
+    for x0, y0, x1, y1 in limbs:
+        _limb(t, x0, y0, x1, y1, bark)
+    for cx, cy, rx, ry in sorted(puffs, key=lambda p: p[1]):
+        _puff(t, cx, cy, rx, ry, rmp, rng)
+    t.outline_colored(-1.1)
+    for x, y in spots[:n]:
+        _big_fruit(t, kind, x, y)
+    return t
+
+
+# ---------------------------------------------------------------- new wild species
+
+def birch_top():
+    """Silver birch: a tall, airy crown of small yellow-green clumps over a
+    white trunk with dark marks."""
+    t = Img(48, 48)
+    rng = random.Random(77)
+    white = ("#f2efe2", "#d6d2c2", "#a8a496")
+    for y in range(26, 48):
+        for x in range(22, 26):
+            f = (x - 22) / 3
+            t.set(x, y, white[0] if f < 0.3 else white[1] if f < 0.7 else white[2])
+    for y, x0 in [(29, 22), (33, 24), (37, 22), (41, 23), (45, 24)]:
+        t.set(x0, y, "#3a3632")
+        t.set(x0 + 1, y, "#3a3632")
+    for i in range(7):  # slender branches
+        t.set(21 - i // 2, 26 - i, "#8a8478")
+        t.set(26 + i // 2, 24 - i, "#6a665c")
+    clusters = [(24, 6, 6), (17, 10, 6), (31, 10, 6), (24, 13, 7), (13, 17, 6), (35, 17, 6),
+                (20, 19, 7), (29, 19, 7), (16, 25, 6), (32, 25, 6), (24, 25, 7), (24, 31, 5)]
+    clusters = [(x + rng.uniform(-1, 1), y + rng.uniform(-0.8, 0.8), r) for x, y, r in clusters]
+    features._clusters(t, clusters, "#8cbc4a", 77)
+    for _ in range(14):  # gaps of sky through the airy crown
+        x, y = rng.randint(12, 36), rng.randint(6, 28)
+        if t.get(x, y):
+            t.set(x, y, None)
     t.outline_colored(-1.1)
     return t
+
+
+def willow_top():
+    """River willow: a soft dome with long curtains of leaves hanging down."""
+    t = Img(48, 48)
+    rng = random.Random(55)
+    rmp = ramp("#6c9e48", 5)
+    for y in range(30, 48):
+        for x in range(21, 27):
+            t.set(x, y, BARK[3] if x < 23 else BARK[2] if x < 25 else BARK[1])
+    # back curtain (darker), then the dome, then the front curtain
+    for x in range(5, 44, 2):
+        top = 14 + int(abs(x - 24) * 0.25)
+        end = 34 + rng.randint(-3, 5) - int(abs(x - 24) * 0.1)
+        for y in range(top, end):
+            t.set(x, y, rmp[1] if (y + x) % 5 else rmp[0])
+    clusters = [(24, 9, 10), (13, 14, 9), (35, 14, 9), (24, 17, 11), (8, 21, 7), (40, 21, 7)]
+    features._clusters(t, clusters, "#6c9e48", 55)
+    for x in range(4, 45, 2):
+        if 21 <= x <= 26 and x % 4:
+            continue  # let the trunk show through the middle
+        top = 18 + int(abs(x - 24) * 0.3)
+        end = 38 + rng.randint(-4, 5) - int(abs(x - 24) * 0.15)
+        for y in range(top, end):
+            c = rmp[3] if (y - top) % 4 == 0 else rmp[2]
+            t.set(x, y, c)
+            if (y - top) % 4 == 2:
+                t.set(x + 1, y, rmp[4])
+        t.set(x, end, rmp[1])
+    t.outline_colored(-1.1)
+    return t
+
+
+def blossom_top():
+    """Blossom maple: a maple crown covered in pink flowers."""
+    t = Img(48, 48)
+    rng = random.Random(91)
+    for y in range(36, 48):
+        for x in range(21, 27):
+            t.set(x, y, "#8a5a50" if x < 23 else "#6a4038" if x < 25 else "#4a2c28")  # matches TreeTrunk_Blossom
+    clusters = [(24, 10, 10), (13, 16, 10), (35, 16, 10), (24, 21, 12), (9, 27, 9), (39, 27, 9),
+                (17, 32, 11), (31, 32, 11), (24, 38, 9), (24, 28, 12)]
+    clusters = [(x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), r) for x, y, r in clusters]
+    features._clusters(t, clusters, "#e08aa6", 91)
+    for _ in range(40):  # open flowers and a few green leaves showing through
+        x, y = rng.randint(4, 44), rng.randint(2, 40)
+        if t.get(x, y):
+            if rng.random() < 0.75:
+                t.set(x, y, "#fff0f2")
+                if t.get(x + 1, y):
+                    t.set(x + 1, y, "#f8c8d4")
+            else:
+                t.set(x, y, "#6a9a48")
+    t.outline_colored(-1.1)
+    return t
+
+
+def cedar_top():
+    """Wind cedar: dark, layered shelves of needles swept to one side, each
+    shelf fed by a visible limb, over a red-brown trunk. 48x64 like the pine."""
+    t = Img(48, 64)
+    rng = random.Random(63)
+    rmp = ramp("#2c6a5c", 5)
+    red = ("#a8644a", "#84482f", "#5c301e")
+    for y in range(8, 64):
+        for x in range(22, 26):
+            f = (x - 22) / 3
+            t.set(x, y, red[0] if f < 0.3 else red[1] if f < 0.7 else red[2])
+    shelves = [(26, 8, 8, 5), (20, 15, 13, 6), (29, 23, 15, 6), (19, 31, 17, 6), (28, 40, 18, 7), (23, 49, 19, 6)]
+    for cx, cy, rw, rh in shelves:  # limb from the trunk out under the shelf
+        side = 1 if cx > 24 else -1
+        for i in range(abs(cx - 24) + rw // 2):
+            t.set(24 + side * i, cy + rh - 2 - i // 6, red[1])
+    for cx, cy, rw, rh in shelves:
+        for y in range(cy - rh, cy + rh + 1):
+            for x in range(cx - rw, cx + rw + 1):
+                dx, dy = (x + 0.5 - cx) / rw, (y + 0.5 - cy) / rh
+                # flat top, ragged drooping underside
+                if dy < 0 and dx * dx + (dy * 1.4) ** 2 > 1:
+                    continue
+                if dy >= 0 and dx * dx + dy * dy > 1 - rng.uniform(0, 0.25):
+                    continue
+                lit = -dx * 0.6 - dy * 0.9 + rng.uniform(-0.45, 0.45)
+                c = rmp[0] if dy > 0.5 else rmp[1] if lit < -0.2 else rmp[2] if lit < 0.35 else rmp[3] if lit < 0.8 else rmp[4]
+                t.set(x, y, c)
+        for x in range(cx - rw + 1, cx + rw, 2):  # needle fringe hanging off the shelf
+            if t.get(x, cy + rh - 1):
+                t.set(x, cy + rh, rmp[0] if x % 4 else rmp[1])
+    t.outline_colored(-1.1)
+    return t
+
+
+# ---------------------------------------------------------------- trunk tiles
+
+def trunk_tile(bark, marks=None, roots=None, x0=6, x1=9):
+    """A 16x16 trunk tile in a species' own bark (light, mid, dark). Its
+    columns line up exactly with the trunk drawn at the bottom of the canopy
+    (canopy x 22..25 -> tile x 6..9) so the tree reads as one piece."""
+    light, mid, dark = bark
+    roots = roots or mid
+    t = Img(16, 16)
+    for y in range(0, 13):
+        for x in range(x0, x1 + 1):
+            f = (x - x0) / max(1, x1 - x0)
+            t.set(x, y, light if f < 0.3 else mid if f < 0.7 else dark)
+    for x, y, c in [(x0 - 1, 11, light), (x0 - 2, 12, roots), (x0 - 1, 12, light), (x1 + 1, 11, dark),
+                    (x1 + 1, 12, dark), (x1 + 2, 12, dark), (x0 - 3, 13, dark), (x0 - 2, 13, roots),
+                    (x0, 13, roots), (x1, 13, dark), (x1 + 2, 13, dark), (x1 + 3, 13, dark)]:
+        t.set(x, y, c)
+    for x, y in marks or []:
+        t.set(x, y, "#3a3632")
+        t.set(x + 1, y, "#3a3632")
+    t.outline_colored(-1.0)
+    ground_shadow(t, 8, 14.5, 7, 1.8)
+    return t
+
+
+TRUNKS = {
+    "TreeTrunk_Birch": (("#f2efe2", "#d6d2c2", "#a8a496"), [(6, 2), (8, 5), (6, 8), (7, 11)], "#c8c4b4"),
+    "TreeTrunk_Cedar": (("#a8644a", "#84482f", "#5c301e"), None, None),
+    "TreeTrunk_Pine": ((BARK[3], BARK[2], BARK[1]), None, None),
+    "TreeTrunk_Blossom": (("#8a5a50", "#6a4038", "#4a2c28"), None, None),
+    "TreeTrunk_Mahogany": (("#9a5034", "#7a3a26", "#5a2a1c"), None, None),
+}
+for _kind, _look in FRUIT_LOOK.items():
+    TRUNKS["TreeTrunk_" + _kind] = (_look[1], None, None)
 
 
 def all_trees():
@@ -318,6 +593,13 @@ def all_trees():
     yield "Bush_Blackberry", [berry_bush("#3a2050", 5)], "still"
     m = mahogany_top()
     yield "MahoganyTop", [m, features.sway(m, 16)], "frames"
+    for name, img in (("BirchTop", birch_top()), ("WillowTop", willow_top()), ("BlossomTop", blossom_top())):
+        yield name, [img, features.sway(img, 16)], "frames"
+    c = cedar_top()
+    yield "CedarTop", [c, features.sway(c, 14)], "frames"
+    for name, (bark, marks, roots) in TRUNKS.items():
+        wide = name in ("TreeTrunk_Blossom", "TreeTrunk_Mahogany")  # those canopies draw a 6-wide trunk
+        yield name, [trunk_tile(bark, marks, roots, *((5, 10) if wide else (6, 9)))], "still"
     for kind in FRUIT:
         for n in range(4):
             img = fruit_top(kind, n)

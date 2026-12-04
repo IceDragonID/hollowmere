@@ -506,9 +506,11 @@ def _bark_column(t, x0, x1, y0, y1):
 
 def tree_trunk():
     t = Img(16, 16)
-    _bark_column(t, 5, 10, 0, 12)
-    t.hline(5, 10, 0, BARK[0])  # canopy shadow on the trunk
-    t.hline(5, 10, 1, BARK[1])
+    # same column split as the trunk at the bottom of the canopies (x 21..26)
+    # so tile and canopy join without a seam
+    for y in range(0, 13):
+        for x in range(5, 11):
+            t.set(x, y, BARK[3] if x < 7 else BARK[2] if x < 9 else BARK[1])
     # roots flaring into the ground
     for x, y, c in [(3, 12, BARK[2]), (4, 12, BARK[2]), (11, 12, BARK[1]), (12, 12, BARK[1]),
                     (2, 13, BARK[1]), (3, 13, BARK[2]), (12, 13, BARK[1]), (13, 13, BARK[0]),

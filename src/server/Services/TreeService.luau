@@ -163,7 +163,7 @@ function TreeService.refresh(mapId: string, x: number, y: number)
 		setTile(mapId, x, y, Trees.stageTile(k, t.stage))
 		setFeature(mapId, canopyKey, false)
 	else
-		setTile(mapId, x, y, "TreeTrunk")
+		setTile(mapId, x, y, Trees.trunkTile(k))
 		setFeature(mapId, canopyKey, Trees.canopy(k, x, y, t.fruit))
 	end
 	local tapped = t.tap and not t.stump and not t.gone and t.stage >= Trees.MatureStage
@@ -351,7 +351,7 @@ end
 -- Interact with a trunk: empty a full tapper, pick fruit, or shake it.
 local function interact(player: Player, mapId: string, x: number, y: number): boolean
 	local map = MapLoader.get(mapId)
-	if not map or FarmTiles.get(mapId, x, y, "objects") ~= "TreeTrunk" then
+	if not map or not Trees.isTrunk(FarmTiles.get(mapId, x, y, "objects")) then
 		return false
 	end
 	local t = ensure(map, mapId, x, y)
@@ -375,7 +375,7 @@ end
 ------------------------------------------------------------------ planting
 
 local function isTree(name: string?): boolean
-	return name == "TreeTrunk" or name == "TreeStump" or (name ~= nil and string.sub(name, 1, 5) == "Tree_")
+	return Trees.isTrunk(name) or name == "TreeStump" or (name ~= nil and string.sub(name, 1, 5) == "Tree_")
 end
 
 local function plantTree(player: Player, index: number, item: Items.Item, map: TileMap.Map, mapId: string, x: number, y: number): boolean
@@ -441,7 +441,7 @@ local function adoptBuiltInFruit()
 		local k = f.tree and Trees.get(f.tree)
 		if k and k.fruit then
 			local x, y = f.x + 1, f.y + f.h
-			if FarmTiles.get("Farm", x, y, "objects") == "TreeTrunk" then -- not felled
+			if Trees.isTrunk(FarmTiles.get("Farm", x, y, "objects")) then -- not felled
 				ensure(map, "Farm", x, y)
 			end
 		end
@@ -519,7 +519,7 @@ end
 
 local function onUse(player: Player, index: number, item: Items.Item, map: TileMap.Map, mapId: string, x: number, y: number): boolean
 	if item.tapper then
-		if FarmTiles.get(mapId, x, y, "objects") ~= "TreeTrunk" then
+		if not Trees.isTrunk(FarmTiles.get(mapId, x, y, "objects")) then
 			notify(player, "A tapper goes on the trunk of a grown tree.")
 			return true
 		end

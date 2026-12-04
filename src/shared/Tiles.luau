@@ -135,6 +135,12 @@ do
 			table.insert(Layers.Objects, { name = `Tree_{fam}_{stage}`, sprite = `Tree_{fam}_{stage}`, solid = stage >= 2 })
 		end
 	end
+	-- Species trunks (birch, cedar, fruit trees...) beside the plain TreeTrunk.
+	for _, name in Trees.trunkTiles() do
+		if name ~= "TreeTrunk" then
+			table.insert(Layers.Objects, { name = name, sprite = name, solid = true })
+		end
+	end
 end
 
 -- Forage lying on the ground, drawn with the item's own icon.

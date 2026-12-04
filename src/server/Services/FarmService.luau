@@ -340,13 +340,19 @@ local function useTool(player: Player, item: Items.Item, tx: number, ty: number,
 	-- Refilling at water costs nothing.
 	if kind == "WateringCan" then
 		local g = Tiles.def("Ground", TileMap.get(map, "ground", tx, ty))
-		if g and g.water then
+		local source = TileMap.waterSourceNear(map, tx, ty, 1)
+		if (g and g.water) or source then
 			player:SetAttribute("CanWater", F.CanCapacity[tool.tier] or F.CanCapacity[1])
-			notify(player, "Watering can refilled.")
+			if source then
+				Remotes.get("WaterFX"):FireAllClients(mapId, source.kind, "fill")
+				notify(player, if source.kind == "well" then "You haul up a bucket and fill your watering can." else "You dip your watering can in the fountain.")
+			else
+				notify(player, "Watering can refilled.")
+			end
 			return
 		end
 		if (player:GetAttribute("CanWater") :: number? or 0) <= 0 then
-			notify(player, "Your watering can is empty. Refill it at any water.")
+			notify(player, "Your watering can is empty. Refill it at a well, a fountain or any water.")
 			return
 		end
 	end

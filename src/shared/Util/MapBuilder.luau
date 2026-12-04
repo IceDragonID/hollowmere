@@ -177,8 +177,8 @@ end
 -- Pine, Mahogany, fruit trees); the canopy carries a key so TreeService can
 -- chop, tap or fruit it later.
 function MapBuilder.tree(self: Builder, x: number, y: number, kind: string?)
-	local k = Trees.get(kind or "Oak") or Trees.get("Oak") :: Trees.Kind
-	self:set("Objects", "TreeTrunk", x, y)
+	local k = Trees.get(Trees.wildVariant(kind or "Oak", x, y)) or Trees.get("Oak") :: Trees.Kind
+	self:set("Objects", Trees.trunkTile(k), x, y)
 	self:feature(Trees.canopy(k, x, y) :: any)
 end
 
@@ -201,10 +201,10 @@ end
 
 -- True if a tree trunk is within `r` tiles (keeps trees from stacking).
 function MapBuilder.treeNear(self: Builder, x: number, y: number, r: number): boolean
-	local trunk = Tiles.id("Objects", "TreeTrunk")
 	for yy = y - r, y + r do
 		for xx = x - r, x + r do
-			if TileMap.get(self.map, "objects", xx, yy) == trunk then
+			local def = Tiles.def("Objects", TileMap.get(self.map, "objects", xx, yy))
+			if def and Trees.isTrunk(def.name) then
 				return true
 			end
 		end

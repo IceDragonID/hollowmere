@@ -57,9 +57,9 @@ b:fill("Decor", nil, SQ_X - 6, 16, 13, 13)
 b:feature({ sprite = "Plaza", x = SQ_X - 6, y = SQ_Y - 6, w = 12, h = 12, layer = "Decor", sortY = 1 })
 b:reserve(SQ_X - 6, 16, 13, 13)
 b:feature({ sprite = "Fountain", x = SQ_X - 2.5, y = SQ_Y - 2.625, w = 5, h = 4, layer = "Objects",
-	solid = { x = 32, y = 21, w = 4, h = 3 }, frameTime = 0.14 })
-for _, x in { 33, 34 } do
-	b:interact(x, 23, "sign", "The old fountain still runs, though the coins inside are all very old.")
+	solid = { x = 32, y = 21, w = 4, h = 3 }, frameTime = 0.14, key = "fountain" })
+for _, x in { 32, 33, 34, 35 } do
+	b:interact(x, 23, "fountain", "The old fountain still runs, though the coins inside are all very old.")
 end
 b:light(SQ_X, SQ_Y, 2.6)
 b:feature({ sprite = "NoticeBoard", x = 21, y = 15, w = 2, h = 2, layer = "Objects", solid = { x = 21, y = 15, w = 2, h = 2 } })

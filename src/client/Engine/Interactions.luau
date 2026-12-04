@@ -117,6 +117,45 @@ Interactions.register("pet", function()
 	end
 end)
 
+------------------------------------------------------------------ wells and fountains (Phase 7)
+
+local function hasCan(): boolean
+	local Items = require(ReplicatedStorage.Items) :: any
+	local ClientInventory = require(script.Parent.ClientInventory) :: any
+	for _, stack in pairs(ClientInventory.slots) do
+		local item = stack and Items.get(stack.id)
+		if item and item.tool and item.tool.kind == "WateringCan" then
+			return true
+		end
+	end
+	return false
+end
+
+Interactions.register("well", function(it)
+	MessageBox.ask(it.text or "An old stone well.", { "Fill watering can", "Take a drink", "Leave" }, function(choice)
+		if choice == 1 then
+			Remotes.get("WaterAction"):FireServer("fill")
+		elseif choice == 2 then
+			Remotes.get("WaterAction"):FireServer("drink")
+		end
+	end)
+end)
+
+Interactions.register("fountain", function(it)
+	local options = { "Toss a coin (10g)", "Leave" }
+	if hasCan() then
+		table.insert(options, 1, "Fill watering can")
+	end
+	MessageBox.ask(it.text or "The town fountain.", options, function(choice)
+		local pick = choice and options[choice]
+		if pick == "Fill watering can" then
+			Remotes.get("WaterAction"):FireServer("fill")
+		elseif pick == "Toss a coin (10g)" then
+			Remotes.get("WaterAction"):FireServer("wish")
+		end
+	end)
+end)
+
 ------------------------------------------------------------------ shuttle
 
 Interactions.register("shuttle", function(it)

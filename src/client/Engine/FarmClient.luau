@@ -187,6 +187,114 @@ local function treeFX(mapId: string, x: number, y: number, what: string)
 	end
 end
 
+------------------------------------------------------------------ well and fountain effects
+
+-- Where the water sits inside each drawing (fractions of the sprite).
+local WATER_SPOT = {
+	well = { 0.5, 0.69 }, -- the well mouth
+	fountain = { 0.5, 0.62 }, -- the basin
+}
+
+local function droplet(parent: GuiObject, z: number, x: number, y: number, color: Color3, size: number): Frame
+	local d = Instance.new("Frame")
+	d.BorderSizePixel = 0
+	d.BackgroundColor3 = color
+	d.AnchorPoint = Vector2.new(0.5, 0.5)
+	d.Size = UDim2.fromOffset(size, size)
+	d.Position = UDim2.fromOffset(x, y)
+	d.ZIndex = z
+	d.Parent = parent
+	return d
+end
+
+-- "fill" / "drink": a splash leaps from the water. "wish": a coin arcs in and
+-- ripples spread. "coin": a glint rises back out of the basin.
+local function waterFX(mapId: string, kind: string, what: string)
+	local map = Renderer.map
+	if not map or map.id ~= mapId then
+		return
+	end
+	local f = FarmClient.featureByKey(map, kind)
+	local view = f and Renderer.viewFor(f)
+	local spot = WATER_SPOT[kind]
+	if not f or not view or not spot or not view.Parent then
+		return
+	end
+	local parent = view.Parent :: GuiObject
+	local s = Renderer.scale
+	local pos, size = view.AbsolutePosition - parent.AbsolutePosition, view.AbsoluteSize
+	local cx, cy = pos.X + size.X * spot[1], pos.Y + size.Y * spot[2]
+	local z = view.ZIndex + 1
+	if what == "wish" or what == "coin" then
+		local gold = Color3.fromRGB(240, 200, 90)
+		local c = PlayerController.character
+		local fromX = if c then c.x * s else cx
+		local fromY = if c then (c.y - 16) * s else cy
+		if what == "wish" then
+			local coin = droplet(parent, z, fromX, fromY, gold, 3 * s)
+			TweenService:Create(coin, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = UDim2.fromOffset((fromX + cx) / 2, cy - size.Y * 0.35),
+			}):Play()
+			task.delay(0.35, function()
+				TweenService:Create(coin, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+					Position = UDim2.fromOffset(cx + 4 * s, cy),
+				}):Play()
+			end)
+			task.delay(0.7, function()
+				coin:Destroy()
+				for i = 1, 2 do -- ripples
+					task.delay((i - 1) * 0.2, function()
+						local ring = droplet(parent, z, cx + 4 * s, cy, Color3.fromRGB(220, 245, 240), 2 * s)
+						ring.BackgroundTransparency = 1
+						local stroke = Instance.new("UIStroke")
+						stroke.Color = Color3.fromRGB(220, 245, 240)
+						stroke.Thickness = math.max(1, s * 0.6)
+						stroke.Parent = ring
+						local corner = Instance.new("UICorner")
+						corner.CornerRadius = UDim.new(1, 0)
+						corner.Parent = ring
+						TweenService:Create(ring, TweenInfo.new(0.7), { Size = UDim2.fromOffset(16 * s, 6 * s) }):Play()
+						TweenService:Create(stroke, TweenInfo.new(0.7), { Transparency = 1 }):Play()
+						task.delay(0.75, function()
+							ring:Destroy()
+						end)
+					end)
+				end
+			end)
+		else
+			local glint = droplet(parent, z, cx, cy, gold, 3 * s)
+			TweenService:Create(glint, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = UDim2.fromOffset(cx, cy - size.Y * 0.5),
+				BackgroundTransparency = 1,
+				Rotation = 180,
+			}):Play()
+			task.delay(0.85, function()
+				glint:Destroy()
+			end)
+		end
+		return
+	end
+	-- splash: drops leap up and fall back
+	local colors = { Color3.fromRGB(198, 237, 226), Color3.fromRGB(100, 183, 197), Color3.fromRGB(240, 250, 245) }
+	for i = 1, 8 do
+		local dx = (i - 4.5) * 1.6 * s
+		local d = droplet(parent, z, cx + dx * 0.3, cy, colors[i % #colors + 1], (if i % 3 == 0 then 2 else 1.5) * s)
+		local up = (8 + (i * 7) % 6) * s
+		TweenService:Create(d, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(cx + dx, cy - up),
+		}):Play()
+		task.delay(0.22, function()
+			TweenService:Create(d, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Position = UDim2.fromOffset(cx + dx * 1.4, cy + 2 * s),
+				BackgroundTransparency = 1,
+			}):Play()
+		end)
+		task.delay(0.55, function()
+			d:Destroy()
+		end)
+	end
+end
+
 ------------------------------------------------------------------ swing effect
 
 -- A quick arc of the tool's icon beside the player so a swing reads clearly.
@@ -264,7 +372,7 @@ end
 local HANDS = { Crop_ = true, Forage = true, Bush_ = true }
 function FarmClient.harvestAt(map: TileMap.Map, tx: number, ty: number): boolean
 	local def = Tiles.def("Objects", TileMap.get(map, "objects", tx, ty))
-	if def and (HANDS[string.sub(def.name, 1, 5)] or HANDS[string.sub(def.name, 1, 6)] or def.name == "TreeTrunk") then
+	if def and (HANDS[string.sub(def.name, 1, 5)] or HANDS[string.sub(def.name, 1, 6)] or Trees.isTrunk(def.name)) then
 		Remotes.get("FarmAction"):FireServer("harvest", tx, ty)
 		return true
 	end
@@ -279,6 +387,7 @@ function FarmClient.init()
 	end)
 	Remotes.get("FeaturesChanged").OnClientEvent:Connect(applyFeature)
 	Remotes.get("TreeFX").OnClientEvent:Connect(treeFX)
+	Remotes.get("WaterFX").OnClientEvent:Connect(waterFX)
 	Input.UseReleased:Connect(FarmClient.release)
 end
 

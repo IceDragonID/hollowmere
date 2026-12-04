@@ -29,6 +29,8 @@
 --   FeaturesChanged S->C (mapId, key, feature | false) runtime features (giant crops)
 --   ShopAction     C->S  (action, shopId, ...) open / buy / sell / backpack / upgrade / collect
 --   ShopUpdate     S->C  (packet | false) the open shop's stock and services
+--   WaterAction    C->S  ("fill" / "drink" / "wish") at a well or fountain
+--   WaterFX        S->C  (mapId, sourceKind, "fill" / "drink" / "wish" / "coin")
 --   ShipAction     C->S  ("open") / ("ship", slotIndex) / ("undo") at the delivery box
 --   ShipUpdate     S->C  { items, value } what is in your bin tonight
 --   SaveAction     C->S  ("list") / ("new", slot, form) / ("load", slot) / ("join", form)
@@ -69,6 +71,8 @@ local NAMES = {
 	"SaveAction",
 	"SaveUpdate",
 	"TreeFX",
+	"WaterAction",
+	"WaterFX",
 }
 
 local FOLDER = "RemoteEvents"

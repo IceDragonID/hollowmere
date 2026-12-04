@@ -61,6 +61,10 @@ item("BatteryCell", "Battery Cell", "Resource", 500, "Stores the power of a ligh
 item("Acorn", "Acorn", "Seed", 20, "Plant it to grow an oak tree.", { icon = { "nut", "#a8703f", "#6b4425" } })
 item("MapleSeed", "Maple Seed", "Seed", 5, "Plant it to grow a maple tree.", { icon = { "wing", "#c8803a", "#8a5a32" } })
 item("PineCone", "Pine Cone", "Seed", 5, "Plant it to grow a pine tree.", { icon = { "cone", "#8a5a32", "#5a3a1e" } })
+item("BirchSeed", "Birch Seed", "Seed", 8, "Papery wings and a tiny nut. Plant it to grow a silver birch.", { icon = { "wing", "#e8dcb0", "#8a6a40" } })
+item("WillowCatkin", "Willow Catkin", "Seed", 8, "Soft as a kitten's tail. Plant it to grow a river willow.", { icon = { "wing", "#c4d0a0", "#6a4a2a" } })
+item("BlossomSamara", "Blossom Samara", "Seed", 15, "A pink-winged key. Plant it to grow a blossom maple.", { icon = { "wing", "#e8a8b8", "#9a5a5a" } })
+item("CedarCone", "Cedar Cone", "Seed", 10, "Smells of rain and resin. Plant it to grow a wind cedar.", { icon = { "cone", "#a07048", "#47746a" } })
 item("MahoganySeed", "Mahogany Seed", "Seed", 80, "Plant it to grow a slow, sturdy mahogany tree.", { icon = { "nut", "#8a3a28", "#5a2418" } })
 
 -- SPECIAL SEEDS
@@ -148,6 +152,10 @@ item("PomegranateSapling", "Pomegranate Sapling", "Seed", 1500, "Grows a pomegra
 item("PlumSapling", "Plum Sapling", "Seed", 750, "Grows a plum tree in 28 days. Needs open ground all around it. Fruits in fall.", { buyPrice = 3000, stack = 99, icon = { "sapling", "#6a3a9a", "#8a5a32" } })
 item("Tapper", "Tapper", "Placeable", 100, "Use it on a grown oak, maple, pine or mahogany. Collect what it gathers.", { tapper = true, icon = { "drop", "#a8703f", "#6b4425" } })
 item("MapleSyrup", "Maple Syrup", "Artisan", 200, "Sweet, golden and slow to pour.", { edible = { 50, 22 }, icon = { "drop", "#c8781e", "#7a4a18" } })
+item("BirchSyrup", "Birch Syrup", "Artisan", 180, "Thin, dark and faintly tart. Tapped from a silver birch.", { edible = { 40, 18 }, icon = { "drop", "#a8401e", "#5a2010" } })
+item("WillowBalm", "Willow Balm", "Artisan", 140, "A cool green salve from willow sap. Good for aches.", { icon = { "drop", "#9ab878", "#4a6a3a" } })
+item("BlossomNectar", "Blossom Nectar", "Artisan", 220, "Pale pink and sweet as spring. Tapped from a blossom maple.", { edible = { 45, 20 }, icon = { "drop", "#f0a0b4", "#a05a70" } })
+item("CedarOil", "Cedar Oil", "Artisan", 160, "A small bottle of fragrant golden oil.", { icon = { "drop", "#d8a040", "#7a5a20" } })
 item("OakResin", "Oak Resin", "Artisan", 150, "Thick amber resin from an oak.", { icon = { "drop", "#d8a030", "#8a5a18" } })
 item("PineTar", "Pine Tar", "Artisan", 100, "Dark, sticky and smells of the forest.", { icon = { "drop", "#3a2a20", "#1a120e" } })
 

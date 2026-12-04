@@ -174,6 +174,17 @@ function TileMap.warpAt(map: Map, tx: number, ty: number): (number?, Warp?)
 	return nil, nil
 end
 
+-- A well or fountain within `r` tiles of a tile (water sources for the can).
+local WATER_SOURCES = { well = true, fountain = true }
+function TileMap.waterSourceNear(map: Map, tx: number, ty: number, r: number): Interactable?
+	for _, it in map.interactables do
+		if WATER_SOURCES[it.kind] and math.abs(it.x - tx) <= r and math.abs(it.y - ty) <= r then
+			return it
+		end
+	end
+	return nil
+end
+
 function TileMap.interactableAt(map: Map, tx: number, ty: number): Interactable?
 	for _, it in map.interactables do
 		if it.x == tx and it.y == ty then

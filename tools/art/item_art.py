@@ -1142,6 +1142,81 @@ def jar(fill, label, lid="#a8703f"):
     return draw
 
 
+def birch_seed():
+    # a papery birch nutlet: tiny seed with two broad translucent wings
+    t = Img(16, 16)
+    for sgn in (-1, 1):
+        t.sphere(8 + sgn * 3.4, 8, 3.2, 4.2, "#e8dcb0")
+        t.sphere(8 + sgn * 3.6, 7.4, 2.2, 3, "#f6eed0")
+        t.vline(8 + sgn * 5, 6, 10, "#c8b888")
+    t.sphere(8, 8.5, 1.8, 3, "#8a6a40")
+    t.set(8, 7, "#b89060")
+    t.vline(8, 3, 5, "#6a4a2a")
+    return t
+
+
+def willow_catkin():
+    # a soft silver-green catkin hanging from a twig
+    t = Img(16, 16)
+    line(t, 3, 2, 12, 4, "#6a4a2a")
+    for i in range(9):
+        y = 4 + i
+        x = 9 - i * 0.25
+        t.sphere(x, y, 2.4 - abs(i - 4) * 0.18, 1.1, "#9ab07a" if i % 2 else "#c4d0a0")
+    for (x, y) in ((7, 6), (9, 8), (7, 10), (8, 12)):
+        t.set(x, y, "#eef0d8")
+    t.set(11, 4, "#8aa860")
+    t.set(12, 5, "#8aa860")
+    return t
+
+
+def blossom_samara():
+    # paired maple keys blushed pink, a blossom on the stem
+    t = Img(16, 16)
+    for sgn in (-1, 1):
+        for i in range(6):
+            t.sphere(8 + sgn * (1 + i), 9 - i * 0.9, 1.5, 2.1, "#e8a8b8" if i < 4 else "#f6cbd0")
+    t.sphere(7, 10.5, 1.5, 1.5, "#9a5a5a")
+    t.sphere(9, 10.5, 1.5, 1.5, "#9a5a5a")
+    line(t, 8, 11, 8, 14, "#6a4a3a")
+    for (dx, dy) in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+        t.set(8 + dx, 3 + dy, "#f6cbbe")
+    t.set(8, 3, "#e8c050")
+    return t
+
+
+def cedar_cone():
+    # a small upright barrel cone with blue-green needles behind
+    t = Img(16, 16)
+    for i in range(5):
+        line(t, 3 + i * 2, 15, 1 + i * 3, 9, "#47746a")
+    for y in range(4, 14):
+        w = 3.2 if 6 <= y <= 11 else 2.4
+        for x in range(int(8 - w), int(8 + w) + 1):
+            t.set(x, y, "#a07048" if (x + y) % 3 else "#704a2c")
+    t.hline(6, 9, 4, "#c09068")
+    t.vline(6, 6, 11, "#b88458")
+    return t
+
+
+def bottle(fill, cork="#a8703f"):
+    def draw():
+        t = Img(16, 16)
+        t.rect(7, 1, 2, 2, cork)
+        t.rect(7, 3, 2, 3, tone(fill, 0.5))  # neck
+        for y in range(6, 15):
+            w = 3 if y > 6 else 2
+            for x in range(8 - w, 8 + w):
+                t.set(x, y, fill)
+        t.vline(6, 7, 13, tone(fill, 0.6))
+        t.vline(10, 7, 13, tone(fill, -0.5))
+        t.hline(5, 10, 14, tone(fill, -0.6))
+        t.rect(6, 9, 4, 3, "#ece0c0")  # label
+        t.hline(7, 8, 10, "#47746a")
+        return t
+    return draw
+
+
 # ---------------------------------------------------------------- artifacts (Phase 7)
 
 def arrowhead():
@@ -1316,6 +1391,9 @@ DRAW = {
     "FigSapling": fruit_sapling("#6a3a6a"), "AppleSapling": fruit_sapling("#d83a2a"),
     "PomegranateSapling": fruit_sapling("#b0203a"), "PlumSapling": fruit_sapling("#6a3a9a"),
     "MahoganySeed": mahogany_seed, "Tapper": tapper_icon,
+    "BirchSeed": birch_seed, "WillowCatkin": willow_catkin, "BlossomSamara": blossom_samara, "CedarCone": cedar_cone,
+    "BirchSyrup": jar("#a8401e", "#f0e4c8"), "WillowBalm": jar("#9ab878", "#f4ecd4", "#6a8a5a"),
+    "BlossomNectar": jar("#f0a0b4", "#fff4e8", "#c06a80"), "CedarOil": bottle("#d8a040"),
     "MapleSyrup": jar("#c8781e", "#f0e4c8"), "OakResin": jar("#e0a838", "#e8dcc0"), "PineTar": jar("#2a1e18", "#d8e0c8", "#5a5a64"),
     "Arrowhead": arrowhead, "FounderCoin": founder_coin, "ClayTablet": clay_tablet, "BoneFlute": bone_flute,
     "ChippedAmphora": amphora, "MossIdol": moss_idol, "LeafFossil": leaf_fossil, "RustySpoon": rusty_spoon,

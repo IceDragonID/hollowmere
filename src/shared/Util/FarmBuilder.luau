@@ -54,8 +54,10 @@ return function(layout: string)
 	b:interact(60, 12, "deliveryBox")
 	b:set("Objects", "Sign", 50, 15)
 	b:interact(50, 15, "sign", "FOUNDER'S FARM\nEst. by the first settlers of Hollowmere.")
-	b:prop("Well", 62, 15, 2, 2)
-	b:interact(62, 16, "sign", "An old stone well. The water is cold and clear.")
+	b:feature({sprite="Well", x=61.5, y=14, w=3, h=3, layer="Objects", solid={x=62,y=15,w=2,h=2}, key="well"})
+	for _, x in { 62, 63 } do
+		b:interact(x, 16, "well", "An old stone well. The water is cold and clear.")
+	end
 	for _, p in { { 52, 13 }, { 58, 13 } } do -- flanking the porch path
 		b:set("Objects", "Planter", p[1], p[2])
 	end

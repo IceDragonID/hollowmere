@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Config)
 local Sprites = require(ReplicatedStorage.Sprites)
+local ArtAtlas = require(ReplicatedStorage.ArtAtlas)
 
 local Theme = {}
 
@@ -58,7 +59,7 @@ function Theme.skin(obj: GuiObject, name: string, sliceScale: number?): ImageLab
 		img = new
 	end
 	local view = img :: ImageLabel
-	view.Image = sprite.image :: string
+	view.ImageContent = ArtAtlas.content(sprite.image :: string)
 	view.ImageRectOffset = sprite.rectOffset or Vector2.zero
 	view.ImageRectSize = sprite.rectSize or Vector2.zero
 	view.SliceCenter = SLICES[name]

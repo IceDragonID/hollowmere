@@ -6,6 +6,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Sprites = require(ReplicatedStorage.Sprites)
+local CoastalArt = require(ReplicatedStorage.CoastalArt)
+local ArtAtlas = require(ReplicatedStorage.ArtAtlas)
 local Config = require(ReplicatedStorage.Config)
 
 local SpriteView = {}
@@ -53,12 +55,22 @@ function SpriteView.apply(view: ImageLabel, id: string, scale: number, labelScal
 	if st.id == id and st.scale == scale and st.labelSize == ls and st.variant == vi then
 		return
 	end
+	local drawing = view:FindFirstChild("CoastalArt")
+	if drawing and st.id ~= id then drawing:Destroy() end
 	st.id, st.scale, st.labelSize, st.frame, st.transparency, st.variant = id, scale, ls, 0, -1, vi
 	local sprite = Sprites.get(id)
 	local fill = view:FindFirstChild("Fill") :: Frame
 	local label = view:FindFirstChild("Label") :: TextLabel
+	if CoastalArt.drawings[id] then
+		view.Image = ""
+		view.BackgroundTransparency = 1
+		fill.Visible = false
+		label.Visible = false
+		if not view:FindFirstChild("CoastalArt") then CoastalArt.mount(view,id) end
+		return
+	end
 	if sprite.image then
-		view.Image = sprite.image
+		view.ImageContent = ArtAtlas.content(sprite.image)
 		view.BackgroundTransparency = 1
 		view.ImageTransparency = 0
 		if sprite.variants then
@@ -97,6 +109,18 @@ function SpriteView.setFrame(view: ImageLabel, n: number)
 		return
 	end
 	st.frame = n
+	local drawing = view:FindFirstChild("CoastalArt")
+	if drawing and drawing:IsA("Frame") then
+		if st.id == "Fountain" then
+			local phase = (math.max(1,math.floor(n))-1)%4+1
+			for i=1,4 do
+				local spray = drawing:FindFirstChild("Spray"..i) :: Frame
+				spray.Visible = i == phase
+			end
+		end
+		if string.sub(st.id, 1, 9) == "FruitTop_" then drawing.Rotation = if n == 2 then 1 else 0 end
+		return
+	end
 	local sprite = Sprites.get(st.id)
 	if sprite.image and sprite.frames then
 		view.ImageRectOffset = if n == 0
@@ -122,6 +146,13 @@ function SpriteView.setTransparency(view: ImageLabel, t: number)
 		return
 	end
 	st.transparency = t
+	local drawing = view:FindFirstChild("CoastalArt")
+	if drawing then
+		for _, pixel in drawing:GetChildren() do
+			if pixel:IsA("Frame") and string.sub(pixel.Name,1,5) ~= "Spray" then pixel.BackgroundTransparency = t end
+		end
+		return
+	end
 	local sprite = Sprites.get(st.id or "Missing")
 	local base = sprite.transparency or 0
 	local combined = 1 - (1 - base) * (1 - t)
