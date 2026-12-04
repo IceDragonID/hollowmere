@@ -4,6 +4,7 @@
 -- the client and the server always get the same map from the same module.
 
 local Tiles = require(script.Parent.Parent.Tiles)
+local Trees = require(script.Parent.Parent.Trees)
 local SpriteArt = require(script.Parent.Parent.SpriteArt)
 local TileMap = require(script.Parent.TileMap)
 
@@ -171,22 +172,14 @@ function MapBuilder.feature(self: Builder, f: TileMap.Feature)
 	end
 end
 
--- Tree kinds: canopy sprite and height in tiles (canopy sits above the trunk).
-local TREES = {
-	Oak = { sprite = "TreeTop", h = 3 },
-	Maple = { sprite = "MapleTop", h = 3 },
-	Pine = { sprite = "PineTop", h = 4 },
-	-- older names
-	TreeTop = { sprite = "TreeTop", h = 3 },
-	PineTop = { sprite = "PineTop", h = 4 },
-}
-
 -- Tree: 1x1 solid trunk object plus a canopy in the Above layer that fades
--- when the player walks behind it.
+-- when the player walks behind it. Kinds come from Trees.luau (Oak, Maple,
+-- Pine, Mahogany, fruit trees); the canopy carries a key so TreeService can
+-- chop, tap or fruit it later.
 function MapBuilder.tree(self: Builder, x: number, y: number, kind: string?)
-	local t = TREES[kind or "Oak"] or TREES.Oak
+	local k = Trees.get(kind or "Oak") or Trees.get("Oak") :: Trees.Kind
 	self:set("Objects", "TreeTrunk", x, y)
-	self:feature({ sprite = t.sprite, x = x - 1, y = y - t.h, w = 3, h = t.h, layer = "Above", fade = true })
+	self:feature(Trees.canopy(k, x, y) :: any)
 end
 
 -- Smooth value noise in [0, 1] for organic shapes (forest edges, meadows).

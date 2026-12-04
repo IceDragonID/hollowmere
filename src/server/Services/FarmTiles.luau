@@ -17,8 +17,9 @@ local LAYER = { ground = "Ground", decor = "Decor", objects = "Objects" }
 
 -- mapId -> layer -> "x,y" -> tile name | false (cleared)
 local overrides: { [string]: { [string]: { [string]: string | false } } } = {}
--- mapId -> key -> feature
-local features: { [string]: { [string]: TileMap.Feature } } = {}
+-- mapId -> key -> feature, or false: the map's own feature with that key is
+-- hidden (a felled tree's canopy).
+local features: { [string]: { [string]: TileMap.Feature | false } } = {}
 local pending: { { any } } = {}
 local flushQueued = false
 
@@ -69,8 +70,8 @@ function FarmTiles.get(mapId: string, x: number, y: number, layer: string): stri
 	return def and def.name
 end
 
-local function applySolid(map: TileMap.Map, f: TileMap.Feature, on: boolean)
-	local s = f.solid
+local function applySolid(map: TileMap.Map, f: TileMap.Feature | false, on: boolean)
+	local s = f and f.solid
 	if not s then
 		return
 	end
@@ -86,7 +87,9 @@ local function applySolid(map: TileMap.Map, f: TileMap.Feature, on: boolean)
 end
 
 -- Adds (or with `f` nil removes) a runtime feature such as a giant crop.
-function FarmTiles.setFeature(mapId: string, k: string, f: TileMap.Feature?)
+-- A feature whose key matches one built into the map replaces it; `false`
+-- hides the built-in one (a felled tree).
+function FarmTiles.setFeature(mapId: string, k: string, f: TileMap.Feature | false | nil)
 	local map = MapLoader.get(mapId)
 	if not map then
 		return
@@ -101,6 +104,15 @@ function FarmTiles.setFeature(mapId: string, k: string, f: TileMap.Feature?)
 		applySolid(map, f, true)
 	end
 	Remotes.get("FeaturesChanged"):FireAllClients(mapId, k, f or false)
+end
+
+-- The runtime feature under a key: a feature, false (built-in one hidden) or nil.
+function FarmTiles.getFeature(mapId: string, k: string): TileMap.Feature | false | nil
+	local m = features[mapId]
+	if not m then
+		return nil
+	end
+	return m[k]
 end
 
 function FarmTiles.export(): { [string]: any }
@@ -123,7 +135,7 @@ function FarmTiles.import(data: any)
 	end
 	for mapId, fs in data.features or {} do
 		for k, f in fs do
-			FarmTiles.setFeature(mapId, k, f)
+			FarmTiles.setFeature(mapId, k, if type(f) == "table" then f else false)
 		end
 	end
 end

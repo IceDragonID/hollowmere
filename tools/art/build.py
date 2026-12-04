@@ -30,6 +30,7 @@ import transit  # noqa: E402
 import plaza  # noqa: E402
 import doors  # noqa: E402
 import pets  # noqa: E402
+import trees  # noqa: E402
 from pixel import Img, load_png  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -168,6 +169,10 @@ for name, img in farm_tools.icons():
     add("Item_" + name, farm_tools.add_drops(item_icons._finish(img)))
 for name, img in item_icons.tool_tiers():
     add(name, img)
+# Phase 7: trees as they grow, stumps, tappers, fruit-tree canopies,
+# artifact spots and berry bushes.
+for name, imgs, kind in trees.all_trees():
+    add(name, imgs, kind)
 for kind, tiers in (("Pan", 4),):
     for tier in range(1, tiers + 1):
         add(f"Item_{'Pan' if tier == 1 else item_icons.tool_art.TIER_NAMES[tier] + 'Pan'}", item_icons._finish(item_icons.tool_art.tool_icon(kind, tier)))

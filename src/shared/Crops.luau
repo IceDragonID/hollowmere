@@ -13,6 +13,8 @@
 --   giant    3x3 of fully grown plants can merge into a giant crop
 --   seedDrop chance per harvest to drop its own seed (sunflower)
 --   where    "coldframe" / "skyreach": can't grow in open soil yet
+--   wild     wild seeds (Phase 7): ripens into a random forage item of
+--            that season (Forage.Pools) instead of its own produce
 --
 -- Art: Crop_<id>_0 (seed) .. Crop_<id>_4 (ready); stage 3 is shown while a
 -- regrowing plant waits for its next harvest.
@@ -29,6 +31,7 @@ export type Crop = {
 	giant: boolean?,
 	seedDrop: number?,
 	where: string?,
+	wild: number?,
 }
 
 local SPRING, SUMMER, FALL, WINTER = 1, 2, 3, 4
@@ -78,6 +81,11 @@ local list: { Crop } = {
 	{ id = "Moonpetal", days = 28, regrow = 7, seasons = { SPRING, SUMMER, FALL, WINTER }, where = "skyreach" },
 	{ id = "CoffeeBean", days = 10, regrow = 2, seasons = { SPRING, SUMMER }, yield = 4 },
 	{ id = "Eldervine", days = 28, regrow = 7, seasons = { SPRING, SUMMER, FALL } },
+	-- Wild seeds (Phase 7)
+	{ id = "WildSpring", days = 7, seasons = { SPRING }, wild = SPRING },
+	{ id = "WildSummer", days = 7, seasons = { SUMMER }, wild = SUMMER },
+	{ id = "WildFall", days = 7, seasons = { FALL }, wild = FALL },
+	{ id = "WildWinter", days = 7, seasons = { WINTER }, wild = WINTER },
 }
 
 local Crops = {}
@@ -129,7 +137,7 @@ local RARE = { Rhubarb = true, Sunburst = true, Beet = true, Sweetleaf = true, C
 function Crops.mixedPool(season: number): { string }
 	local pool = {}
 	for _, c in list do
-		if Crops.inSeason(c, season) and not c.where and not RARE[c.id] then
+		if Crops.inSeason(c, season) and not c.where and not c.wild and not RARE[c.id] then
 			table.insert(pool, c.id)
 		end
 	end

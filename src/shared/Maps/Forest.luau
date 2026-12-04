@@ -90,6 +90,12 @@ b:forest({ x = 4, y = 4, w = W - 8, h = H - 8 }, function(x, y)
 	local inClearing = (x - 6) ^ 2 + (y - 38) ^ 2 < 30
 	return b:noise(x, y, 7) > 0.52 and not nearRoad(x, y) and not inClearing
 end, { spacing = 1, pine = 0.45, density = 0.8 })
+-- Old mahogany trees ring the clearing (their seeds are rare).
+for _, p in { { 9, 33 }, { 2, 43 }, { 10, 43 } } do
+	if b:isFree(p[1], p[2], { "Grass", "GrassDark" }) and not b:treeNear(p[1], p[2], 1) then
+		b:tree(p[1], p[2], "Mahogany")
+	end
+end
 local grassy = { "Grass", "GrassDark" }
 b:scatter("Twig", 25, { x = 5, y = 5, w = W - 10, h = H - 10 }, grassy)
 b:scatter("Stump", 8, { x = 5, y = 5, w = W - 10, h = H - 10 }, grassy)

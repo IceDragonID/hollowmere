@@ -20,6 +20,8 @@ local ORDER = {
 	"FarmTiles",
 	"FarmService",
 	"FarmGrowth",
+	"TreeService",
+	"ForageService",
 	"ShopService",
 	"ShippingService",
 	"SaveService",

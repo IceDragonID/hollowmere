@@ -27,6 +27,7 @@ export type Item = {
 	place: string?, -- Objects tile placed in the world
 	crop: string?, -- for seeds: the crop id they grow (Phase 4)
 	fertilizer: boolean?, -- worked into tilled soil (Config.Farming.Fertilizers)
+	tapper: boolean?, -- attaches to a grown wild tree (Phase 7)
 }
 
 local Items = {}
@@ -53,6 +54,8 @@ local CATEGORY_COLORS: { [string]: Color3 } = {
 	Ring = Color3.fromRGB(240, 210, 80),
 	Placeable = Color3.fromRGB(170, 110, 60),
 	Fertilizer = Color3.fromRGB(140, 110, 80),
+	Artisan = Color3.fromRGB(200, 140, 60),
+	Artifact = Color3.fromRGB(170, 150, 120),
 }
 
 local byId: { [string]: Item } = {}
@@ -80,6 +83,7 @@ local function add(raw: { [string]: any })
 		place = raw.place,
 		crop = raw.crop,
 		fertilizer = raw.fertilizer,
+		tapper = raw.tapper,
 	}
 	byId[item.id] = item
 	table.insert(list, item)

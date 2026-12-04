@@ -992,6 +992,301 @@ def medicine():
     return t
 
 
+# ---------------------------------------------------------------- tree fruit (Phase 7)
+
+def cherry():
+    t = Img(16, 16)
+    line(t, 8, 2, 5, 9, "#5a7a2a")  # two stems from one twig
+    line(t, 8, 2, 11, 9, "#5a7a2a")
+    leaf(t, 10, 3, 2.6, 1.4)
+    for cx in (5, 11):
+        t.sphere(cx, 11, 3, 3, "#c81e32")
+        t.set(cx - 1, 10, "#ffb0b8")
+    return t
+
+
+def apricot():
+    t = Img(16, 16)
+    t.sphere(8, 9.5, 5.5, 5, "#f0a040")
+    t.sphere(6, 8, 2.6, 2.4, "#f8c070")
+    line(t, 9, 5, 10, 12, "#d88020")  # seam
+    t.set(8, 4, "#6a4a2a")
+    leaf(t, 10, 3, 2.4, 1.3)
+    return t
+
+
+def peach():
+    t = Img(16, 16)
+    t.sphere(8, 9.5, 5.8, 5.4, "#f4a080")
+    t.sphere(10, 10, 3, 3, "#e8606a")  # rosy blush
+    line(t, 8, 5, 7, 13, "#d8786a")
+    t.set(5, 7, "#ffe0d0")
+    leaf(t, 5, 3, 2.8, 1.4)
+    t.set(8, 4, "#6a4a2a")
+    return t
+
+
+def orange():
+    t = Img(16, 16)
+    t.sphere(8, 9, 5.8, 5.6, "#f08a20")
+    for x, y in ((6, 7), (9, 6), (11, 9), (7, 11), (10, 12), (5, 10)):  # dimpled peel
+        t.set(x, y, "#d87010")
+    t.set(6, 6, "#ffd090")
+    t.set(8, 3, "#5a8a2a")
+    leaf(t, 10, 3, 2.6, 1.3)
+    return t
+
+
+def fig():
+    t = Img(16, 16)
+    for y in range(4, 15):  # teardrop: narrow neck, round bottom
+        w = 1.2 + (y - 4) * 0.55 if y < 11 else 5.2 - (y - 11) * 0.9
+        for x in range(int(8 - w), int(8 + w) + 1):
+            t.set(x, y, "#6a3a6a" if x < 9 else "#4e2a52")
+    t.sphere(6.5, 10, 2, 2.4, "#8a5a8a")
+    t.vline(8, 2, 4, "#6a8a3a")
+    t.set(9, 12, "#c87a6a")  # a split showing pink inside
+    t.set(9, 13, "#c87a6a")
+    return t
+
+
+def apple():
+    t = Img(16, 16)
+    t.sphere(6, 9.5, 4.2, 5, "#d83a2a")
+    t.sphere(10, 9.5, 4.2, 5, "#c02a20")
+    t.set(8, 5, "#8a1a14")  # dip at the top
+    t.set(5, 7, "#ffb0a0")
+    t.set(4, 8, "#ff8a7a")
+    line(t, 8, 5, 9, 2, "#6a4a2a")
+    leaf(t, 11, 3, 2.6, 1.3)
+    return t
+
+
+def pomegranate():
+    t = Img(16, 16)
+    t.sphere(8, 9.5, 5.8, 5.4, "#b0203a")
+    t.sphere(6, 8, 2.4, 2.2, "#d8506a")
+    for x in (6, 8, 10):  # the little crown
+        t.set(x, 3, "#8a1428")
+        t.set(x, 4, "#9a1a30")
+    t.hline(6, 10, 4, "#9a1a30")
+    return t
+
+
+def plum():
+    t = Img(16, 16)
+    t.sphere(8, 9.5, 5, 5.6, "#6a3a9a")
+    t.vline(9, 5, 14, "#4a2470")
+    t.set(6, 7, "#b090e0")
+    t.set(6, 8, "#9070c8")
+    line(t, 8, 4, 8, 2, "#6a4a2a")
+    leaf(t, 11, 3, 2.4, 1.3)
+    return t
+
+
+def fruit_sapling(color):
+    """A young tree with a burlap-wrapped root ball and one fruit on it."""
+    def draw():
+        t = Img(16, 16)
+        t.sphere(8, 12.5, 4, 2.8, "#c8a070")  # burlap
+        t.hline(5, 11, 12, "#a07848")
+        line(t, 8, 10, 8, 3, "#8a5a32")
+        line(t, 8, 6, 11, 4, "#8a5a32")
+        leaf(t, 6, 4, 2.6, 1.6)
+        leaf(t, 11, 3, 2.4, 1.4)
+        leaf(t, 9, 7, 2.2, 1.3, GREEN_L)
+        t.sphere(5.5, 7.5, 1.4, 1.4, color)
+        return t
+    return draw
+
+
+def mahogany_seed():
+    t = Img(16, 16)
+    t.sphere(8, 9, 4.5, 5.5, "#8a3a28")  # woody pod
+    line(t, 8, 4, 8, 14, "#5a2418")
+    t.set(6, 7, "#c07050")
+    t.set(6, 8, "#a8503a")
+    line(t, 8, 4, 10, 1, "#6a4a2a")
+    return t
+
+
+def tapper_icon():
+    t = Img(16, 16)
+    t.rect(2, 1, 4, 14, "#8a5a32")  # a slice of trunk
+    t.vline(2, 1, 14, "#a8703f")
+    t.hline(6, 8, 4, "#8a8a94")  # spout
+    t.set(8, 5, "#e8a030")
+    for y in range(7, 14):  # bucket
+        for x in range(6, 14):
+            t.set(x, y, "#b07a42" if x < 9 else "#9a6a36" if x < 12 else "#8a5a2e")
+    t.hline(6, 13, 9, "#5a5a64")
+    t.hline(6, 13, 12, "#5a5a64")
+    t.hline(6, 13, 7, "#6b4425")
+    return t
+
+
+def jar(fill, label, lid="#a8703f"):
+    def draw():
+        t = Img(16, 16)
+        t.rect(5, 2, 6, 2, lid)  # lid
+        t.hline(5, 10, 2, tone(lid, 0.4))
+        for y in range(4, 15):  # glass jar
+            w = 4 if y > 4 else 3
+            for x in range(8 - w, 8 + w):
+                t.set(x, y, fill)
+        t.vline(5, 5, 13, tone(fill, 0.6))  # glass shine
+        t.vline(10, 5, 13, tone(fill, -0.5))
+        t.rect(5, 8, 6, 3, label)  # paper label
+        t.hline(6, 9, 9, tone(label, -0.4))
+        return t
+    return draw
+
+
+# ---------------------------------------------------------------- artifacts (Phase 7)
+
+def arrowhead():
+    t = Img(16, 16)
+    for y in range(2, 13):  # leaf-shaped flint point
+        w = (y - 2) * 0.55 if y < 9 else 3.8 - (y - 9) * 1.1
+        for x in range(int(8 - w), int(8 + w) + 1):
+            t.set(x, y, "#9a9488" if (x + y) % 3 else "#7a7468")
+    t.rect(7, 13, 3, 2, "#5a5448")  # notched tang
+    t.set(7, 5, "#c8c2b4")
+    t.set(6, 8, "#c8c2b4")
+    return t
+
+
+def founder_coin():
+    t = Img(16, 16)
+    t.sphere(8, 8, 6, 6, "#d8b050")
+    t.ellipse(8, 8, 4.2, 4.2, "#b08a30")
+    t.ellipse(8, 8, 3.4, 3.4, "#d8b050")
+    for x, y in ((8, 5), (6, 7), (10, 7), (7, 10), (9, 10), (8, 8)):  # worn seal
+        t.set(x, y, "#9a7420")
+    t.set(5, 4, "#fff0b0")
+    return t
+
+
+def clay_tablet():
+    t = Img(16, 16)
+    t.rect(3, 2, 10, 13, "#c08a60")
+    t.vline(3, 2, 14, "#d8a478")
+    t.hline(3, 12, 14, "#8a5a3a")
+    t.set(12, 2, None)  # a broken corner
+    t.set(11, 2, None)
+    t.set(12, 3, None)
+    for y in (4, 7, 10, 12):  # pressed marks
+        for x in range(5, 11, 2):
+            t.set(x, y, "#8a5a3a")
+            t.set(x + 1, y - 1 if y < 12 else y, "#8a5a3a")
+    return t
+
+
+def bone_flute():
+    t = Img(16, 16)
+    line(t, 3, 13, 12, 3, "#ece4d0")
+    line(t, 4, 13, 13, 3, "#d8ccb0")
+    line(t, 3, 12, 12, 2, "#f8f2e4")
+    t.sphere(3, 13, 1.6, 1.6, "#e8dcc4")  # knobbly ends
+    t.sphere(12.5, 2.5, 1.5, 1.5, "#e8dcc4")
+    for x, y in ((6, 9), (8, 7), (10, 5)):  # finger holes
+        t.set(x, y, "#5a4a3a")
+    return t
+
+
+def amphora():
+    t = Img(16, 16)
+    for y in range(3, 15):  # narrow neck, round belly, pointed foot
+        w = 1.5 if y < 6 else 1.5 + (y - 6) * 1.1 if y < 9 else 4.8 - (y - 9) * 0.75
+        for x in range(int(8 - w), int(8 + w) + 1):
+            t.set(x, y, "#c8743a" if x < 9 else "#a85a2a")
+    t.hline(6, 10, 2, "#b0602a")  # rim
+    for sx in (5, 11):  # handles
+        t.set(sx, 4, "#a85a2a")
+        t.set(sx, 5, "#a85a2a")
+        t.set(sx + (1 if sx < 8 else -1), 6, "#a85a2a")
+    t.hline(5, 11, 9, "#3a2a1a")  # painted band
+    t.set(10, 6, None)  # the chip
+    t.set(10, 7, None)
+    t.set(9, 6, None)
+    return t
+
+
+def moss_idol():
+    t = Img(16, 16)
+    t.sphere(8, 5, 3.4, 3.2, "#8a8a80")  # head
+    t.rect(5, 8, 6, 6, "#7a7a70")  # body
+    t.hline(4, 11, 14, "#5a5a50")  # base
+    t.set(7, 5, "#3a3a34")
+    t.set(9, 5, "#3a3a34")
+    t.hline(7, 9, 7, "#4a4a40")  # a small smile
+    for x, y in ((5, 3), (6, 2), (10, 9), (5, 11), (9, 12), (11, 4)):  # moss
+        t.set(x, y, "#6a9a4a")
+    t.set(6, 3, "#8aba5a")
+    return t
+
+
+def leaf_fossil():
+    t = Img(16, 16)
+    t.sphere(8, 8.5, 6.4, 5.4, "#b8b098")
+    t.sphere(6, 6.5, 3, 2.4, "#ccc4ac")
+    # a pressed leaf: dark outline, pale blade, midrib and side veins
+    for i in range(9):
+        cx, cy = 4.5 + i * 0.85, 12 - i * 0.85
+        w = math.sin((i + 0.5) / 9 * math.pi) * 2.4
+        t.ellipse(cx, cy, w + 0.6, w + 0.6, "#6a6450")
+    for i in range(9):
+        cx, cy = 4.5 + i * 0.85, 12 - i * 0.85
+        w = math.sin((i + 0.5) / 9 * math.pi) * 2.4
+        t.ellipse(cx, cy, w, w, "#d8d0b8")
+    line(t, 4, 13, 12, 4, "#6a6450")
+    for i in range(3):
+        x, y = 6 + i * 2, 11 - i * 2
+        t.set(x - 1, y - 1, "#8a8470")
+        t.set(x + 1, y + 1, "#8a8470")
+    return t
+
+
+def rusty_spoon():
+    t = Img(16, 16)
+    t.sphere(5, 5, 3, 3.6, "#a86a40")  # bowl
+    t.sphere(4.5, 4.5, 1.6, 2, "#c88a58")
+    line(t, 7, 7, 13, 14, "#8a5030")  # handle
+    line(t, 7, 8, 12, 14, "#a86a40")
+    for x, y in ((6, 6), (10, 11), (3, 6)):  # rust spots
+        t.set(x, y, "#7a3a1a")
+    return t
+
+
+def sea_glass():
+    t = Img(16, 16)
+    for cx, cy, r, c in ((6, 9, 3.6, "#8ad8c8"), (11, 7, 2.8, "#a8e0f0"), (9, 12, 2.4, "#b8e8b0")):
+        t.sphere(cx, cy, r, r * 0.8, c)
+        t.set(int(cx - r / 2), int(cy - r / 3), "#f0fffa")
+    return t
+
+
+def rag_doll():
+    t = Img(16, 16)
+    t.sphere(8, 4.5, 2.8, 2.8, "#e8c8a8")  # cloth head
+    t.hline(6, 10, 2, "#a8502a")  # yarn hair
+    t.set(5, 3, "#a8502a")
+    t.set(11, 3, "#a8502a")
+    t.set(7, 4, "#3a2a2a")  # button eyes
+    t.set(9, 4, "#3a2a2a")
+    t.rect(5, 7, 6, 5, "#d89a7a")  # dress
+    t.set(7, 9, "#7a4a3a")  # a patch
+    t.set(8, 9, "#7a4a3a")
+    t.hline(4, 4, 8, "#e8c8a8")
+    t.set(3, 8, "#e8c8a8")  # arms
+    t.set(12, 8, "#e8c8a8")
+    t.set(6, 12, "#e8c8a8")  # legs
+    t.set(6, 13, "#e8c8a8")
+    t.set(9, 12, "#e8c8a8")
+    t.set(9, 13, "#e8c8a8")
+    return t
+
+
 DRAW = {
     "Turnip": turnip, "Radish": radish, "Strawberry": strawberry, "Cauliflower": cauliflower, "Potato": potato,
     "GreenBean": green_bean, "Kale": kale, "Garlic": garlic, "Tulip": tulip, "BlueIris": blue_iris,
@@ -1014,4 +1309,15 @@ DRAW = {
     "BatteryCell": battery, "Acorn": acorn, "MapleSeed": maple_seed, "PineCone": pine_cone,
     "StrawHat": straw_hat, "FarmShirt": farm_shirt, "Overalls": overalls, "WorkBoots": work_boots, "GlowRing": glow_ring,
     "Coffee": coffee, "Bread": bread, "GardenSalad": garden_salad, "EnergyTonic": energy_tonic, "Medicine": medicine,
+    "Cherry": cherry, "Apricot": apricot, "Peach": peach, "Orange": orange, "Fig": fig, "Apple": apple,
+    "Pomegranate": pomegranate, "Plum": plum,
+    "CherrySapling": fruit_sapling("#c81e32"), "ApricotSapling": fruit_sapling("#f0a040"),
+    "PeachSapling": fruit_sapling("#f4a080"), "OrangeSapling": fruit_sapling("#f08a20"),
+    "FigSapling": fruit_sapling("#6a3a6a"), "AppleSapling": fruit_sapling("#d83a2a"),
+    "PomegranateSapling": fruit_sapling("#b0203a"), "PlumSapling": fruit_sapling("#6a3a9a"),
+    "MahoganySeed": mahogany_seed, "Tapper": tapper_icon,
+    "MapleSyrup": jar("#c8781e", "#f0e4c8"), "OakResin": jar("#e0a838", "#e8dcc0"), "PineTar": jar("#2a1e18", "#d8e0c8", "#5a5a64"),
+    "Arrowhead": arrowhead, "FounderCoin": founder_coin, "ClayTablet": clay_tablet, "BoneFlute": bone_flute,
+    "ChippedAmphora": amphora, "MossIdol": moss_idol, "LeafFossil": leaf_fossil, "RustySpoon": rusty_spoon,
+    "SeaGlass": sea_glass, "RagDoll": rag_doll,
 }

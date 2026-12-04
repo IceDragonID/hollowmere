@@ -263,5 +263,41 @@ def trellis_stage(cid, stage, main, accent):
     return t
 
 
+# Wild seeds (Phase 7): a scruffy clump of mixed leaves that ends up full of
+# the season's little wildflowers.
+WILD_BLOOMS = {
+    "WildSpring": ("#f6d84a", "#f08ab4"),
+    "WildSummer": ("#e05028", "#e090d8"),
+    "WildFall": ("#d8803a", "#b07a40"),
+    "WildWinter": ("#e8f0ff", "#a070e0"),
+}
+
+
+def wild_stage(cid, stage, main, accent):
+    if stage == 0:
+        return seeds()
+    if stage == 1:
+        return sprout()
+    t = Img(16, 16)
+    plants.mound(t, 8, 14, 5)
+    n = 3 + stage
+    for i in range(n):  # leaves fanning out, mixed shapes
+        ang = -150 + i * (120 / max(1, n - 1))
+        length = 3.5 + stage * 0.9 + (i % 2)
+        plants.leaf(t, 8, 12, length, 2.0 if i % 2 else 2.6, ang, "#6aa84a" if i % 2 else "#4f9e3a", vein=stage > 2)
+    if stage >= 3:
+        a, b = WILD_BLOOMS.get(cid, ("#f6d84a", "#f08ab4"))
+        spots = [(5, 5), (11, 4), (8, 3), (3, 8), (13, 8)]
+        for j, (x, y) in enumerate(spots[: 2 if stage == 3 else 5]):
+            c = a if j % 2 == 0 else b
+            if stage == 3:  # buds
+                t.set(x, y, tone(c, -0.3))
+            else:
+                for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+                    t.set(x + dx, y + dy, c)
+                t.set(x, y, "#fff2b0")
+    return t
+
+
 DRAWERS = {"root": root_stage, "leafy": leafy_stage, "flower": flower_stage, "bush": bush_stage,
-           "vine": vine_stage, "tall": tall_stage, "trellis": trellis_stage}
+           "vine": vine_stage, "tall": tall_stage, "trellis": trellis_stage, "wild": wild_stage}

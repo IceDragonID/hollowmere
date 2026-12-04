@@ -61,13 +61,14 @@ item("BatteryCell", "Battery Cell", "Resource", 500, "Stores the power of a ligh
 item("Acorn", "Acorn", "Seed", 20, "Plant it to grow an oak tree.", { icon = { "nut", "#a8703f", "#6b4425" } })
 item("MapleSeed", "Maple Seed", "Seed", 5, "Plant it to grow a maple tree.", { icon = { "wing", "#c8803a", "#8a5a32" } })
 item("PineCone", "Pine Cone", "Seed", 5, "Plant it to grow a pine tree.", { icon = { "cone", "#8a5a32", "#5a3a1e" } })
+item("MahoganySeed", "Mahogany Seed", "Seed", 80, "Plant it to grow a slow, sturdy mahogany tree.", { icon = { "nut", "#8a3a28", "#5a2418" } })
 
 -- SPECIAL SEEDS
 item("MixedSeeds", "Mixed Seeds", "Seed", 0, "Grows a random crop for the season.", { crop = "Mixed", icon = { "packet", "#c8b080", "#a06a3a" } })
-item("SpringWildSeeds", "Spring Wild Seeds", "Seed", 18, "Grows into spring forage.", { crop = "Wild", icon = { "packet", "#9ad070", "#f08ab4" } })
-item("SummerWildSeeds", "Summer Wild Seeds", "Seed", 25, "Grows into summer forage.", { crop = "Wild", icon = { "packet", "#f0c850", "#e0502a" } })
-item("FallWildSeeds", "Fall Wild Seeds", "Seed", 23, "Grows into fall forage.", { crop = "Wild", icon = { "packet", "#d8803a", "#8a4a28" } })
-item("WinterWildSeeds", "Winter Wild Seeds", "Seed", 30, "Grows into winter forage.", { crop = "Wild", icon = { "packet", "#c8e0f0", "#6a9ad0" } })
+item("SpringWildSeeds", "Spring Wild Seeds", "Seed", 18, "Grows into spring forage.", { crop = "WildSpring", icon = { "packet", "#9ad070", "#f08ab4" } })
+item("SummerWildSeeds", "Summer Wild Seeds", "Seed", 25, "Grows into summer forage.", { crop = "WildSummer", icon = { "packet", "#f0c850", "#e0502a" } })
+item("FallWildSeeds", "Fall Wild Seeds", "Seed", 23, "Grows into fall forage.", { crop = "WildFall", icon = { "packet", "#d8803a", "#8a4a28" } })
+item("WinterWildSeeds", "Winter Wild Seeds", "Seed", 30, "Grows into winter forage.", { crop = "WildWinter", icon = { "packet", "#c8e0f0", "#6a9ad0" } })
 item("MoonpetalSeed", "Moonpetal Seed", "Seed", 0, "Plant it in the floating ruins' soil.", { icon = { "packet", "#c8c8ff", "#e8e8ff" } })
 
 -- FORAGE (edible values are energy, health)
@@ -134,5 +135,32 @@ item("Scarecrow", "Scarecrow", "Placeable", 50, "Keeps crows away from crops wit
 item("ScarecrowPumpkin", "Pumpkin Scarecrow", "Placeable", 50, "A grinning guardian. Keeps crows away within 8 tiles.", { place = "ScarecrowPumpkin" })
 item("ScarecrowKnight", "Knight Scarecrow", "Placeable", 50, "Rusty armor, stern posture. Keeps crows away within 8 tiles.", { place = "ScarecrowKnight" })
 item("ScarecrowBird", "Owl Scarecrow", "Placeable", 50, "Crows hate owls. Keeps them away within 8 tiles.", { place = "ScarecrowBird" })
+
+-- TREES (Phase 7). Saplings grow fruit trees (Trees.luau); a tapper on a
+-- grown wild tree slowly fills with syrup, resin or tar.
+item("CherrySapling", "Cherry Sapling", "Seed", 850, "Grows a cherry tree in 28 days. Needs open ground all around it. Fruits in spring.", { buyPrice = 3400, stack = 99, icon = { "sapling", "#d0303a", "#8a5a32" } })
+item("ApricotSapling", "Apricot Sapling", "Seed", 500, "Grows an apricot tree in 28 days. Needs open ground all around it. Fruits in spring.", { buyPrice = 2000, stack = 99, icon = { "sapling", "#f0a040", "#8a5a32" } })
+item("PeachSapling", "Peach Sapling", "Seed", 1500, "Grows a peach tree in 28 days. Needs open ground all around it. Fruits in summer.", { buyPrice = 6000, stack = 99, icon = { "sapling", "#f09080", "#8a5a32" } })
+item("OrangeSapling", "Orange Sapling", "Seed", 1000, "Grows an orange tree in 28 days. Needs open ground all around it. Fruits in summer.", { buyPrice = 4000, stack = 99, icon = { "sapling", "#f08a20", "#8a5a32" } })
+item("FigSapling", "Fig Sapling", "Seed", 1250, "Grows a fig tree in 28 days. Needs open ground all around it. Fruits in summer.", { buyPrice = 5000, stack = 99, icon = { "sapling", "#7a3a6a", "#8a5a32" } })
+item("AppleSapling", "Apple Sapling", "Seed", 1000, "Grows an apple tree in 28 days. Needs open ground all around it. Fruits in fall.", { buyPrice = 4000, stack = 99, icon = { "sapling", "#d83a2a", "#8a5a32" } })
+item("PomegranateSapling", "Pomegranate Sapling", "Seed", 1500, "Grows a pomegranate tree in 28 days. Needs open ground all around it. Fruits in fall.", { buyPrice = 6000, stack = 99, icon = { "sapling", "#b0203a", "#8a5a32" } })
+item("PlumSapling", "Plum Sapling", "Seed", 750, "Grows a plum tree in 28 days. Needs open ground all around it. Fruits in fall.", { buyPrice = 3000, stack = 99, icon = { "sapling", "#6a3a9a", "#8a5a32" } })
+item("Tapper", "Tapper", "Placeable", 100, "Use it on a grown oak, maple, pine or mahogany. Collect what it gathers.", { tapper = true, icon = { "drop", "#a8703f", "#6b4425" } })
+item("MapleSyrup", "Maple Syrup", "Artisan", 200, "Sweet, golden and slow to pour.", { edible = { 50, 22 }, icon = { "drop", "#c8781e", "#7a4a18" } })
+item("OakResin", "Oak Resin", "Artisan", 150, "Thick amber resin from an oak.", { icon = { "drop", "#d8a030", "#8a5a18" } })
+item("PineTar", "Pine Tar", "Artisan", 100, "Dark, sticky and smells of the forest.", { icon = { "drop", "#3a2a20", "#1a120e" } })
+
+-- ARTIFACTS (Phase 7): dug from artifact spots; the museum takes them later.
+item("Arrowhead", "Flint Arrowhead", "Artifact", 40, "Knapped by hand long before the valley had a name.", { icon = { "stone", "#8a8478", "#5a5448" } })
+item("FounderCoin", "Founder's Coin", "Artifact", 100, "A worn coin stamped with the valley's first seal.", { icon = { "round", "#d8b050", "#8a6a20" } })
+item("ClayTablet", "Clay Tablet", "Artifact", 80, "Rows of tiny marks pressed into baked clay. A tally? A poem?", { icon = { "lump", "#c08a60", "#8a5a3a" } })
+item("BoneFlute", "Bone Flute", "Artifact", 100, "It still plays one soft, breathy note.", { icon = { "stalk", "#ece4d0", "#b8a888" } })
+item("ChippedAmphora", "Chipped Amphora", "Artifact", 40, "A two-handled jar. Whatever it held is long gone.", { icon = { "gourd", "#c8743a", "#8a4a20" } })
+item("MossIdol", "Moss Idol", "Artifact", 150, "A small stone figure, green with age. It seems to be smiling.", { icon = { "stone", "#6a8a5a", "#3a5a3a" } })
+item("LeafFossil", "Leaf Fossil", "Artifact", 70, "A leaf from a forest that grew here ages ago, pressed into stone.", { icon = { "stone", "#b0a890", "#6a6450" } })
+item("RustySpoon", "Rusty Spoon", "Artifact", 25, "Someone's favorite spoon, once.", { icon = { "long", "#a86a40", "#6a4028" } })
+item("SeaGlass", "Sea Glass", "Artifact", 30, "Bottle glass the tide has worn smooth and frosty.", { icon = { "round", "#8ad8c8", "#4a9a8a" } })
+item("RagDoll", "Rag Doll", "Artifact", 60, "Faded, patched and clearly loved.", { icon = { "shirt", "#d89a7a", "#7a4a3a" } })
 
 return entries

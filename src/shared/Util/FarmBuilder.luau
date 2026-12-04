@@ -121,12 +121,13 @@ return function(layout: string)
 		end
 	end
 	if layout == "Orchard" then
-		-- Neat rows of trees across the east field; fruit trees take their
-		-- place when foraging and fruit arrive (Phase 7).
+		-- Neat rows of grown fruit trees across the east field, one kind per
+		-- column so every season has a harvest.
+		local KINDS = { "Cherry", "Apricot", "Peach", "Orange", "Fig", "Apple", "Pomegranate", "Plum" }
 		for y = 37, 55, 4 do
-			for x = 45, 71, 4 do
+			for i, x in { 45, 49, 53, 57, 61, 65, 69 } do
 				if b:isFree(x, y, { "Grass" }) then
-					b:tree(x, y, if (x + y) % 8 == 2 then "Maple" else "Oak")
+					b:tree(x, y, KINDS[(i + (y - 37) // 4 * 3 - 1) % #KINDS + 1])
 				end
 			end
 		end

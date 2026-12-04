@@ -25,6 +25,7 @@ HABIT = {
     "Melon": "vine", "Pumpkin": "vine", "Sunburst": "vine",
     "Corn": "tall", "Wheat": "tall", "Amaranth": "tall", "Sunflower": "tall", "Rhubarb": "tall",
     "GreenBean": "trellis", "Hops": "trellis", "Grape": "trellis",
+    "WildSpring": "wild", "WildSummer": "wild", "WildFall": "wild", "WildWinter": "wild",
 }
 TALL = {"tall", "trellis"}
 

@@ -246,6 +246,16 @@ function Renderer.addFeatureView(f: TileMap.Feature)
 	Renderer.stats.features = #featureViews
 end
 
+-- The view showing a feature, if it's on the current map.
+function Renderer.viewFor(f: TileMap.Feature): ImageLabel?
+	for _, fv in featureViews do
+		if fv.f == f then
+			return fv.view
+		end
+	end
+	return nil
+end
+
 function Renderer.removeFeatureView(f: TileMap.Feature)
 	for i, fv in featureViews do
 		if fv.f == f then
@@ -407,13 +417,16 @@ function Renderer.animate(now: number)
 	local tick = math.floor(now / Config.Render.AnimFrameTime)
 	if tick ~= animTick then
 		animTick = tick
-		local g = grids[1]
-		for i, v in g.cells do
-			if v.Visible then
-				local id = SpriteView.spriteId(v)
-				local n = if id then SpriteView.frameCount(id) else 1
-				if n > 1 then
-					SpriteView.setFrame(v, (tick + tileHash(g.cellX[i], g.cellY[i])) % n + 1)
+		-- Ground (water) and objects (artifact spots) can animate.
+		for _, gi in { 1, 3 } do
+			local g = grids[gi]
+			for i, v in g.cells do
+				if v.Visible then
+					local id = SpriteView.spriteId(v)
+					local n = if id then SpriteView.frameCount(id) else 1
+					if n > 1 then
+						SpriteView.setFrame(v, (tick + tileHash(g.cellX[i], g.cellY[i])) % n + 1)
+					end
 				end
 			end
 		end

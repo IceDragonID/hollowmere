@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ReplicatedStorage.Remotes)
 local Items = require(ReplicatedStorage.Items)
 local Crops = require(ReplicatedStorage.Crops)
+local Forage = require(ReplicatedStorage.Forage)
 local Tiles = require(ReplicatedStorage.Tiles)
 local MapLoader = require(ReplicatedStorage.Util.MapLoader)
 local TileMap = require(ReplicatedStorage.Util.TileMap)
@@ -37,6 +38,15 @@ FarmService.giants = {} :: { [string]: { [string]: { id: string, x: number, y: n
 local hits: { [string]: number } = {} -- "map:x,y" -> tool hits on debris today
 -- Set by FarmGrowth: axe hit on a giant crop at a tile, true if one was there.
 FarmService.hitGiant = nil :: ((Player, string, number, number) -> boolean)?
+
+-- Other services (trees, forage) hook in here. Each hook returns true if it
+-- handled the tile, false if it refused it (stop), nil to let the next try.
+export type SwingHook = (player: Player, kind: string, tier: number, map: TileMap.Map, mapId: string, x: number, y: number, obj: string?) -> boolean?
+export type HarvestHook = (player: Player, mapId: string, x: number, y: number) -> boolean
+export type UseHook = (player: Player, index: number, item: Items.Item, map: TileMap.Map, mapId: string, x: number, y: number) -> boolean
+FarmService.swingHooks = {} :: { SwingHook }
+FarmService.harvestHooks = {} :: { HarvestHook }
+FarmService.useHooks = {} :: { UseHook }
 
 local function key(x: number, y: number): string
 	return `{x},{y}`
@@ -211,15 +221,22 @@ function FarmService.harvest(player: Player, mapId: string, x: number, y: number
 	if FarmService.stageOf(soil) < Crops.ReadyStage then
 		return false
 	end
+	-- Wild seeds ripen into a random forage item of their season.
+	local produce = c.id
+	if c.wild then
+		produce = Forage.pick(Random.new(), Forage.Pools[c.wild] or {}, function()
+			return true
+		end) or "Dandelion"
+	end
 	if c.scythe and not withScythe then
-		notify(player, `Use the scythe to harvest {Items.get(c.id).name}.`)
+		notify(player, `Use the scythe to harvest {(Items.get(c.id) :: Items.Item).name}.`)
 		return false
 	end
 	local count = c.yield or 1
 	if c.extra and math.random() < c.extra then
 		count += 1
 	end
-	if InventoryService.room(player, c.id, 0) < count then
+	if InventoryService.room(player, produce, 0) < count then
 		notify(player, "Your backpack is full.")
 		return false
 	end
@@ -241,7 +258,7 @@ function FarmService.harvest(player: Player, mapId: string, x: number, y: number
 				q = 1
 			end
 		end
-		InventoryService.give(player, c.id, 1, q)
+		InventoryService.give(player, produce, 1, q)
 	end
 	if c.seedDrop and math.random() < c.seedDrop then
 		InventoryService.give(player, c.id .. "Seeds", 1)
@@ -257,8 +274,14 @@ function FarmService.harvest(player: Player, mapId: string, x: number, y: number
 end
 
 -- One swing of a tool at a tile. Returns true if it did anything.
-local function swing(player: Player, kind: string, map: TileMap.Map, mapId: string, x: number, y: number): boolean
+local function swing(player: Player, kind: string, tier: number, map: TileMap.Map, mapId: string, x: number, y: number): boolean
 	local obj = FarmTiles.get(mapId, x, y, "objects")
+	for _, hook in FarmService.swingHooks do
+		local r = hook(player, kind, tier, map, mapId, x, y, obj)
+		if r ~= nil then
+			return r
+		end
+	end
 	if kind == "Hoe" then
 		return hoe(player, map, mapId, x, y)
 	elseif kind == "WateringCan" then
@@ -298,9 +321,6 @@ local function swing(player: Player, kind: string, map: TileMap.Map, mapId: stri
 		if hitGiant and hitGiant(player, mapId, x, y) then
 			return true
 		end
-		if obj == "TreeTrunk" then
-			notify(player, "Chopping trees arrives with foraging (Phase 7).")
-		end
 	end
 	return false
 end
@@ -332,7 +352,7 @@ local function useTool(player: Player, item: Items.Item, tx: number, ty: number,
 	end
 	local did = false
 	for _, p in area(st.facing, tx, ty, level) do
-		if swing(player, kind, map, mapId, p[1], p[2]) then
+		if swing(player, kind, tool.tier, map, mapId, p[1], p[2]) then
 			did = true
 		end
 	end
@@ -353,10 +373,6 @@ local function plant(player: Player, index: number, item: Items.Item, mapId: str
 		return
 	end
 	local id = item.crop :: string
-	if id == "Wild" then
-		notify(player, "Wild seeds arrive with foraging (Phase 7).")
-		return
-	end
 	local season = WorldState.date.season
 	if id == "Mixed" then
 		local pool = Crops.mixedPool(season)
@@ -425,7 +441,14 @@ local function onAction(player: Player, action: any, tx: any, ty: any, charge: a
 		return
 	end
 	if action == "harvest" then
-		FarmService.harvest(player, mapId, tx, ty, false)
+		if FarmService.harvest(player, mapId, tx, ty, false) then
+			return
+		end
+		for _, hook in FarmService.harvestHooks do
+			if hook(player, mapId, tx, ty) then
+				return
+			end
+		end
 		return
 	end
 	if action ~= "use" then
@@ -442,6 +465,12 @@ local function onAction(player: Player, action: any, tx: any, ty: any, charge: a
 		plant(player, index, item, mapId, map, tx, ty)
 	elseif item.fertilizer then
 		fertilize(player, index, item, mapId, tx, ty)
+	else
+		for _, hook in FarmService.useHooks do
+			if hook(player, index, item, map, mapId, tx, ty) then
+				return
+			end
+		end
 	end
 end
 

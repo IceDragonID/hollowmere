@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ReplicatedStorage.Remotes)
 local Tiles = require(ReplicatedStorage.Tiles)
 local Items = require(ReplicatedStorage.Items)
+local Trees = require(ReplicatedStorage.Trees)
 local MapLoader = require(ReplicatedStorage.Util.MapLoader)
 local TileMap = require(ReplicatedStorage.Util.TileMap)
 local Renderer = require(script.Parent.Renderer)
@@ -24,6 +25,7 @@ local LAYER = { ground = "Ground", decor = "Decor", objects = "Objects" }
 local FarmClient = {}
 
 local runtime: { [string]: { [string]: TileMap.Feature } } = {} -- mapId -> key -> feature
+local runtimeSet: { [TileMap.Feature]: boolean } = {} -- every runtime feature (never taken for a built-in one)
 
 ------------------------------------------------------------------ tiles from the server
 
@@ -61,6 +63,21 @@ local function setSolid(map: TileMap.Map, f: TileMap.Feature, on: boolean)
 	end
 end
 
+-- Takes the map's own feature with this key out: a runtime one replaces or
+-- hides it (a felled or fruiting tree).
+local function removeBuiltIn(map: TileMap.Map, k: string)
+	for i = #map.features, 1, -1 do
+		local f = map.features[i]
+		if f.key == k and not runtimeSet[f] then
+			table.remove(map.features, i)
+			setSolid(map, f, false)
+			if Renderer.map == map then
+				Renderer.removeFeatureView(f)
+			end
+		end
+	end
+end
+
 local function applyFeature(mapId: string, k: string, f: TileMap.Feature | false)
 	local map = MapLoader.get(mapId)
 	if not map then
@@ -78,13 +95,94 @@ local function applyFeature(mapId: string, k: string, f: TileMap.Feature | false
 			Renderer.removeFeatureView(old)
 		end
 		runtime[mapId][k] = nil
+		runtimeSet[old] = nil
 	end
+	removeBuiltIn(map, k)
 	if f then
 		runtime[mapId][k] = f
+		runtimeSet[f] = true
 		table.insert(map.features, f)
 		setSolid(map, f, true)
 		if Renderer.map == map then
 			Renderer.addFeatureView(f)
+		end
+	end
+end
+
+-- The feature (built-in or runtime) shown under a key on a map.
+function FarmClient.featureByKey(map: TileMap.Map, k: string): TileMap.Feature?
+	for _, f in map.features do
+		if f.key == k then
+			return f
+		end
+	end
+	return nil
+end
+
+------------------------------------------------------------------ tree effects
+
+-- "chop": the canopy shivers. "shake": it sways and a few leaves drop.
+-- "fall": a copy of the canopy topples away from the player and fades
+-- while the real one disappears.
+local function treeFX(mapId: string, x: number, y: number, what: string)
+	local map = Renderer.map
+	if not map or map.id ~= mapId then
+		return
+	end
+	local f = FarmClient.featureByKey(map, Trees.key(x, y))
+	local view = f and Renderer.viewFor(f)
+	if not f or not view then
+		return
+	end
+	if what == "fall" then
+		local ghost = view:Clone()
+		ghost.Parent = view.Parent
+		ghost.ZIndex = view.ZIndex + 1
+		local c = PlayerController.character
+		local dir = if c and c.x > (x + 0.5) * TS then -1 else 1 -- away from the player
+		local h = ghost.AbsoluteSize.Y / 2
+		local base = ghost.Position
+		local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(ghost, info, {
+			Rotation = 85 * dir,
+			Position = base + UDim2.fromOffset(dir * h, h),
+		}):Play()
+		task.delay(0.6, function()
+			TweenService:Create(ghost, TweenInfo.new(0.4), { ImageTransparency = 1 }):Play()
+		end)
+		task.delay(1.1, function()
+			ghost:Destroy()
+		end)
+		return
+	end
+	local swings = if what == "shake" then { 4, -4, 3, -2, 0 } else { 2, -2, 0 }
+	task.spawn(function()
+		for _, r in swings do
+			if not view.Parent then
+				return
+			end
+			view.Rotation = r
+			task.wait(0.06)
+		end
+	end)
+	if what == "shake" then -- a few leaves flutter down
+		local s = Renderer.scale
+		for i = 1, 4 do
+			local leaf = Instance.new("Frame")
+			leaf.BorderSizePixel = 0
+			leaf.BackgroundColor3 = Color3.fromRGB(90, 170, 60)
+			leaf.Size = UDim2.fromOffset(2 * s, 2 * s)
+			local lx, ly = (x - 1 + 0.5 + i * 0.5) * TS * s, (y - 2 + (i % 2) * 0.5) * TS * s
+			leaf.Position = UDim2.fromOffset(lx, ly)
+			leaf.ZIndex = view.ZIndex + 1
+			leaf.Parent = view.Parent
+			TweenService:Create(leaf, TweenInfo.new(0.9, Enum.EasingStyle.Sine), {
+				Position = UDim2.fromOffset(lx + (if i % 2 == 0 then 6 else -6) * s, ly + TS * 1.4 * s),
+				BackgroundTransparency = 1,
+			}):Play()
+			task.delay(1, function()
+				leaf:Destroy()
+			end)
 		end
 	end
 end
@@ -132,7 +230,7 @@ end
 -- Use the selected item (tool, seed or fertilizer) on a tile. Returns true if
 -- farming handled it.
 function FarmClient.use(item: Items.Item, tx: number, ty: number): boolean
-	if not (item.tool or item.crop or item.fertilizer) then
+	if not (item.tool or item.crop or item.fertilizer or item.tapper or Trees.forItem(item.id)) then
 		return false
 	end
 	local tool = item.tool
@@ -161,10 +259,12 @@ function FarmClient.release()
 	send(ch.item, ch.tx, ch.ty, level)
 end
 
--- Interact on a ready crop harvests it. Returns true if a crop was there.
+-- Interact on a crop, forage, berry bush or tree trunk: the server works out
+-- what that means (harvest, pick up, pick berries, shake, empty a tapper).
+local HANDS = { Crop_ = true, Forage = true, Bush_ = true }
 function FarmClient.harvestAt(map: TileMap.Map, tx: number, ty: number): boolean
 	local def = Tiles.def("Objects", TileMap.get(map, "objects", tx, ty))
-	if def and (string.sub(def.name, 1, 5) == "Crop_") then
+	if def and (HANDS[string.sub(def.name, 1, 5)] or HANDS[string.sub(def.name, 1, 6)] or def.name == "TreeTrunk") then
 		Remotes.get("FarmAction"):FireServer("harvest", tx, ty)
 		return true
 	end
@@ -178,6 +278,7 @@ function FarmClient.init()
 		end
 	end)
 	Remotes.get("FeaturesChanged").OnClientEvent:Connect(applyFeature)
+	Remotes.get("TreeFX").OnClientEvent:Connect(treeFX)
 	Input.UseReleased:Connect(FarmClient.release)
 end
 

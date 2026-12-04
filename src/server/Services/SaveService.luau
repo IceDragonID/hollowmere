@@ -27,6 +27,8 @@ local WorldState = require(script.Parent.WorldState)
 local ObjectService = require(script.Parent.ObjectService)
 local FarmTiles = require(script.Parent.FarmTiles)
 local FarmService = require(script.Parent.FarmService)
+local TreeService = require(script.Parent.TreeService)
+local ForageService = require(script.Parent.ForageService)
 local ShopService = require(script.Parent.ShopService)
 local ShippingService = require(script.Parent.ShippingService)
 local DebugService = require(script.Parent.DebugService)
@@ -214,6 +216,7 @@ function SaveService.save(reason: string): boolean
 	data.objects = ObjectService.export()
 	data.tiles = FarmTiles.export()
 	data.soil = FarmService.export()
+	data.trees = TreeService.export()
 	data.saves = (data.saves or 0) + 1
 	data.savedAt = os.time()
 	local key = farmKey(s.hostId, s.slot)
@@ -259,8 +262,12 @@ local function begin(hostId: number, slot: number, data: any)
 	end
 	FarmService.import(data.soil)
 	FarmTiles.import(data.tiles)
+	TreeService.import(data.trees)
 	ObjectService.import(data.objects)
 	placePet(data)
+	if not data.tiles then -- a brand-new farm: the first morning's forage
+		ForageService.morning(WorldState.date)
+	end
 	for _, p in Players:GetPlayers() do
 		local prof = data.players[tostring(p.UserId)]
 		if prof then
@@ -384,6 +391,7 @@ local function reloadFromSave(): boolean
 	end
 	FarmService.import(data.soil)
 	FarmTiles.import(data.tiles)
+	TreeService.import(data.trees)
 	ObjectService.import(data.objects)
 	for _, p in Players:GetPlayers() do
 		local prof = data.players[tostring(p.UserId)]

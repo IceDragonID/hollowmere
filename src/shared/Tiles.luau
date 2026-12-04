@@ -117,9 +117,33 @@ local Layers: { [string]: { TileDef } } = {
 		{ name = "ScarecrowBird", sprite = "Obj_ScarecrowBird", solid = true },
 		{ name = "Crop_Withered", sprite = "Crop_Withered" },
 		{ name = "Crop_WitheredTall", sprite = "Crop_WitheredTall", solid = true },
+		-- Foraging and trees (Phase 7). Forage_<item> tiles are appended below.
+		{ name = "ArtifactSpot", sprite = "ArtifactSpot" },
+		{ name = "TreeStump", sprite = "TreeStump", solid = true },
+		{ name = "Bush_Salmonberry", sprite = "Bush_Salmonberry", solid = true },
+		{ name = "Bush_Blackberry", sprite = "Bush_Blackberry", solid = true },
 		-- Crop_<id>_<stage> tiles are appended below from the Crops table.
 	},
 }
+
+-- Growing trees: Tree_<family>_<stage> for stages 0..3. Young trees (stage
+-- 2+) block walking.
+do
+	local Trees = require(script.Parent.Trees)
+	for _, fam in Trees.families() do
+		for stage = 0, 3 do
+			table.insert(Layers.Objects, { name = `Tree_{fam}_{stage}`, sprite = `Tree_{fam}_{stage}`, solid = stage >= 2 })
+		end
+	end
+end
+
+-- Forage lying on the ground, drawn with the item's own icon.
+do
+	local Forage = require(script.Parent.Forage)
+	for _, item in Forage.allItems() do
+		table.insert(Layers.Objects, { name = Forage.tileName(item), sprite = "Item_" .. item })
+	end
+end
 
 -- One Objects tile per crop growth stage, generated so adding a crop needs no
 -- tile edits. Trellis crops block walking at every stage.

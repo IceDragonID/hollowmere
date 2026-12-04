@@ -33,6 +33,7 @@
 --   ShipUpdate     S->C  { items, value } what is in your bin tonight
 --   SaveAction     C->S  ("list") / ("new", slot, form) / ("load", slot) / ("join", form)
 --   SaveUpdate     S->C  { mode = host | wait | farmhand | playing | error, ... }
+--   TreeFX         S->C  (mapId, x, y, "chop" | "shake" | "fall") tree trunk at x, y
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -67,6 +68,7 @@ local NAMES = {
 	"ShipUpdate",
 	"SaveAction",
 	"SaveUpdate",
+	"TreeFX",
 }
 
 local FOLDER = "RemoteEvents"

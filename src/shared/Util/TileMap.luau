@@ -22,6 +22,8 @@ export type Feature = {
 	holes: { { number } }?, -- tiles inside `solid` that stay walkable (doors)
 	fade: boolean?, -- fades when the player stands behind/under it
 	frameTime: number?, -- seconds per animation frame (default: the slow tree-sway pace)
+	key: string?, -- stable id so a runtime change can replace or hide it ("tree:x,y")
+	tree: string?, -- tree kind (Trees.luau) for tree canopies
 }
 
 export type Warp = Rect & { to: string, spawn: string }

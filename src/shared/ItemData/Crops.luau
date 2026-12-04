@@ -73,6 +73,16 @@ produce("IceLettuce", "Ice Lettuce", "Vegetable", 120, 70, "Crisp as fresh snow.
 -- SPECIAL
 produce("Moonpetal", "Moonpetal", "Flower", 1200, 0, "A legendary bloom from the floating ruins.", { icon = { "flower", "#e8e8ff", "#8a9ae8" }, inedible = true })
 produce("CoffeeBean", "Coffee Bean", "Seed", 15, 0, "Plant it to grow more, or brew it.", { icon = { "bean", "#6a3a20", "#3a2010" }, inedible = true, noSeed = true })
+-- Tree fruit (Phase 7): grown on fruit trees from saplings, never from seeds.
+produce("Cherry", "Cherry", "Fruit", 80, 0, "A pair of glossy cherries on one stem.", { icon = { "berry", "#c81e32", "#5aa64c" }, noSeed = true })
+produce("Apricot", "Apricot", "Fruit", 50, 0, "Soft, blushing and sweet.", { icon = { "round", "#f0a040", "#5aa64c" }, noSeed = true })
+produce("Peach", "Peach", "Fruit", 140, 0, "Fuzzy skin, dripping inside.", { icon = { "round", "#f49a80", "#5aa64c" }, noSeed = true })
+produce("Orange", "Orange", "Fruit", 100, 0, "Bright, zesty and full of juice.", { icon = { "round", "#f08a20", "#5aa64c" }, noSeed = true })
+produce("Fig", "Fig", "Fruit", 120, 0, "Jammy and honey-sweet inside its purple skin.", { icon = { "round", "#6a3a6a", "#5aa64c" }, noSeed = true })
+produce("Apple", "Apple", "Fruit", 100, 0, "Crisp, juicy and good for you.", { icon = { "round", "#d83a2a", "#5aa64c" }, noSeed = true })
+produce("Pomegranate", "Pomegranate", "Fruit", 140, 0, "Full of ruby seeds that pop when you bite them.", { icon = { "round", "#b0203a", "#5aa64c" }, noSeed = true })
+produce("Plum", "Plum", "Fruit", 90, 0, "Dusky purple, tart near the skin and sweet within.", { icon = { "round", "#6a3a9a", "#5aa64c" }, noSeed = true })
+
 produce("Eldervine", "Eldervine Fruit", "Fruit", 550, 0, "A fruit from a plant thought long extinct.", { icon = { "berry", "#3ab0a0", "#2a6a5a" }, seedName = "Ancient Seed", seedIcon = { "packet", "#8a7a5a", "#3ab0a0" } })
 
 return entries
